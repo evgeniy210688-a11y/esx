@@ -8,6 +8,8 @@ import { cardContent, serviceItems, specialistRole } from '@/lib/service-descrip
 import { safeServiceWebsite, isPersonalListing, type ServiceListing } from '@/lib/service-directory';
 import { validSocialLinks, socialNetworks } from '@/lib/service-socials';
 import { displayTranslation, preparedTranslations, translationKey } from '@/lib/service-translations';
+import type { ServiceTranslation } from '@/lib/service-translations';
+import { loadServiceTranslation } from '@/lib/load-service-translation';
 import { interfaceLanguages, type InterfaceLanguage } from '../serviceLabels';
 import { profileLabel } from '../tkhay-alina/profileCopy';
 import { displayServiceCategory } from '@/lib/service-category-labels';
@@ -25,6 +27,21 @@ import '../tkhay-alina/profile.css';
 
 export default function ListingProfile({ data }: { data: ServiceListing }) {
   const [language, setLanguage] = useState<InterfaceLanguage>('ru');
+  const [languageReady, setLanguageReady] = useState(false);
+  const [translation, setTranslation] = useState<{ key: string; value?: ServiceTranslation; failed?: boolean }>({ key: '' });
+  const [retry, setRetry] = useState(0);
+  const key = translationKey(language, data);
+  const prepared = preparedTranslations[key];
+  useEffect(() => {
+    if (!languageReady || prepared) return;
+    const controller = new AbortController();
+    void loadServiceTranslation(language, data, controller.signal).then(value => {
+      if (!controller.signal.aborted) setTranslation({ key, value });
+    }).catch(() => {
+      if (!controller.signal.aborted) setTranslation({ key, failed: true });
+    });
+    return () => controller.abort();
+  }, [languageReady, language, data, key, prepared, retry]);
   const [active, setActive] = useState<number | null>(null);
   const sections = useDismissOutside<HTMLDivElement>(() => setActive(null));
   useEffect(() => {
@@ -32,13 +49,15 @@ export default function ListingProfile({ data }: { data: ServiceListing }) {
       const saved = localStorage.getItem('esx-services-language');
       if (interfaceLanguages.some(item => item.code === saved)) setLanguage(saved as InterfaceLanguage);
     } catch { /* Storage is optional. */ }
+    setLanguageReady(true);
   }, []);
   function chooseLanguage(value: InterfaceLanguage) {
     setLanguage(value);
     try { localStorage.setItem('esx-services-language', value); } catch { /* Storage is optional. */ }
   }
   const t = (text: string) => profileLabel(language, text);
-  const translated = displayTranslation(language, preparedTranslations[translationKey(language, data)]);
+  const translated = displayTranslation(language, prepared ?? (translation.key === key ? translation.value : undefined));
+  const translationFailed = translation.key === key && translation.failed;
   const personal = isPersonalListing(data);
   const roleContent = specialistRole(data.description, translated?.description);
   const content = cardContent(personal ? roleContent.description : translated?.description ?? data.description);
@@ -54,6 +73,7 @@ export default function ListingProfile({ data }: { data: ServiceListing }) {
     <ServicesHeader showDirectory language={language} chooseLanguage={chooseLanguage} />
     <main className="services-main"><Link className="profile-back" href="/services">← {t('Назад')}</Link>
       <article className="services-card">
+        {languageReady && !translated && <p role="status">{t(translationFailed ? 'Перевод недоступен. Показан исходный текст.' : 'Переводим страницу…')}{translationFailed && <button type="button" onClick={() => { setTranslation({ key: '' }); setRetry(value => value + 1); }}>{t('Повторить')}</button>}</p>}
         <div className={data.represented_company?.trim() ? "specialist-heading specialist-heading-with-company" : "specialist-heading"}>
           {photos[0] && <Image className="specialist-portrait" src={photos[0]} alt={data.name} width={160} height={160} unoptimized />}
           <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}><p className="services-eyebrow">{translated?.city ?? data.city}</p><h1>{data.name}</h1>{personal && <p className="services-person-role"><span className="specialist-field-label">{specialistFieldLabels[language].specialty}:</span> {specialistDisplayRole(data, language, translated)}</p>}<p><span className="specialist-field-label">{specialistFieldLabels[language].category}:</span> {displayServiceCategory(data, language, translated?.category)}</p></div>
