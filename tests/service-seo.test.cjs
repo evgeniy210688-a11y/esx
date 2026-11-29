@@ -16,6 +16,17 @@ function load(file) {
   vm.runInNewContext(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText, context);
   return context.exports;
 }
+test('localized directory metadata links all four languages including Chinese', () => {
+  const { servicesPageMetadata } = load('lib/services-page-metadata.ts');
+  for (const language of ['ru', 'ko', 'en', 'zh']) {
+    const metadata = servicesPageMetadata(language);
+    assert.equal(metadata.alternates.canonical, `https://www.88esx.com/${language}/services`);
+    assert.equal(metadata.alternates.languages.zh, 'https://www.88esx.com/zh/services');
+    assert.equal(metadata.openGraph.url, metadata.alternates.canonical);
+  }
+  assert.match(servicesPageMetadata('zh').title, /韩国/);
+});
+
 test('profile routing accepts encoded and normalized Korean URLs', () => {
   const slugs = load('lib/service-profile-slugs.json');
   const { serviceProfileId } = load('lib/service-profile-path.ts');
@@ -34,7 +45,8 @@ test('every published profile has one canonical URL in the sitemap and unique me
   const { serviceProfilePath } = load('lib/service-profile-path.ts');
   const { serviceProfileMetadata } = load('lib/service-profile-metadata.ts');
   const urls = sitemap.map(entry => entry.url);
-  assert.equal(urls.length, rows.length + 10 + load('lib/directory-topics.ts').directoryTopics.length);
+  assert.equal(urls.length, rows.length + 11 + load('lib/directory-topics.ts').directoryTopics.length);
+  assert.ok(urls.includes('https://www.88esx.com/zh/services'));
   assert.equal(new Set(urls).size, urls.length);
   for (const row of rows) {
     const canonical = 'https://www.88esx.com' + serviceProfilePath(row.id);

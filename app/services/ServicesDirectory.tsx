@@ -118,7 +118,7 @@ function categoryArt(category: string): number {
   return 0;
 }
 const empty: ServiceFilters = { query: '', city: '', category: '', language: '', interpreter: false, interpreterLanguage: '' };
-export default function ServicesDirectory({ routeLanguage, initialListings }: { routeLanguage?: 'ru' | 'ko' | 'en'; initialListings?: ServiceListing[] }) {
+export default function ServicesDirectory({ routeLanguage, initialListings }: { routeLanguage?: 'ru' | 'ko' | 'en' | 'zh'; initialListings?: ServiceListing[] }) {
   const router = useRouter();
   const [preferredLanguage, setLanguage] = useState<InterfaceLanguage>('ru');
   const language = routeLanguage ?? preferredLanguage;
@@ -137,7 +137,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
   function chooseLanguage(value: InterfaceLanguage) {
     setLanguage(value);
     try { localStorage.setItem('esx-services-language', value); } catch {}
-    if (value === 'ru' || value === 'ko' || value === 'en') router.push(`/${value}/services`, { scroll: false });
+    if (value === 'ru' || value === 'ko' || value === 'en' || value === 'zh') router.push(`/${value}/services`, { scroll: false });
     else if (routeLanguage) router.push('/services', { scroll: false });
   }
   const languageName = (code: string) => new Intl.DisplayNames([language], { type: 'language' }).of(code) ?? code;

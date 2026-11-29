@@ -3,7 +3,7 @@ import { connection } from 'next/server';
 import ServicesDirectory from './ServicesDirectory';
 
 // Send the same public fields as the directory API in the initial HTML render.
-export default async function PublishedServicesDirectory({ routeLanguage }: { routeLanguage?: 'ru' | 'ko' | 'en' }) {
+export default async function PublishedServicesDirectory({ routeLanguage }: { routeLanguage?: 'ru' | 'ko' | 'en' | 'zh' }) {
   await connection();
   let publishedServices;
   try { publishedServices = await getPublishedServices(); }
