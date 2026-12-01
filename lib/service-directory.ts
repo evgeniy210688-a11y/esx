@@ -18,6 +18,18 @@ export function normalizeServiceCity(value: string) {
   if (/^хвасонг?\s*,\s*чоам$/i.test(city)) return 'Хвасонг, Чоам';
   return /^хвасонг?(?:\s*,\s*паран)?$/i.test(city) ? 'Хвасонг, Паран' : city;
 }
+// A stable filter key also groups neighbourhoods under their parent city.
+export function serviceCityFilterKey(value: string) {
+  const key = value.normalize('NFKC').trim().toLocaleLowerCase('ru').replace(/ё/g, 'е').replace(/\s+/g, ' ');
+  if (/^хвасонг?(?:\s*,.*)?$/.test(key) || ['паран', 'чоам'].includes(key)) return 'хвасон';
+  const aliases: Record<string, string> = {
+    'чангвон': 'чханвон', 'чанвон': 'чханвон', 'пхентек': 'пхентхэк',
+    'пхентэк': 'пхентхэк', 'пхентхек': 'пхентхэк', 'дунпо': 'асан',
+    'вундан': 'соннам', 'бундан': 'соннам', 'бунданг': 'соннам',
+    'вся южная корея': 'вся южная корея',
+  };
+  return aliases[key] ?? key;
+}
 export function serviceCities(listing: { city: string; branches?: ServiceBranch[] }) {
   return [...new Set([listing.city, ...(listing.branches ?? []).map(branch => branch.city)].flatMap(city => city.split(';')).map(normalizeServiceCity).filter(Boolean))];
 }
@@ -88,7 +100,7 @@ export function matchesService(s: ServiceListing, f: ServiceFilters, translated?
     translated?.description ?? '', translated?.category ?? '', translated?.city ?? '',
   ].join(' '));
   // Short abbreviations must not match unrelated words (СТО / стоматология).
-  return terms.every(term => term === 'сто' ? searchable.split(' ').includes(term) : searchable.includes(term)) && (!f.city || serviceCities(s).includes('Вся Южная Корея') || serviceCities(s).includes(normalizeServiceCity(f.city))) && (!f.category || listingCategories(s).includes(f.category))
+  return terms.every(term => term === 'сто' ? searchable.split(' ').includes(term) : searchable.includes(term)) && (!f.city || serviceCities(s).includes('Вся Южная Корея') || serviceCities(s).some(city => serviceCityFilterKey(city) === serviceCityFilterKey(f.city))) && (!f.category || listingCategories(s).includes(f.category))
     && (!f.language || s.service_languages.some(l => l === f.language))
     && (!f.interpreter || s.has_interpreter)
     && (!f.interpreterLanguage || (s.has_interpreter && s.interpreter_languages.some(l => l === f.interpreterLanguage)));

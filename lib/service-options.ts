@@ -140,8 +140,8 @@ export const serviceCityGroups = [
         "label": "Ханам · 하남"
       },
       {
-        "value": "Хвасонг, Паран",
-        "label": "Хвасонг, Паран · 화성 · 발안"
+        "value": "Хвасон",
+        "label": "Хвасон · 화성"
       },
       {
         "value": "Ыйван",

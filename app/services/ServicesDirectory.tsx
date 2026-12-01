@@ -16,7 +16,8 @@ import Image from 'next/image';
 import { companyPhones, companyPhotos, phoneLabels } from '@/lib/service-media';
 import { serviceItems, splitServiceDescription, specialistRole, cardContent } from '@/lib/service-description';
 import BusinessHoursDisplay from './BusinessHoursDisplay';
-import { listingCategories, serviceCategory, isPersonalListing, normalizeServiceCity, serviceCities, matchesService, safeServiceWebsite, serviceLanguages, interpreterLanguageOptions, type ServiceListing, type ServiceFilters } from '@/lib/service-directory';
+import { listingCategories, serviceCategory, isPersonalListing, normalizeServiceCity, serviceCities, serviceCityFilterKey, matchesService, safeServiceWebsite, serviceLanguages, interpreterLanguageOptions, type ServiceListing, type ServiceFilters } from '@/lib/service-directory';
+import { serviceCityGroups } from '@/lib/service-options';
 import './services.css';
 import ServicesHeader from './ServicesHeader';
 import DirectoryLoadingProgress from './DirectoryLoadingProgress';
@@ -535,10 +536,25 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
       region.removeEventListener('focusout', pause);
     };
   }, [specialistIds, status, specialistCopies, specialistView]);
-  const cities = [...new Set(listings.flatMap(s => serviceCities(s)))].sort((a,b) => a.localeCompare(b, 'ru'));
+  const cityOptions = new Map<string, { value: string; label: string }>();
+  for (const group of serviceCityGroups) {
+    for (const city of group.cities) {
+      cityOptions.set(serviceCityFilterKey(city.value), {
+        value: city.value,
+        label: language === 'ko' ? `${city.label.split(' · ')[1]}${city.value.includes('(Кёнгидо)') ? ' (경기도)' : ''}` : city.value,
+      });
+    }
+  }
+  for (const city of listings.flatMap(s => serviceCities(s))) {
+    const key = serviceCityFilterKey(city);
+    if (key && key !== 'город уточняйте по телефону' && !cityOptions.has(key)) {
+      cityOptions.set(key, { value: city, label: city });
+    }
+  }
+  const cities = [...cityOptions.values()].sort((a, b) => a.label.localeCompare(b.label, language === 'ko' ? 'ko' : 'ru'));
   const categories = [...new Set(listings.flatMap(listingCategories))].sort((a,b) => a.localeCompare(b, 'ru'));
   const renderFilterFields = (close: () => void) => <>
-      <ServiceFilterPicker label={t[8]} value={filters.city} onChange={value => update('city', value)} options={[{value: '', label: t[9]}, ...cities.map(city => ({value: city, label: city === 'Хвасонг, Паран' ? (language === 'ko' ? '화성, 발안' : city) : listings.map(s => s.city === city ? translatedCard(s)?.city : undefined).find(Boolean) ?? city}))]} />
+      <ServiceFilterPicker label={t[8]} value={filters.city} onChange={value => update('city', value)} options={[{value: '', label: t[9]}, ...cities]} />
       <ServiceFilterPicker label={t[10]} value={filters.category} onChange={value => update('category', value)} options={[{value: '', label: t[11]}, ...categories.map(category => ({value: category, label: categoryLabel(category)}))]} />
       <ServiceFilterPicker label={t[12]} value={filters.language} onChange={value => update('language', value)} options={[{value: '', label: t[13]}, ...languageOptions]} />
       <ServiceFilterPicker label={t[14]} value={filters.interpreterLanguage} onChange={value => update('interpreterLanguage', value)} options={[{value: '', label: t[13]}, ...interpreterOptions]} />
