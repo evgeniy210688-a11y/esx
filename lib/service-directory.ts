@@ -15,12 +15,13 @@ export function validServiceBranches(branches: ServiceBranch[]) {
 }
 export function normalizeServiceCity(value: string) {
   const city = value.normalize('NFKC').trim().replace(/\s+/g, ' ');
+  if (/^(?:ансан(?:\s*\(안산(?:시)?\))?|안산(?:시)?)$/i.test(city)) return 'Ансан';
   if (/^хвасонг?\s*,\s*чоам$/i.test(city)) return 'Хвасонг, Чоам';
   return /^хвасонг?(?:\s*,\s*паран)?$/i.test(city) ? 'Хвасонг, Паран' : city;
 }
 // A stable filter key also groups neighbourhoods under their parent city.
 export function serviceCityFilterKey(value: string) {
-  const key = value.normalize('NFKC').trim().toLocaleLowerCase('ru').replace(/ё/g, 'е').replace(/\s+/g, ' ');
+  const key = normalizeServiceCity(value).toLocaleLowerCase('ru').replace(/ё/g, 'е');
   if (/^хвасонг?(?:\s*,.*)?$/.test(key) || ['паран', 'чоам'].includes(key)) return 'хвасон';
   const aliases: Record<string, string> = {
     'чангвон': 'чханвон', 'чанвон': 'чханвон', 'пхентек': 'пхентхэк',
