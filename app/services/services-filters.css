@@ -128,6 +128,20 @@
   color: #dce8f8;
 }
 
+/* Desktop dropdowns must extend beyond both nested header filter panels. */
+@media (min-width: 761px) {
+  .services-directory .services-header-search-panel,
+  .services-directory .services-header-filters {
+    overflow: visible;
+    max-height: none;
+  }
+
+  .services-directory .services-header-filters .services-city-menu {
+    max-height: min(420px, 50dvh);
+    overscroll-behavior: contain;
+  }
+}
+
 @media (max-width: 1000px) {
   .services-directory .services-compact-filters .services-filter-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .services-directory .services-filter-footer { align-items: flex-start; }
