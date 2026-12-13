@@ -68,3 +68,10 @@ test('an abandoned language request cannot populate the cache', async () => {
   await assert.rejects(s.load('ko', listing, controller.signal));
   assert.deepEqual(s.stored(), {});
 });
+test('provider quota errors pause directory work and never enter the cache', async () => {
+  for (const [status, code] of [[502, 'credit_balance_exhausted'], [429, 'rate_limit'], [503, 'not_configured']]) {
+    const s = setup({ fetcher: () => Response.json({code}, {status}) });
+    await assert.rejects(s.load('ko', listing, new AbortController().signal), /Translation paused/);
+    assert.deepEqual(s.stored(), {});
+  }
+});

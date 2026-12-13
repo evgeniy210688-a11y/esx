@@ -20,7 +20,13 @@ export async function loadServiceTranslation(language: string, source: Translati
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ id: source.id, target: language }), signal,
   });
-  if (!response.ok) throw new Error('Translation unavailable');
+  if (!response.ok) {
+    const failure = await response.json().catch(() => null);
+    if ([429, 503].includes(response.status) || failure?.code === 'credit_balance_exhausted' || failure?.code === 'insufficient_quota') {
+      throw new Error('Translation paused');
+    }
+    throw new Error('Translation unavailable');
+  }
   const value: unknown = await response.json();
   if (!validTranslation(value)) throw new Error('Invalid translation');
   signal.throwIfAborted();

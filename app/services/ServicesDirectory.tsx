@@ -8,6 +8,8 @@ import LegalLinks from '@/app/LegalLinks';
 import { trademarkNotice } from '@/lib/trademark-notice';
 import { useEffect, useRef, useState } from 'react';
 import { preparedTranslations, translationKey, validTranslation, displayTranslation } from '@/lib/service-translations';
+import { loadServiceTranslation } from '@/lib/load-service-translation';
+import { koreanPreview } from '@/lib/service-ko-preview';
 import { specialistDisplayRole } from '@/lib/specialist-role';
 import { categoryTranslation, displayServiceCategory } from '@/lib/service-category-labels';
 import Link from 'next/link';
@@ -168,45 +170,6 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
       if (stored && typeof stored === 'object') setTranslations(Object.fromEntries(Object.entries(stored).filter(([, value]) => validTranslation(value))) as Record<string, CardTranslation>);
     } catch { /* Storage is optional. */ }
   }, []);
-  useEffect(() => {
-    const controller = new AbortController();
-    const pending = listings.filter(listing => {
-      const key = translationKey(language, listing);
-      return !preparedTranslations[key] && !translations[key];
-    });
-    setTranslationStatus(pending.length ? 'loading' : '');
-    let failed = false;
-    const completed: Record<string, CardTranslation> = {};
-    async function worker() {
-      while (pending.length && !controller.signal.aborted) {
-        const listing = pending.shift()!;
-        try {
-          const response = await fetch('/api/services/translate', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: listing.id, target: language }), signal: controller.signal,
-          });
-          if (!response.ok) throw Error('translation');
-          const value: unknown = await response.json();
-          if (!validTranslation(value)) throw Error('format');
-          if (controller.signal.aborted) return;
-          const key = translationKey(language, listing);
-          completed[key] = value;
-          setTranslations(current => ({ ...current, [key]: value }));
-        } catch { if (controller.signal.aborted) return; failed = true; }
-      }
-    }
-    void Promise.all(Array.from({ length: Math.min(4, pending.length) }, worker)).then(() => {
-      if (controller.signal.aborted) return;
-      setTranslationStatus(failed ? 'error' : '');
-      try {
-        const stored = JSON.parse(localStorage.getItem('esx-service-translations-v1') || '{}');
-        localStorage.setItem('esx-service-translations-v1', JSON.stringify(Object.fromEntries(Object.entries({ ...stored, ...completed }).slice(-500))));
-      } catch { /* Full or disabled storage must not block language switching. */ }
-    });
-    return () => controller.abort();
-    // Only restart for a language/source change or explicit retry, not each result.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [language, listings, translationRetry]);
   const translatedCard = (s: ServiceListing) => displayTranslation(language, preparedTranslations[translationKey(language, s)] ?? translations[translationKey(language, s)]);
   const [filters, setFilters] = useState(empty);
   const resetButtonLabels: Record<InterfaceLanguage,string> = {ru:'Сброс',en:'Reset',ko:'초기화',uz:'Tozalash',zh:'重置',vi:'Đặt lại',tr:'Sıfırla'};
@@ -416,6 +379,63 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
   const companyCategoryOptions = [...new Set(listings.filter(s => !isPersonalListing(s)).flatMap(listingCategories))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'ru'));
   const specialistCategoryOptions = [...new Set(listings.filter(isPersonalListing).flatMap(listingCategories))].filter(Boolean).sort((a,b) => a.localeCompare(b, 'ru'));
   const visible = matchingListings.filter(s => isPersonalListing(s) ? !specialistCategories.length || listingCategories(s).some(category=>specialistCategories.includes(category)) : !companyCategories.length || listingCategories(s).some(category=>companyCategories.includes(category)));
+  const pausedUntil = useRef(0);
+  const visibleIds = visible.map(s => s.id).join(',');
+  useEffect(() => {
+    const controller = new AbortController();
+    const pending = new Map(listings.filter(s => !translatedCard(s)).map(s => [s.id, s]));
+    const queue = new Set<string>();
+    let running = 0;
+    let failed = false;
+    let paused = false;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const element = entry.target as HTMLElement;
+        const id = element.dataset.listing!;
+        if (!entry.isIntersecting || !pending.has(id)) continue;
+        if (language === 'ko' && koreanPreview(pending.get(id)!) && element.dataset.expanded !== 'true') continue;
+        if (pausedUntil.current > Date.now()) {
+          setTranslationStatus('error');
+          observer.disconnect();
+          return;
+        }
+        queue.add(id);
+      }
+      pump();
+    }, { rootMargin: '100px' });
+
+    function pump() {
+      if (controller.signal.aborted || paused) return;
+      while (running < 4 && queue.size) {
+        const id = queue.values().next().value!;
+        queue.delete(id);
+        const listing = pending.get(id)!;
+        pending.delete(id);
+        running++;
+        void loadServiceTranslation(language, listing, controller.signal).then(value => {
+          if (!controller.signal.aborted) setTranslations(current => ({...current, [translationKey(language, listing)]: value}));
+        }).catch(error => {
+          if (controller.signal.aborted) return;
+          failed = true;
+          if (error.message === 'Translation paused') {
+            pausedUntil.current = Date.now() + 60_000;
+            paused = true;
+            observer.disconnect();
+            setTranslationStatus('error');
+          }
+        }).finally(() => { running--; pump(); });
+      }
+      setTranslationStatus(running ? 'loading' : failed ? 'error' : '');
+    }
+    setTranslationStatus('');
+    document.querySelectorAll<HTMLElement>('.services-card[data-listing]').forEach(element => {
+      if (pending.has(element.dataset.listing!)) observer.observe(element);
+    });
+    return () => { observer.disconnect(); controller.abort(); };
+    // Each result updates translations without restarting the queue.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [language, listings, translationRetry, visibleIds, specialistCopies, specialistView, expandedCardId]);
+
   const specialistIds = visible.filter(isPersonalListing).map(s => s.id).join(',');
   useEffect(() => {
     const track = specialistCarousel.current;
@@ -580,7 +600,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
         {Array.from({ length: categoryCopies }, (_, copy) => <div key={copy} className="services-category-group" aria-hidden={copy !== 1 ? true : undefined}>{[{ value: '', label: t[11], count: listings.length }, ...categories.map(category => ({ value: category, label: categoryLabel(category), count: listings.filter(s => listingCategories(s).includes(category)).length }))].map(category => <button type="button" key={category.value} tabIndex={copy === 1 ? 0 : -1} className="services-category-tile" aria-pressed={filters.category === category.value} onClick={() => update('category', filters.category === category.value ? '' : category.value)}><span className="services-category-art" aria-hidden="true" style={categoryImage(category.value) ? { backgroundImage: `url(${categoryImage(category.value)})`, backgroundSize: "cover", backgroundPosition: "center" } : { backgroundPosition: `${(categoryArt(category.value) % 4) * 100 / 3}% ${Math.floor(categoryArt(category.value) / 4) * 100}%` }} /><span className="services-category-name">{category.label}</span></button>)}</div>)}
       </div>
     </section>}
-    {translationStatus && <p role="status">{translationLabels[language][translationStatus === 'error' ? 1 : 0]} {translationStatus === 'error' && <button type="button" onClick={() => setTranslationRetry(n=>n+1)}>{t[21]}</button>}</p>}
+    {translationStatus && <p role="status">{translationLabels[language][translationStatus === 'error' ? 1 : 0]} {translationStatus === 'error' && <button type="button" onClick={() => { pausedUntil.current = 0; setTranslationRetry(n=>n+1); }}>{t[21]}</button>}</p>}
     <div aria-live="polite" role="status">{status === 'error' ? <div className="services-empty"><h2>{t[19]}</h2><p>{t[20]}</p><button onClick={() => { setStatus('loading'); setAttempt(a => a + 1); }}>{t[21]}</button></div> : null}</div>
     {status === 'ready' && !visible.length && <div className="services-empty"><h2>{listings.length ? t[23] : t[24]}</h2><p>{listings.length ? t[25] : t[26]}</p></div>}
     {status === 'ready' && [true, false].map(personalGroup => {
@@ -602,7 +622,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
           {companyCategoryOptions.map(category => <button type="button" key={category} aria-pressed={companyCategories.includes(category)} onClick={() => { setFilters(current => ({ ...current, category: '' })); setSpecialistCategories([]); setCompanyCategories(current => current.includes(category) ? [] : [category]); }}>{categoryLabel(category)}</button>)}
         </div></div>}
         {!group.length && <p role="status">{t[23]}</p>}
-        <div id={personalGroup ? 'specialists-track' : 'companies-content'} ref={personalGroup ? specialistCarousel : undefined} className={personalGroup ? (specialistView === 'carousel' ? 'services-specialist-track' : 'services-grid services-specialist-grid') : 'services-grid'} tabIndex={personalGroup ? 0 : undefined} role={personalGroup ? 'region' : undefined} aria-label={personalGroup ? title : undefined}>{(personalGroup && specialistView === 'carousel' && group.length > 1 ? Array.from({ length: specialistCopies }, () => group).flat() : group).map((s, cardIndex) => { const cardId = personalGroup ? `${s.id}-copy-${Math.floor(cardIndex / group.length)}` : s.id; const website = safeServiceWebsite(s.website); const expanded = expandedCardId === cardId; const photos = companyPhotos(s); const translated = translatedCard(s); const roleContent = specialistRole(s.description, translated?.description); const content = cardContent(isPersonalListing(s) ? roleContent.description : translated?.description ?? s.description); const items = serviceItems(content.services); const personal = isPersonalListing(s); const subtitle = [normalizeServiceCity(translated?.city ?? s.city), personal ? '' : displayServiceCategory(s, language, translated?.category)].filter(Boolean).join(' · '); return <article key={cardId} ref={expanded ? expandedCard : null} className="services-card" data-expanded={expanded}>{personal && <div className="services-card-language-flags">{[...new Set(s.service_languages ?? [])].filter(code => Object.hasOwn(serviceLanguages, code)).map(code => <Image key={code} src={"/flags/" + flags[code] + ".svg"} alt={languageName(code)} title={languageName(code)} width={18} height={12} unoptimized />)}</div>}<div className="services-card-header"><div className="services-card-photo">{photos.length > 0 ? <Image className="company-photo" src={photos[0]} alt={s.name} width={800} height={600} unoptimized /> : <span className="services-card-initial" aria-hidden="true">{s.name.trim().slice(0, 1)}</span>}</div><div className="services-card-heading"><p className="services-eyebrow" title={subtitle}>{subtitle}</p><h2 title={s.name}>{s.name}</h2>{personal && <p className="services-person-role">{specialistDisplayRole(s, language, translated)}</p>}{personal && s.represented_company && <p className="services-person-company">{s.represented_company}</p>}</div></div>{s.id === '7dab9a53-66c5-409c-ab50-9f6a5c8b48cf' && <Link className="services-profile-link" href="/services/tkhay-alina" target="_blank" rel="noopener noreferrer">{openPageLabels[language]} <span aria-hidden="true">→</span></Link>}{(!personal || content.description.trim()) && <section className="services-card-section"><h3>{sectionLabels[language][0]}</h3><SmoothDescription text={content.description} expanded={expanded} />{!translated && translationStatus && <p role="status">{translationLabels[language][translationStatus === 'error' ? 1 : 0]}</p>}</section>}<div id={`service-details-${cardId}`} className="services-reveal" aria-hidden={!expanded} inert={!expanded}><div className="services-reveal-inner">{photos.length > 1 && <div className="services-photo-gallery">{photos.slice(1).map((photo, index) => <Image key={index} src={photo} alt={s.name + " — " + (index + 2)} width={800} height={600} unoptimized />)}</div>}{items.length > 0 && <section className="services-card-section"><h3>{sectionLabels[language][1]}</h3><ul className="services-item-list">{items.map((item, index) => <li key={index}>{item}</li>)}</ul></section>}{s.address.trim() && <section className="services-card-section"><h3>{sectionLabels[language][2]}</h3><MapAddress address={s.address} language={language} /></section>}{!!s.branches?.length && <section className="services-card-section"><h3>{branchLabels[language]}</h3>{s.branches.map(branch => <section key={branch.id} className="services-card-section"><h4>{branch.name}</h4><p>{normalizeServiceCity(branch.city)}</p><MapAddress address={branch.address} language={language} />{branch.phone && <a href={'tel:' + branch.phone.replace(/[^+0-9]/g, '')}><ContactIcon kind="phone" />{phoneLabels[language].other}: {branch.phone}</a>}</section>)}</section>}{s.business_hours && <BusinessHoursDisplay hours={s.business_hours} language={language} />}<div className="services-card-section"><div className="services-tags">{s.service_languages.map(l => <span key={l}>{languageName(l)}</span>)}</div>{(!personal || s.interpreter_languages.length > 0) && <p className="services-interpreter">{s.has_interpreter ? t[28] + " " + s.interpreter_languages.map(l => languageName(l)).join(', ') : t[29]}</p>}{!personal && s.has_manager && <p className="services-interpreter"><span aria-hidden="true">✓ </span>{managerLabels[language]}</p>}</div><div className="services-contacts services-card-section">{s.email && <a href={'mailto:' + s.email}><ContactIcon kind="email" />{s.email}</a>}{companyPhones(s).map((phone,index) => <a key={index} href={'tel:' + phone.number.replace(/[^+0-9]/g, '')}><ContactIcon kind="phone" />{phoneLabels[language][phone.type]}: {phone.number}</a>)}{website && <a href={website} target="_blank" rel="noopener noreferrer">{t[30]} ↗</a>}{validSocialLinks(s.social_links).map((link,index) => <a key={index} href={link.url} target="_blank" rel="noopener noreferrer"><SocialIcon network={link.network} />{link.network === "other" ? t[37] : socialNetworks[link.network]} ↗</a>)}</div>{s.id !== '7dab9a53-66c5-409c-ab50-9f6a5c8b48cf' && <Link className="services-profile-link" href={serviceProfilePath(s.id)} target="_blank" rel="noopener noreferrer">{openPageLabels[language]} <span aria-hidden="true">→</span></Link>}</div></div><button type="button" className="services-details-toggle" aria-expanded={expanded} aria-controls={`service-details-${s.id}`} onClick={() => setExpandedCardId(current => current === cardId ? null : cardId)}>{detailLabels[language][expanded ? 1 : 0]} <span aria-hidden="true">{expanded ? '▴' : '▾'}</span></button></article>; })}</div></section>; })}
+        <div id={personalGroup ? 'specialists-track' : 'companies-content'} ref={personalGroup ? specialistCarousel : undefined} className={personalGroup ? (specialistView === 'carousel' ? 'services-specialist-track' : 'services-grid services-specialist-grid') : 'services-grid'} tabIndex={personalGroup ? 0 : undefined} role={personalGroup ? 'region' : undefined} aria-label={personalGroup ? title : undefined}>{(personalGroup && specialistView === 'carousel' && group.length > 1 ? Array.from({ length: specialistCopies }, () => group).flat() : group).map((s, cardIndex) => { const cardId = personalGroup ? `${s.id}-copy-${Math.floor(cardIndex / group.length)}` : s.id; const website = safeServiceWebsite(s.website); const expanded = expandedCardId === cardId; const photos = companyPhotos(s); const translated = translatedCard(s); const preview = language === 'ko' && !translated ? koreanPreview(s) : undefined; const roleContent = specialistRole(s.description, translated?.description); const content = cardContent(isPersonalListing(s) ? roleContent.description : translated?.description ?? s.description); const items = serviceItems(content.services); const personal = isPersonalListing(s); const subtitle = [normalizeServiceCity(translated?.city ?? preview?.city ?? s.city), personal ? '' : displayServiceCategory(s, language, translated?.category)].filter(Boolean).join(' · '); return <article key={cardId} ref={expanded ? expandedCard : null} className="services-card" data-listing={s.id} data-expanded={expanded}>{personal && <div className="services-card-language-flags">{[...new Set(s.service_languages ?? [])].filter(code => Object.hasOwn(serviceLanguages, code)).map(code => <Image key={code} src={"/flags/" + flags[code] + ".svg"} alt={languageName(code)} title={languageName(code)} width={18} height={12} unoptimized />)}</div>}<div className="services-card-header"><div className="services-card-photo">{photos.length > 0 ? <Image className="company-photo" src={photos[0]} alt={s.name} width={800} height={600} unoptimized /> : <span className="services-card-initial" aria-hidden="true">{s.name.trim().slice(0, 1)}</span>}</div><div className="services-card-heading"><p className="services-eyebrow" title={subtitle}>{subtitle}</p><h2 title={s.name}>{s.name}</h2>{personal && <p className="services-person-role">{preview?.role || specialistDisplayRole(s, language, translated)}</p>}{personal && s.represented_company && <p className="services-person-company">{s.represented_company}</p>}</div></div>{s.id === '7dab9a53-66c5-409c-ab50-9f6a5c8b48cf' && <Link className="services-profile-link" href="/services/tkhay-alina" target="_blank" rel="noopener noreferrer">{openPageLabels[language]} <span aria-hidden="true">→</span></Link>}{(!personal || preview || content.description.trim()) && <section className="services-card-section"><h3>{sectionLabels[language][0]}</h3><SmoothDescription text={preview ? preview.summary + (expanded ? "\n\n원문\n" + content.description : "") : content.description} expanded={expanded} /></section>}<div id={`service-details-${cardId}`} className="services-reveal" aria-hidden={!expanded} inert={!expanded}><div className="services-reveal-inner">{photos.length > 1 && <div className="services-photo-gallery">{photos.slice(1).map((photo, index) => <Image key={index} src={photo} alt={s.name + " — " + (index + 2)} width={800} height={600} unoptimized />)}</div>}{items.length > 0 && <section className="services-card-section"><h3>{sectionLabels[language][1]}</h3><ul className="services-item-list">{items.map((item, index) => <li key={index}>{item}</li>)}</ul></section>}{s.address.trim() && <section className="services-card-section"><h3>{sectionLabels[language][2]}</h3><MapAddress address={s.address} language={language} /></section>}{!!s.branches?.length && <section className="services-card-section"><h3>{branchLabels[language]}</h3>{s.branches.map(branch => <section key={branch.id} className="services-card-section"><h4>{branch.name}</h4><p>{normalizeServiceCity(branch.city)}</p><MapAddress address={branch.address} language={language} />{branch.phone && <a href={'tel:' + branch.phone.replace(/[^+0-9]/g, '')}><ContactIcon kind="phone" />{phoneLabels[language].other}: {branch.phone}</a>}</section>)}</section>}{s.business_hours && <BusinessHoursDisplay hours={s.business_hours} language={language} />}<div className="services-card-section"><div className="services-tags">{s.service_languages.map(l => <span key={l}>{languageName(l)}</span>)}</div>{(!personal || s.interpreter_languages.length > 0) && <p className="services-interpreter">{s.has_interpreter ? t[28] + " " + s.interpreter_languages.map(l => languageName(l)).join(', ') : t[29]}</p>}{!personal && s.has_manager && <p className="services-interpreter"><span aria-hidden="true">✓ </span>{managerLabels[language]}</p>}</div><div className="services-contacts services-card-section">{s.email && <a href={'mailto:' + s.email}><ContactIcon kind="email" />{s.email}</a>}{companyPhones(s).map((phone,index) => <a key={index} href={'tel:' + phone.number.replace(/[^+0-9]/g, '')}><ContactIcon kind="phone" />{phoneLabels[language][phone.type]}: {phone.number}</a>)}{website && <a href={website} target="_blank" rel="noopener noreferrer">{t[30]} ↗</a>}{validSocialLinks(s.social_links).map((link,index) => <a key={index} href={link.url} target="_blank" rel="noopener noreferrer"><SocialIcon network={link.network} />{link.network === "other" ? t[37] : socialNetworks[link.network]} ↗</a>)}</div>{s.id !== '7dab9a53-66c5-409c-ab50-9f6a5c8b48cf' && <Link className="services-profile-link" href={serviceProfilePath(s.id)} target="_blank" rel="noopener noreferrer">{openPageLabels[language]} <span aria-hidden="true">→</span></Link>}</div></div><button type="button" className="services-details-toggle" aria-expanded={expanded} aria-controls={`service-details-${s.id}`} onClick={() => setExpandedCardId(current => current === cardId ? null : cardId)}>{detailLabels[language][expanded ? 1 : 0]} <span aria-hidden="true">{expanded ? '▴' : '▾'}</span></button></article>; })}</div></section>; })}
     <DirectoryArticle language={language} />
     <aside className="services-business"><h2>{t[31]}</h2><p>{t[32]}</p><RegistrationLink language={language} /></aside>
     </main><footer className="services-footer"><p className="services-footer-slogan">{{ru:'Мы ищем — вы просто выбираете.',en:'We search — you simply choose.',ko:'저희가 찾고, 여러분은 선택만 하세요.',uz:'Biz izlaymiz — siz faqat tanlaysiz.',zh:'我们寻找，您只需选择。',vi:'Chúng tôi tìm kiếm — bạn chỉ cần lựa chọn.',tr:'Biz arıyoruz — siz sadece seçiyorsunuz.'}[language]}</p>ESX · {t[34]}<LegalLinks language={language} /><p className="trademark-notice">{trademarkNotice[language]}</p><p className="services-footer-description">{t[6]}</p></footer><ServicesBackToTop language={language} /></div>;

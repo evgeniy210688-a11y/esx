@@ -2,6 +2,7 @@ import { serviceCategory } from './service-directory';
 // Canonical category labels are UI text and never require a translation request.
 const languages = ['ru', 'en', 'ko', 'uz', 'zh', 'vi', 'tr'];
 const rows = [
+'Бильярд|Billiards|당구|Bilyard|台球|Bi-a|Bilardo',
 'Медицина и клиники|Medicine and clinics|의료 및 클리닉|Tibbiyot va klinikalar|医疗与诊所|Y tế và phòng khám|Tıp ve klinikler',
 'Стоматология|Dentistry|치과|Stomatologiya|牙科|Nha khoa|Diş hekimliği',
 'Красота и уход|Beauty and care|미용 및 관리|Go‘zallik va parvarish|美容与护理|Làm đẹp và chăm sóc|Güzellik ve bakım',
