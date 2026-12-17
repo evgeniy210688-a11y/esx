@@ -184,3 +184,13 @@ test('city and district selection handles aliases, branches and city boundaries'
   assert.ok(!match('Хвасонг, Чоам','Хвасон, Паран'));
   assert.ok(matchesService({...listing,branches:[{city:'Ансан, Дунпхо'}]}, {...empty,city:'Ансан, Дунпхо'}));
 });
+
+test('city and district capitalization is consistent in the picker and on cards', () => {
+  const {displayLocation, locationParts} = context.exports;
+  assert.equal(displayLocation('Хвасонг, чоам'), 'Хвасонг, Чоам');
+  assert.equal(displayLocation('ХВасонг, Синдон'), 'Хвасонг, Синдон');
+  assert.equal(locationParts('Хвасонг, чоам').district, 'Чоам');
+  assert.equal(locationParts('ХВасонг, Синдон').name, 'Хвасонг');
+  assert.equal(displayLocation('хвасонг, намян-ып; инчхон; Тэгу'), 'Хвасонг, Намян-ып; Инчхон; Тэгу');
+  for (const city of ['Вся Южная Корея', 'Кванджу (Кёнгидо)', '화성, 조암', 'Hwaseong, Joam']) assert.equal(displayLocation(city), city);
+});

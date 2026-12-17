@@ -5,7 +5,7 @@ import LocationPicker from '../services/LocationPicker';
 import Image from 'next/image';
 import { useMobileDirectory } from '../services/useMobileDirectory';
 import { interfaceLanguages, serviceLabels, type InterfaceLanguage } from '../services/serviceLabels';
-import { isPersonalListing, listingCategories, matchesService, serviceLanguages, type ServiceListing } from '@/lib/service-directory';
+import { displayLocation, isPersonalListing, listingCategories, matchesService, serviceLanguages, type ServiceListing } from '@/lib/service-directory';
 import { companyPhotos } from '@/lib/service-media';
 import { serviceProfilePath } from '@/lib/service-profile-path';
 import { categoryTranslation } from '@/lib/service-category-labels';
@@ -88,7 +88,7 @@ export default function MobileHome({children}:{children:React.ReactNode}) {
    return <article key={s.id}><a href={serviceProfilePath(s.id)}>
    {photo?<Image unoptimized width={62} height={62} src={photo} alt=""/>:<b>{s.name.slice(0,1)}</b>}
    <div><h2>{s.name}</h2><p>{role||label(listingCategories(s)[0])}</p>
-   <div className="mh-meta">{s.city&&<span><Icon name="pin"/>{v?.city||s.city}</span>}{s.service_languages.map(c=><em key={c}>{c.toUpperCase()}</em>)}{s.has_interpreter&&<small>{t[15]}</small>}</div></div></a>
+   <div className="mh-meta">{s.city&&<span><Icon name="pin"/>{displayLocation(v?.city||s.city)}</span>}{s.service_languages.map(c=><em key={c}>{c.toUpperCase()}</em>)}{s.has_interpreter&&<small>{t[15]}</small>}</div></div></a>
    <button aria-label={w[14]+' · '+s.name} aria-pressed={saved.includes(s.id)} onClick={()=>bookmark(s.id)}><Icon name="save"/></button></article>
  })}
  {limit<cards.length&&<button className="mh-next" onClick={()=>setLimit(limit+12)}>{w[18]}</button>}

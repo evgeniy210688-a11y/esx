@@ -13,8 +13,13 @@ export function validServiceBranches(branches: ServiceBranch[]) {
     b.address.trim().length > 0 && b.address.trim().length <= 500 &&
     (!b.phone.trim() || (/^\+?[0-9 ()-]{3,30}$/.test(b.phone.trim()) && b.phone.replace(/\D/g, '').length >= 3)));
 }
+// Keep stored text intact so existing translation keys remain valid.
+export function displayLocation(value: string) {
+  return value.replace(/(^|[,;]\s*)([А-ЯЁа-яё]+)/g, (_, prefix: string, word: string) =>
+    prefix + word[0].toUpperCase() + word.slice(1).toLowerCase());
+}
 export function normalizeServiceCity(value: string) {
-  const city = value.normalize('NFKC').trim().replace(/\s+/g, ' ');
+  const city = displayLocation(value).normalize('NFKC').trim().replace(/\s+/g, ' ');
   if (/^(?:ансан(?:\s*\(안산(?:시)?\))?|안산(?:시)?)$/i.test(city)) return 'Ансан';
   if (/^хвасонг?\s*,\s*чоам$/i.test(city)) return 'Хвасонг, Чоам';
   return /^хвасонг?(?:\s*,\s*паран)?$/i.test(city) ? 'Хвасонг, Паран' : city;
@@ -110,7 +115,7 @@ export function safeServiceWebsite(value: string | null) {
   try { const url = new URL(value || ''); return ['https:', 'http:'].includes(url.protocol) ? url.href : null; } catch { return null; }
 }
 export function locationParts(raw: string) {
-  const [name, ...rest] = raw.normalize('NFKC').split(',').map(part => part.trim());
+  const [name, ...rest] = displayLocation(raw.trim()).normalize('NFKC').split(',').map(part => part.trim());
   const key = serviceCityFilterKey(name);
   const alias: Record<string,string> = {
     'дунпо':'Дунпхо', 'дунпхо':'Дунпхо', 'паран':'Паран', 'чоам':'Чоам',
