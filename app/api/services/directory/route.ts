@@ -10,7 +10,7 @@ export async function GET(request: Request) {
   try { publishedServices = await getPublishedServices(); }
   catch { return Response.json({ error: 'Directory temporarily unavailable' }, { status: 503, headers: { 'Cache-Control': 'no-store' } }); }
   const rows = publishedServices.filter(row => !cursor || row.id > cursor.toLowerCase())
-    .sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0).slice(0, 25)
+    .sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0).slice(0, new URL(request.url).searchParams.get('view') === 'home' ? publishedServices.length : 25)
     .map(({ profile_content, ...listing }) => { void profile_content; return listing; });
   return Response.json(rows, { headers: {
     'Cache-Control': 'no-store',

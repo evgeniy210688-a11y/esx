@@ -14,8 +14,16 @@
       flex-wrap: wrap !important;
     }
     & .services-header-search-toggle:not(.services-header-search-reset),
-    & .services-category-heading, & .services-company-category-carousel { display:none !important }
+    & .services-category-heading { display:none !important }
+    & .services-company-category-carousel {margin:0 0 12px;max-width:100%}
+    & .services-company-categories {padding:2px 0 6px;scroll-padding-inline:0;gap:7px;scrollbar-width:none}
+    & .services-company-categories button {min-height:40px;font-size:14px;padding:7px 13px}
+    & .services-company-categories button[aria-pressed=true] {background:var(--accent);border-color:var(--accent)}
+    & .services-interface-language { position:relative; z-index:2 }
+    & .services-language-picker ul {max-height:calc(100dvh - 80px);overflow-y:auto}
     & .services-header-search-panel {
+      isolation:isolate;
+      z-index:1;
       display:block !important;
       position:static !important;
       grid-column:1/-1;
