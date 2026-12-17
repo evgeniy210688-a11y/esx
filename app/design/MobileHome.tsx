@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useMobileDirectory } from '../services/useMobileDirectory';
 import LocationPicker from '../services/LocationPicker';
 import Image from 'next/image';
 import { homeLanguages, homeLabels, type HomeLanguage } from './homeLanguages';
@@ -18,7 +19,11 @@ import MobileNavigation, { Icon, words } from './MobileNavigation';
 const quick = ['Медицина и клиники','Юридические услуги','Авто и мототехника','Недвижимость','Красота и уход',''];
 const icons = ['med','law','car','home','star','grid'] as const;
 const storage='esx-saved-services';
-export default function MobileHome() {
+export default function MobileHome({children}:{children:React.ReactNode}) {
+ return useMobileDirectory() ? <MobileDirectoryHome /> : children;
+}
+
+function MobileDirectoryHome() {
  const [lang,setLang]=useState<HomeLanguage>('ru');
  const [rows,setRows]=useState<ServiceListing[]>([]);
  const [status,setStatus]=useState('loading');
