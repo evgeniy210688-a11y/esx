@@ -76,3 +76,24 @@
 .mh .mh-quick button {padding:3px 1px}
 .mh .mh-quick button:first-child {font-size:clamp(9px,2.55vw,13px)}
 @media(max-width:365px){.mh .mh-filters label svg{display:none}.mh .mh-filters{grid-template-columns:1fr 42px;gap:6px}.mh .mh-search input::placeholder{font-size:12px}}
+.mh .mh-languages {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+  margin:0 0 16px;
+}
+.mh .mh-languages button {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-height:52px;
+  gap:4px;
+  border-radius:9px;
+  background:#fff;
+  color:#101624;
+  font-size:12px;
+  line-height:1.25;
+}
+.mh .mh-languages img {width:24px;height:16px;object-fit:cover;border-radius:2px}
+.mh .mh-languages button[aria-pressed=true] {box-shadow:0 0 0 3px #13d7ff}

@@ -11,7 +11,9 @@ import { serviceProfilePath } from '@/lib/service-profile-path';
 import { categoryTranslation } from '@/lib/service-category-labels';
 import { preparedTranslations, translationKey } from '@/lib/service-translations';
 import { specialistRole } from '@/lib/service-description';
+import { languages } from './content';
 import './mobile-home.css';
+const flags = {ru:'ru',ko:'kr',en:'gb',zh:'cn',tr:'tr',vi:'vn',km:'kh',kk:'kz'} as const;
 
 import MobileNavigation, { Icon, words } from './MobileNavigation';
 const quick = ['Медицина и клиники','Юридические услуги','Авто и мототехника','Недвижимость','Красота и уход',''];
@@ -64,13 +66,26 @@ export default function MobileHome({children}:{children:React.ReactNode}) {
  const filterKey=JSON.stringify([query,category,city,language,interpreter,lang]);
  const active=manualFilter!==filterKey&&group!==2&&!groups[group].length&&groups[1-group].length?1-group:group;
  const cards=groups[active];
+ function chooseLanguage(code: InterfaceLanguage | 'kk' | 'km'){
+   try {
+     if(code!=='uz')localStorage.setItem('esx-language',code);
+     if(code!=='kk' && code!=='km')localStorage.setItem('esx-services-language',code);
+   } catch {}
+   if(code==='kk'||code==='km')setClassic(true);
+   else setLang(code);
+ }
  function reset(){setManualFilter(null);setCategory('');setCity('');setLanguage('');setInterpreter(false);setQuery('');setLimit(12);setExtra(false)}
  function bookmark(id:string){
    const next=saved.includes(id)?saved.filter(v=>v!==id):[...saved,id];
    setSaved(next);try{localStorage.setItem(storage,JSON.stringify(next))}catch{}
  }
  return <main className="mh" lang={lang}>
- <header><div className="mh-logo"/><strong>{w[0]}</strong><label className="mh-lang">{lang.toUpperCase()} ⌄<select aria-label={t[0]} value={lang} onChange={e=>{const code=e.target.value as InterfaceLanguage;setLang(code);try{localStorage.setItem('esx-services-language',code)}catch{}}}>{interfaceLanguages.map(l=><option key={l.code} value={l.code}>{l.name}</option>)}</select></label><a href="/account" aria-label={w[19]}><Icon name="user"/></a></header>
+ <header><div className="mh-logo"/><strong>{w[0]}</strong><label className="mh-lang">{lang.toUpperCase()} ⌄<select aria-label={t[0]} value={lang} onChange={e=>{const code=e.target.value as InterfaceLanguage;chooseLanguage(code)}}>{interfaceLanguages.map(l=><option key={l.code} value={l.code}>{l.name}</option>)}</select></label><a href="/account" aria-label={w[19]}><Icon name="user"/></a></header>
+ <section className="mh-languages" aria-label={t[0]}>
+   {languages.map(l=><button key={l.code} lang={l.code} aria-pressed={lang===l.code} onClick={()=>chooseLanguage(l.code)}>
+     <Image unoptimized src={"/flags/"+flags[l.code]+".svg"} alt="" width={24} height={16}/>{l.name}
+   </button>)}
+ </section>
  <div className="mh-actions"><a href="/chat"><Icon name="qr"/><span>{w[1]}<small>{w[2]}</small></span><Icon name="arrow"/></a>
  <button onClick={()=>{reset();setCategory('Переводчики');setGroup(1)}}><Icon name="translate"/><span>{w[3]}<small>{w[4]}</small></span><Icon name="arrow"/></button></div>
  <div className="mh-search"><LocationPicker rows={rows} lang={lang} value={city} change={v=>{setCity(v);setLimit(12)}}/><input ref={search} type="search" aria-label={w[5]} placeholder={w[5]} value={query} onChange={e=>{setQuery(e.target.value);setLimit(12)}}/></div>
