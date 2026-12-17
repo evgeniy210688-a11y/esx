@@ -27,6 +27,8 @@ export function specialistRole(description: string, translated?: string) {
 }
 
 export function cardContent(description: string) {
+  // Keep source strings intact for translation cache keys.
+  description = description.replace(/(?<![а-яё])хвасон(?=ом(?![а-яё])|[аеу]?(?![а-яё]))/giu, 'Хвасонг');
   const content = splitServiceDescription(description);
   if (content.services) return content;
   // Display legacy descriptions with a trailing bullet list as separate sections.

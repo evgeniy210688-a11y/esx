@@ -194,3 +194,10 @@ test('city and district capitalization is consistent in the picker and on cards'
   assert.equal(displayLocation('хвасонг, намян-ып; инчхон; Тэгу'), 'Хвасонг, Намян-ып; Инчхон; Тэгу');
   for (const city of ['Вся Южная Корея', 'Кванджу (Кёнгидо)', '화성, 조암', 'Hwaseong, Joam']) assert.equal(displayLocation(city), city);
 });
+
+test('Hwaseong has one display spelling and matches both spellings in search', () => {
+  assert.equal(context.exports.displayLocation('Хвасон, Чоам'), 'Хвасонг, Чоам');
+  assert.equal(context.exports.displayLocation('Хвасонг'), 'Хвасонг');
+  assert.ok(matchesService({...listing, city:'Хвасон'}, {...empty,query:'Хвасонг'}));
+  assert.ok(matchesService({...listing, city:'Хвасонг'}, {...empty,query:'Хвасон'}));
+});

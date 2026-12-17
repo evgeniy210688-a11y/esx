@@ -15,7 +15,7 @@ export function validServiceBranches(branches: ServiceBranch[]) {
 }
 // Keep stored text intact so existing translation keys remain valid.
 export function displayLocation(value: string) {
-  return value.replace(/(^|[,;]\s*)([А-ЯЁа-яё]+)/g, (_, prefix: string, word: string) =>
+  return value.replace(/(?<![а-яё])хвасон(?![а-яё])/giu, 'Хвасонг').replace(/(^|[,;]\s*)([А-ЯЁа-яё]+)/g, (_, prefix: string, word: string) =>
     prefix + word[0].toUpperCase() + word.slice(1).toLowerCase());
 }
 export function normalizeServiceCity(value: string) {
@@ -27,7 +27,7 @@ export function normalizeServiceCity(value: string) {
 // A stable filter key also groups neighbourhoods under their parent city.
 export function serviceCityFilterKey(value: string) {
   const key = normalizeServiceCity(value).toLocaleLowerCase('ru').replace(/ё/g, 'е');
-  if (/^хвасонг?(?:\s*,.*)?$/.test(key) || ['паран', 'чоам'].includes(key)) return 'хвасон';
+  if (/^хвасонг?(?:\s*,.*)?$/.test(key) || ['паран', 'чоам'].includes(key)) return 'хвасонг';
   const aliases: Record<string, string> = {
     'чангвон': 'чханвон', 'чанвон': 'чханвон', 'пхентек': 'пхентхэк',
     'пхентэк': 'пхентхэк', 'пхентхек': 'пхентхэк', 'дунпо': 'асан', 'дунпхо': 'асан', 'ансонг':'ансон',
@@ -67,7 +67,7 @@ export function serviceCategory(listing: Pick<ServiceListing, 'category'>) {
 export function listingCategories(listing: Pick<ServiceListing, 'category' | 'categories'> & {description?: string}) { return [...new Set([listing.category,...(listing.categories ?? []),...(listing.description?.match(/^Категории заявки: ([^\n]+)$/m)?.[1].split(';').map(value=>value.trim()) ?? [])].filter(Boolean).map(category=>serviceCategory({category})))]; }
 export type ServiceFilters = { query?: string; city: string; category: string; language: string; interpreter: boolean; interpreterLanguage: string };
 function normalizeSearch(value: string) {
-  return value.normalize('NFKC').toLowerCase().replace(/ё/g, 'е').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  return value.normalize('NFKC').toLowerCase().replace(/ё/g, 'е').replace(/хвасонг/g,'хвасон').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 const categorySearchAliases: Record<string, string> = {
   'Автосервисы и ремонт': 'автомастерская автомастерские автомастерскую автомастерской автосервис автосервисы автосервиса авторемонт СТО ремонт авто ремонт автомобилей',
