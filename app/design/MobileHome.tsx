@@ -25,6 +25,7 @@ export default function MobileHome({children}:{children:React.ReactNode}) {
  const [status,setStatus]=useState('loading');
  const [saved,setSaved]=useState<string[]>([]);
  const [group,setGroup]=useState(0);
+ const [manualFilter,setManualFilter]=useState<string | null>(null);
  const [category,setCategory]=useState('');
  const [city,setCity]=useState('');
  const [language,setLanguage]=useState('');
@@ -60,9 +61,10 @@ export default function MobileHome({children}:{children:React.ReactNode}) {
  const categories=[...new Set(rows.flatMap(listingCategories))].sort();
  const results=rows.filter(s=>matchesService(s,{city,category,language,interpreter,query,interpreterLanguage:''},translated(s)));
  const groups=[results.filter(s=>!isPersonalListing(s)),results.filter(isPersonalListing),results.filter(s=>saved.includes(s.id))];
- const active=group!==2&&!groups[group].length&&groups[1-group].length?1-group:group;
+ const filterKey=JSON.stringify([query,category,city,language,interpreter,lang]);
+ const active=manualFilter!==filterKey&&group!==2&&!groups[group].length&&groups[1-group].length?1-group:group;
  const cards=groups[active];
- function reset(){setCategory('');setCity('');setLanguage('');setInterpreter(false);setQuery('');setLimit(12);setExtra(false)}
+ function reset(){setManualFilter(null);setCategory('');setCity('');setLanguage('');setInterpreter(false);setQuery('');setLimit(12);setExtra(false)}
  function bookmark(id:string){
    const next=saved.includes(id)?saved.filter(v=>v!==id):[...saved,id];
    setSaved(next);try{localStorage.setItem(storage,JSON.stringify(next))}catch{}
@@ -73,13 +75,13 @@ export default function MobileHome({children}:{children:React.ReactNode}) {
  <button onClick={()=>{reset();setCategory('Переводчики');setGroup(1)}}><Icon name="translate"/><span>{w[3]}<small>{w[4]}</small></span><Icon name="arrow"/></button></div>
  <div className="mh-search"><LocationPicker rows={rows} lang={lang} value={city} change={v=>{setCity(v);setLimit(12)}}/><input ref={search} type="search" aria-label={w[5]} placeholder={w[5]} value={query} onChange={e=>{setQuery(e.target.value);setLimit(12)}}/></div>
  <div className="mh-quick">{quick.map((c,i)=><button key={c} aria-pressed={!!c&&category===c} onClick={()=>{setCategory(category===c?'':c);setLimit(12);if(!c){reset();const picker=document.querySelector<HTMLSelectElement>('.mh-filters > select');picker?.focus();picker?.showPicker?.()}}}><Icon name={icons[i]}/>{w[6+i]}</button>)}</div>
- <div className="mh-tabs">{groups.map((_,i)=><button key={i} disabled={i!==2 && !groups[i].length && !!groups[1-i].length} aria-pressed={i===active} onClick={()=>{setGroup(i);setLimit(12);if(i===2)reset()}}>{w[12+i]}</button>)}</div>
+ <div className="mh-tabs">{groups.map((_,i)=><button key={i} aria-pressed={i===active} onClick={()=>{setGroup(i);setManualFilter(filterKey);setLimit(12);if(i===2)reset()}}>{w[12+i]}</button>)}</div>
  <div className="mh-filters">
  <select aria-label={t[10]} value={category} onChange={e=>setCategory(e.target.value)}><option value="">{t[11]}</option>{categories.map(c=><option key={c} value={c}>{label(c)}</option>)}</select>
  <button aria-label={t[7]} aria-expanded={extra} aria-pressed={extra||!!language||interpreter} onClick={()=>setExtra(!extra)}><Icon name="filter"/></button></div>
  {extra&&<section className="mh-extra"><label>{t[12]}<select value={language} onChange={e=>setLanguage(e.target.value)}><option value="">{t[13]}</option>{Object.keys(serviceLanguages).map(c=><option value={c} key={c}>{interfaceLanguages.find(l=>l.code===c)?.name}</option>)}</select></label><label><input type="checkbox" checked={interpreter} onChange={e=>setInterpreter(e.target.checked)}/> {t[15]}</label><button onClick={reset}>{t[16]}</button></section>}
  <div className="mh-heading"><h1>{w[12+active]}</h1><a href="/services">{w[17]} <Icon name="arrow"/></a></div>
- {status!=='ready'?<p role="status">{status==='error'?t[19]:t[18]} {status==='error'&&<button onClick={()=>location.reload()}>{t[21]}</button>}</p>:!cards.length&&<p>{active===2&&!saved.length?w[21]:t[23]} <button onClick={reset}>{t[16]}</button></p>}
+ {status!=='ready'?<p role="status">{status==='error'?t[19]:t[18]} {status==='error'&&<button onClick={()=>location.reload()}>{t[21]}</button>}</p>:!cards.length&&<p role="status">{active===2&&!saved.length?w[21]:t[23]} <button onClick={reset}>{t[16]}</button></p>}
  {cards.slice(0,limit).map(s=>{
    const photo=companyPhotos(s)[0],v=translated(s);
    const role=specialistRole(s.description,v?.description).role;
