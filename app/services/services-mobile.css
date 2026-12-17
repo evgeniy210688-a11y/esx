@@ -39,10 +39,12 @@
       transform:none !important;
     }
     & .services-header-search-row {display:flex;gap:10px}
-    & .services-header-search-row input {
+    & .services-header-search-row::before {content:"";position:absolute;inset:0 56px 0 0;background:#f2f5fa;border:1px solid #dfe6f1;border-radius:14px;z-index:-1}
+    & .services-header-search-row {isolation:isolate;position:relative}
+    & .services-header-search-row > input {
       flex:1; min-width:0; height:46px !important; font-size:16px !important;
-      background:#f2f5fa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d7494' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15l6 6'/%3E%3C/svg%3E") no-repeat 14px center / 20px !important;
-      text-align:left !important;padding-left:43px !important; border:1px solid #dfe6f1 !important; border-radius:14px !important;box-shadow:none !important;
+      background:transparent !important;
+      text-align:left !important;padding-left:0 !important; border:0 !important; border-radius:14px !important;box-shadow:none !important;
     }
     & .services-header-search-row .services-search-settings {position:static !important;transform:none !important;flex:none;background:var(--accent) !important;color:white !important;border-radius:14px !important; width:46px !important;height:46px !important}
     & .services-main {padding:0 16px 36px !important;width:100% !important;max-width:100% !important;box-sizing:border-box}
@@ -95,5 +97,5 @@
   .services-page.services-directory .services-category-group {padding-inline:0 !important}
   .services-page.services-directory .services-category-track {padding-inline:0 !important;scroll-padding-inline:0;scroll-snap-type:none !important}
   .services-page.services-directory .services-card[data-expanded=false] > .services-card-section {min-height:0 !important;flex:none !important;height:auto !important}
-  .services-page.services-directory .services-header-search-row input {padding-right:12px !important}
+  .services-page.services-directory .services-header-search-row > input {padding-right:12px !important}
 }

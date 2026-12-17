@@ -173,3 +173,14 @@ test('nationwide coverage matches any city while retaining other filters', () =>
   assert.equal(matchesService(company, {...empty, city: 'Пусан', category: 'Образование'}), false);
   assert.equal(matchesService(company, {...empty, city: 'Сеул', language: 'ru'}), false);
 });
+
+test('city and district selection handles aliases, branches and city boundaries', () => {
+  const match = (city, target) => matchesService({...listing, city}, {...empty, city:target});
+  assert.ok(match('Ансан, Дунпхо-мён','Ансан'));
+  assert.ok(match('Ансан, Дунпхо-мён','Ансан, Дунпхо'));
+  assert.ok(!match('Асан, Дунпхо','Ансан, Дунпхо'));
+  assert.ok(!match('Ансан','Ансан, Дунпхо'));
+  assert.ok(match('Хвасонг, Чоам','Хвасон'));
+  assert.ok(!match('Хвасонг, Чоам','Хвасон, Паран'));
+  assert.ok(matchesService({...listing,branches:[{city:'Ансан, Дунпхо'}]}, {...empty,city:'Ансан, Дунпхо'}));
+});

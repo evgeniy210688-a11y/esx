@@ -1,0 +1,29 @@
+.esx-mobile-nav {
+ --line:1px solid #293142; font:14px/1.35 Arial,sans-serif; color:#f3f6ff;
+ & * {box-sizing:border-box}
+ & :is(a,button) {color:inherit;text-decoration:none;cursor:pointer;font:inherit;background:none;border:none;padding:0;min-width:0}
+ & nav {display:grid;grid-template-columns:repeat(5,1fr);align-items:center;position:fixed;bottom:0;left:0;right:0;padding:7px 6px calc(10px + env(safe-area-inset-bottom));background:#101522f7;backdrop-filter:blur(20px);border:var(--line);border-radius:24px 24px 0 0;box-shadow:0 -6px 28px #0005;z-index:950}
+ & nav button {display:grid;justify-items:center;gap:4px;color:#c5cfe3;font-size:12px;height:50px;align-content:center}
+ & nav button[aria-pressed=true] {color:#ba8aff}
+ & nav a {margin:-17px auto 0;width:58px;height:58px;display:grid;place-items:center;border-radius:50%;box-shadow:inset 0 1px 4px #ffffff88,0 4px 18px #4939c959;background:linear-gradient(145deg,#08e3ec,#395fee 53%,#ab28ef)}
+ & nav a svg {width:30px;height:30px}
+ & dialog {margin:auto;width:85%;max-width:370px;background:#151e2e;color:white;border:var(--line);border-radius:18px;padding:20px}
+ & dialog::backdrop {background:#000a}
+ & dialog button {float:right;font-size:24px;width:40px}
+ & dialog a {display:block;padding:14px;border-bottom:var(--line)}
+
+ }
+@media(max-width:720px){
+ .services-directory:has(.esx-mobile-nav) {padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+ .services-page.services-directory .services-back-to-top {bottom:calc(88px + env(safe-area-inset-bottom)) !important}
+ .services-directory:has(.services-menu-backdrop[data-open=true]) .esx-mobile-nav {visibility:hidden}
+}
+.services-directory .esx-mobile-nav :is(nav,dialog) button {
+ background:transparent !important;
+ border:0 !important;
+ box-shadow:none !important;
+ padding:0;
+ color:#e4ebff;
+}
+.services-directory .esx-mobile-nav nav button {font-size:12px;line-height:1.25}
+.services-directory .esx-mobile-nav dialog a {color:#e4ebff}

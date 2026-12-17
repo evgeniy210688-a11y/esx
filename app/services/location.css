@@ -1,0 +1,18 @@
+.geo {--paper:#fff;--ink:#183453;--accent:#165bca;--soft:#edf4ff;--line-geo:#dde6f2;flex:none}
+.mh .geo {--paper:#131b29;--ink:#f3f7ff;--accent:#6ce3ff;--soft:#20344e;--line-geo:#31425a}
+.geo button.geo-open {display:flex;align-items:center;justify-content:center;gap:4px;background:transparent;border:0;border-right:1px solid var(--line-geo);border-radius:0;min-width:46px;height:32px;margin:7px 0;color:var(--accent);padding:0 9px;cursor:pointer}
+.geo .geo-open strong {font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:24vw;font-size:13px}
+.geo.geo-field button.geo-open {height:48px;width:100%;border:1px solid var(--line-geo);border-radius:14px;background:var(--paper)}
+.geo dialog.geo-sheet {position:fixed;inset:0;margin:auto;padding:0;width:min(420px,94vw);max-height:90dvh;overflow:hidden;background:var(--paper);color:var(--ink);border:1px solid var(--line-geo);border-radius:22px;box-shadow:0 18px 70px #0003;text-align:left}
+.geo-sheet::backdrop {background:#06132780}
+body:has(.geo-sheet[open]) {overflow:hidden}
+.geo-inner {display:flex;flex-direction:column;padding:12px 16px;max-height:85dvh;box-sizing:border-box}
+.geo .geo-sheet button {float:none;display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;background:none;color:var(--ink);font:500 16px/1.3 Arial,sans-serif;cursor:pointer;border:0;border-radius:12px;padding:9px 12px;text-align:left}
+.geo .geo-sheet .geo-title {display:flex;align-items:center;justify-content:space-between;font-size:20px;font-weight:700}
+.geo .geo-sheet .geo-title button {width:44px;justify-content:center;font-size:26px}
+.geo .geo-sheet .geo-inner input {background:var(--soft);color:var(--ink);font-size:16px;min-height:44px;width:100%;padding:10px 12px;text-align:left;border:1px solid var(--line-geo);border-radius:12px;margin:5px 0 10px}
+.geo .geo-list {overflow:auto;overscroll-behavior:contain;min-height:0}
+.geo .geo-list .geo-areas {border-left:2px solid var(--line-geo);margin:0 0 6px 18px;padding-left:8px}
+.geo .geo-list button:is([aria-expanded=true],[aria-pressed=true]) {background:var(--soft);color:var(--accent);font-weight:600}
+.geo .geo-list button[aria-pressed=true]::after {content:'✓';margin-left:auto}
+@media(max-width:720px){.geo dialog.geo-sheet {margin:auto auto 0;width:100%;max-width:none;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom)}}

@@ -25,7 +25,7 @@ export function serviceCityFilterKey(value: string) {
   if (/^хвасонг?(?:\s*,.*)?$/.test(key) || ['паран', 'чоам'].includes(key)) return 'хвасон';
   const aliases: Record<string, string> = {
     'чангвон': 'чханвон', 'чанвон': 'чханвон', 'пхентек': 'пхентхэк',
-    'пхентэк': 'пхентхэк', 'пхентхек': 'пхентхэк', 'дунпо': 'асан',
+    'пхентэк': 'пхентхэк', 'пхентхек': 'пхентхэк', 'дунпо': 'асан', 'дунпхо': 'асан', 'ансонг':'ансон',
     'вундан': 'соннам', 'бундан': 'соннам', 'бунданг': 'соннам',
     'вся южная корея': 'вся южная корея',
   };
@@ -101,11 +101,28 @@ export function matchesService(s: ServiceListing, f: ServiceFilters, translated?
     translated?.description ?? '', translated?.category ?? '', translated?.city ?? '',
   ].join(' '));
   // Short abbreviations must not match unrelated words (СТО / стоматология).
-  return terms.every(term => term === 'сто' ? searchable.split(' ').includes(term) : searchable.includes(term)) && (!f.city || serviceCities(s).includes('Вся Южная Корея') || serviceCities(s).some(city => serviceCityFilterKey(city) === serviceCityFilterKey(f.city))) && (!f.category || listingCategories(s).includes(f.category))
+  return terms.every(term => term === 'сто' ? searchable.split(' ').includes(term) : searchable.includes(term)) && (!f.city || serviceCities(s).includes('Вся Южная Корея') || serviceCities(s).some(city => locationMatches(city, f.city))) && (!f.category || listingCategories(s).includes(f.category))
     && (!f.language || s.service_languages.some(l => l === f.language))
     && (!f.interpreter || s.has_interpreter)
     && (!f.interpreterLanguage || (s.has_interpreter && s.interpreter_languages.some(l => l === f.interpreterLanguage)));
 }
 export function safeServiceWebsite(value: string | null) {
   try { const url = new URL(value || ''); return ['https:', 'http:'].includes(url.protocol) ? url.href : null; } catch { return null; }
+}
+export function locationParts(raw: string) {
+  const [name, ...rest] = raw.normalize('NFKC').split(',').map(part => part.trim());
+  const key = serviceCityFilterKey(name);
+  const alias: Record<string,string> = {
+    'дунпо':'Дунпхо', 'дунпхо':'Дунпхо', 'паран':'Паран', 'чоам':'Чоам',
+    'бундан':'Бундан', 'бунданг':'Бундан', 'вундан':'Бундан',
+  };
+  const district = rest.join(', ') || alias[name.toLowerCase()] || '';
+  const area = district.toLowerCase().replace(/ё/g, 'е').replace(/[- ](мен|мён|ып)$/,'').replace(/^дунпо$/, 'дунпхо');
+  return { key, name, district, area };
+}
+
+export function locationMatches(city: string, selection: string) {
+  const wanted = locationParts(selection);
+  const actual = locationParts(city);
+  return actual.key === wanted.key && (!wanted.area || wanted.area === actual.area);
 }
