@@ -3,13 +3,13 @@
 import { useMemo, useRef, useState } from 'react';
 import { serviceCityGroups } from '@/lib/service-options';
 import { locationParts, type ServiceListing } from '@/lib/service-directory';
-import { serviceLabels, type InterfaceLanguage } from './serviceLabels';
+import { homeLabels, type HomeLanguage } from '../design/homeLanguages';
 import './location.css';
 
-const whole = {ru:'Весь город',ko:'시 전체',zh:'全市',en:'Entire city',uz:'Butun shahar',vi:'Toàn thành phố',tr:'Tüm şehir'};
+const whole = {kk:'Бүкіл қала',km:'ទូទាំងទីក្រុង',ru:'Весь город',ko:'시 전체',zh:'全市',en:'Entire city',uz:'Butun shahar',vi:'Toàn thành phố',tr:'Tüm şehir'};
 const ko: Record<string,string> = {дунпхо:'둔포',паран:'발안',чоам:'조암',бундан:'분당',нери:'내리',посын:'포승',синдон:'신동',намян:'남양',хапток:'합덕',синчанг:'신창', 'сонгон-дон':'성건동','сосан-дон':'소산동'};
 type Place = {name:string; label:string; areas:Map<string,string>};
-function buildLocations(rows:ServiceListing[], lang:InterfaceLanguage) {
+function buildLocations(rows:ServiceListing[], lang:HomeLanguage) {
   const map=new Map<string,Place>();
   for(const group of serviceCityGroups) for(const city of group.cities){
     const {key}=locationParts(city.value);
@@ -25,12 +25,12 @@ function buildLocations(rows:ServiceListing[], lang:InterfaceLanguage) {
   }
   return [...map.values()].sort((a,b)=>a.label.localeCompare(b.label,lang));
 }
-export default function LocationPicker({rows,lang,value,change,field=false}:{rows:ServiceListing[];lang:InterfaceLanguage;value:string;change:(v:string)=>void;field?:boolean}) {
+export default function LocationPicker({rows,lang,value,change,field=false}:{rows:ServiceListing[];lang:HomeLanguage;value:string;change:(v:string)=>void;field?:boolean}) {
   const dialog=useRef<HTMLDialogElement>(null);
   const [query,setQuery]=useState('');
   const [open,setOpen]=useState('');
   const cities=useMemo(()=>buildLocations(rows,lang),[rows,lang]);
-  const t=serviceLabels[lang];
+  const t=homeLabels[lang];
   const selected=locationParts(value);
   const areaLabel=(area:string,name:string)=>lang==='ko'?ko[area]||name:name;
   const label=cities.find(c=>c.name===selected.name)?.label||selected.name;

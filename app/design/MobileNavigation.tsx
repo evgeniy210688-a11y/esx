@@ -1,8 +1,10 @@
 'use client';
 import { useRef } from 'react';
-import { serviceLabels, type InterfaceLanguage } from '../services/serviceLabels';
+import { homeLabels, type HomeLanguage } from './homeLanguages';
 import './mobile-navigation.css';
 export const words = {
+ kk:'Кореядағы қызметтер|QR-чат|Аудармасы бар чат|Аударма|Маман табу|Компания немесе маман іздеу|Медицина|Заңгер|Көлік|Баспана|Сұлулық|Барлығы|Компаниялар|Мамандар|Таңдаулы|Іздеу|Тағы|Анықтамалық|Тағы көрсету|Профиль|QR сканерлеу|Сақтау үшін бетбелгіні басыңыз|Корея туралы',
+ km:'សេវាកម្មនៅកូរ៉េ|ជជែក QR|ជជែកជាមួយការបកប្រែ|អ្នកបកប្រែ|ស្វែងរកអ្នកជំនាញ|ស្វែងរកក្រុមហ៊ុន ឬអ្នកជំនាញ|សុខភាព|ច្បាប់|រថយន្ត|លំនៅឋាន|សម្រស់|ទាំងអស់|ក្រុមហ៊ុន|អ្នកជំនាញ|ចំណូលចិត្ត|ស្វែងរក|ផ្សេងទៀត|បញ្ជីសេវា|បង្ហាញបន្ថែម|ប្រវត្តិរូប|ស្កេន QR|ចុចសញ្ញាចំណាំដើម្បីរក្សាទុក|អំពីកូរ៉េ',
  ru:'Услуги в Корее|QR-чат|Чат с переводом|Переводчики|Найти специалиста|Найти компанию или специалиста|Медицина|Юристы|Авто|Жильё|Красота|Все|Компании|Специалисты|Избранное|Поиск|Ещё|Каталог|Показать ещё|Профиль|Сканировать QR|Сохраните карточку с помощью закладки|О Корее',
  en:'Services in Korea|QR chat|Translated chat|Interpreters|Find an expert|Search companies, people, services|Health|Legal|Cars|Housing|Beauty|All|Companies|Specialists|Saved|Search|More|Directory|Show more|Profile|Scan QR|Bookmark a listing to save it here|Korea',
  ko:'한국 생활 서비스|QR 채팅|번역 채팅|통역사|전문가 찾기|업체, 전문가, 서비스 검색|의료|법률|자동차|부동산|미용|전체|업체|전문가|즐겨찾기|검색|더보기|서비스 목록|더 보기|프로필|QR 스캔|북마크로 관심 항목을 저장하세요|한국 소개',
@@ -31,11 +33,11 @@ export function Icon({name}:{name:keyof typeof paths}) {
  return <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]}/></svg>;
 }
 
-export default function MobileNavigation({lang,active,onGroup,onSearch}:{lang:InterfaceLanguage;active?:number;onGroup?:(index:number)=>void;onSearch:()=>void}) {
+export default function MobileNavigation({lang,active,onGroup,onSearch}:{lang:HomeLanguage;active?:number;onGroup?:(index:number)=>void;onSearch:()=>void}) {
  const menu=useRef<HTMLDialogElement>(null);
- const w=words[lang].split('|'),t=serviceLabels[lang];
+ const w=words[lang].split('|'),t=homeLabels[lang];
  return <div className="esx-mobile-nav">
  <nav><button onClick={()=>onGroup ? onGroup(0) : window.location.assign('/')} aria-pressed={active!==undefined && active!==2}><Icon name="home"/>{t[2]}</button><button onClick={onSearch}><Icon name="search"/>{w[15]}</button><a href="/scan" aria-label={w[20]}><Icon name="qr"/></a><button aria-pressed={active===2} onClick={()=>onGroup ? onGroup(2) : window.location.assign('/?saved=1')}><Icon name="save"/>{w[14]}</button><button onClick={()=>menu.current?.showModal()}><Icon name="more"/>{w[16]}</button></nav>
- <dialog aria-label={w[16]} ref={menu} onClick={e=>{if(e.target===menu.current)menu.current.close()}}><button onClick={()=>menu.current?.close()}>×</button><a href="/services">{w[17]}</a><a href="/account">{w[19]}</a><a href="/korea">{w[22]}</a><a href="/?classic">ESX · {t[2]}</a></dialog>
+ <dialog aria-label={w[16]} ref={menu} onClick={e=>{if(e.target===menu.current)menu.current.close()}}><button onClick={()=>menu.current?.close()}>×</button><a href="/services">{w[17]}</a><a href="/account">{w[19]}</a><a href="/korea">{w[22]}</a></dialog>
  </div>
 }

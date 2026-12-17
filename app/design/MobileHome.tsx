@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import LocationPicker from '../services/LocationPicker';
 import Image from 'next/image';
-import { useMobileDirectory } from '../services/useMobileDirectory';
-import { interfaceLanguages, serviceLabels, type InterfaceLanguage } from '../services/serviceLabels';
+import { homeLanguages, homeLabels, type HomeLanguage } from './homeLanguages';
 import { displayLocation, isPersonalListing, listingCategories, matchesService, serviceLanguages, type ServiceListing } from '@/lib/service-directory';
 import { companyPhotos } from '@/lib/service-media';
 import { serviceProfilePath } from '@/lib/service-profile-path';
@@ -19,10 +18,8 @@ import MobileNavigation, { Icon, words } from './MobileNavigation';
 const quick = ['Медицина и клиники','Юридические услуги','Авто и мототехника','Недвижимость','Красота и уход',''];
 const icons = ['med','law','car','home','star','grid'] as const;
 const storage='esx-saved-services';
-export default function MobileHome({children}:{children:React.ReactNode}) {
- const mobile=useMobileDirectory();
- const [classic,setClassic]=useState(false);
- const [lang,setLang]=useState<InterfaceLanguage>('ru');
+export default function MobileHome() {
+ const [lang,setLang]=useState<HomeLanguage>('ru');
  const [rows,setRows]=useState<ServiceListing[]>([]);
  const [status,setStatus]=useState('loading');
  const [saved,setSaved]=useState<string[]>([]);
@@ -38,12 +35,11 @@ export default function MobileHome({children}:{children:React.ReactNode}) {
  const search=useRef<HTMLInputElement>(null);
 
  useEffect(()=>{
-   if(!mobile)return;
+
    if(new URLSearchParams(location.search).has('saved'))setGroup(2);
-   if(new URLSearchParams(location.search).has('classic')){setClassic(true);return}
    try {
-     const code=localStorage.getItem('esx-services-language');
-     const found=interfaceLanguages.find(l=>l.code===code);
+     const code=localStorage.getItem('esx-home-extra-language') || localStorage.getItem('esx-services-language');
+     const found=homeLanguages.find(l=>l.code===code);
      if(found)setLang(found.code);
      const ids=JSON.parse(localStorage.getItem(storage)||'[]');
      if(Array.isArray(ids))setSaved(ids);
@@ -55,9 +51,9 @@ export default function MobileHome({children}:{children:React.ReactNode}) {
      if(!controller.signal.aborted){setRows(data);setStatus('ready')}
    }).catch(()=>{if(!controller.signal.aborted)setStatus('error')});
    return ()=>controller.abort();
- },[mobile]);
- if(!mobile||classic)return children;
- const w=words[lang].split('|'),t=serviceLabels[lang];
+ },[]);
+ useEffect(()=>{document.documentElement.lang=lang},[lang]);
+ const w=words[lang].split('|'),t=homeLabels[lang];
  const label=(c:string)=>categoryTranslation(c,lang)||c;
  const translated=(s:ServiceListing)=>preparedTranslations[translationKey(lang,s)];
  const categories=[...new Set(rows.flatMap(listingCategories))].sort();
@@ -66,13 +62,13 @@ export default function MobileHome({children}:{children:React.ReactNode}) {
  const filterKey=JSON.stringify([query,category,city,language,interpreter,lang]);
  const active=manualFilter!==filterKey&&group!==2&&!groups[group].length&&groups[1-group].length?1-group:group;
  const cards=groups[active];
- function chooseLanguage(code: InterfaceLanguage | 'kk' | 'km'){
+ function chooseLanguage(code: HomeLanguage){
    try {
      if(code!=='uz')localStorage.setItem('esx-language',code);
-     if(code!=='kk' && code!=='km')localStorage.setItem('esx-services-language',code);
+     if(code==='kk'||code==='km')localStorage.setItem('esx-home-extra-language',code);
+     else {localStorage.removeItem('esx-home-extra-language');localStorage.setItem('esx-services-language',code)}
    } catch {}
-   if(code==='kk'||code==='km')setClassic(true);
-   else setLang(code);
+   setLang(code);
  }
  function reset(){setManualFilter(null);setCategory('');setCity('');setLanguage('');setInterpreter(false);setQuery('');setLimit(12);setExtra(false)}
  function bookmark(id:string){
@@ -80,7 +76,7 @@ export default function MobileHome({children}:{children:React.ReactNode}) {
    setSaved(next);try{localStorage.setItem(storage,JSON.stringify(next))}catch{}
  }
  return <main className="mh" lang={lang}>
- <header><div className="mh-logo"/><strong>{w[0]}</strong><label className="mh-lang">{lang.toUpperCase()} ⌄<select aria-label={t[0]} value={lang} onChange={e=>{const code=e.target.value as InterfaceLanguage;chooseLanguage(code)}}>{interfaceLanguages.map(l=><option key={l.code} value={l.code}>{l.name}</option>)}</select></label><a href="/account" aria-label={w[19]}><Icon name="user"/></a></header>
+ <header><div className="mh-logo"/><strong>{w[0]}</strong><label className="mh-lang">{lang.toUpperCase()} ⌄<select aria-label={t[0]} value={lang} onChange={e=>{const code=e.target.value as HomeLanguage;chooseLanguage(code)}}>{homeLanguages.map(l=><option key={l.code} value={l.code}>{l.name}</option>)}</select></label><a href="/account" aria-label={w[19]}><Icon name="user"/></a></header>
  <section className="mh-languages" aria-label={t[0]}>
    {languages.map(l=><button key={l.code} lang={l.code} aria-pressed={lang===l.code} onClick={()=>chooseLanguage(l.code)}>
      <Image unoptimized src={"/flags/"+flags[l.code]+".svg"} alt="" width={24} height={16}/>{l.name}
@@ -94,18 +90,20 @@ export default function MobileHome({children}:{children:React.ReactNode}) {
  <div className="mh-filters">
  <select aria-label={t[10]} value={category} onChange={e=>setCategory(e.target.value)}><option value="">{t[11]}</option>{categories.map(c=><option key={c} value={c}>{label(c)}</option>)}</select>
  <button aria-label={t[7]} aria-expanded={extra} aria-pressed={extra||!!language||interpreter} onClick={()=>setExtra(!extra)}><Icon name="filter"/></button></div>
- {extra&&<section className="mh-extra"><label>{t[12]}<select value={language} onChange={e=>setLanguage(e.target.value)}><option value="">{t[13]}</option>{Object.keys(serviceLanguages).map(c=><option value={c} key={c}>{interfaceLanguages.find(l=>l.code===c)?.name}</option>)}</select></label><label><input type="checkbox" checked={interpreter} onChange={e=>setInterpreter(e.target.checked)}/> {t[15]}</label><button onClick={reset}>{t[16]}</button></section>}
+ {extra&&<section className="mh-extra"><label>{t[12]}<select value={language} onChange={e=>setLanguage(e.target.value)}><option value="">{t[13]}</option>{Object.keys(serviceLanguages).map(c=><option value={c} key={c}>{homeLanguages.find(l=>l.code===c)?.name}</option>)}</select></label><label><input type="checkbox" checked={interpreter} onChange={e=>setInterpreter(e.target.checked)}/> {t[15]}</label><button onClick={reset}>{t[16]}</button></section>}
  <div className="mh-heading"><h1>{w[12+active]}</h1><a href="/services">{w[17]} <Icon name="arrow"/></a></div>
  {status!=='ready'?<p role="status">{status==='error'?t[19]:t[18]} {status==='error'&&<button onClick={()=>location.reload()}>{t[21]}</button>}</p>:!cards.length&&<p role="status">{active===2&&!saved.length?w[21]:t[23]} <button onClick={reset}>{t[16]}</button></p>}
+ <div className="mh-list">
  {cards.slice(0,limit).map(s=>{
    const photo=companyPhotos(s)[0],v=translated(s);
    const role=specialistRole(s.description,v?.description).role;
    return <article key={s.id}><a href={serviceProfilePath(s.id)}>
    {photo?<Image unoptimized width={62} height={62} src={photo} alt=""/>:<b>{s.name.slice(0,1)}</b>}
-   <div><h2>{s.name}</h2><p>{role||label(listingCategories(s)[0])}</p>
+   <div><h2>{s.name}</h2><p>{(lang==='kk'||lang==='km')?label(listingCategories(s)[0]):role||label(listingCategories(s)[0])}</p>
    <div className="mh-meta">{s.city&&<span><Icon name="pin"/>{displayLocation(v?.city||s.city)}</span>}{s.service_languages.map(c=><em key={c}>{c.toUpperCase()}</em>)}{s.has_interpreter&&<small>{t[15]}</small>}</div></div></a>
    <button aria-label={w[14]+' · '+s.name} aria-pressed={saved.includes(s.id)} onClick={()=>bookmark(s.id)}><Icon name="save"/></button></article>
  })}
+ </div>
  {limit<cards.length&&<button className="mh-next" onClick={()=>setLimit(limit+12)}>{w[18]}</button>}
  <MobileNavigation lang={lang} active={active} onGroup={index=>{reset();setGroup(index);window.scrollTo(0,0)}} onSearch={()=>{window.scrollTo(0,0);search.current?.focus()}}/>
  </main>

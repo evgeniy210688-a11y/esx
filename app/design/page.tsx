@@ -1,5 +1,5 @@
-import SitePage from './SitePage';
+import { redirect } from 'next/navigation';
 
 export default function DesignPage() {
-  return <SitePage />;
+  redirect('/');
 }

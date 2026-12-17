@@ -97,3 +97,21 @@
 }
 .mh .mh-languages img {width:24px;height:16px;object-fit:cover;border-radius:2px}
 .mh .mh-languages button[aria-pressed=true] {box-shadow:0 0 0 3px #13d7ff}
+.mh {width:100%;box-sizing:border-box}
+.mh .mh-list {display:grid;grid-template-columns:minmax(0,1fr)}
+.mh .mh-list article {min-width:0}
+.mh:lang(km) :is(button,h1,h2,p,small) {line-height:1.55}
+.mh:lang(kk) .mh-actions button {font-size:13px}
+@media(min-width:721px){
+ .mh {padding-inline:max(28px,calc((100% - 1080px)/2))}
+ .mh header strong {max-width:none;font-size:18px}
+ .mh .mh-languages {grid-template-columns:repeat(8,1fr)}
+ .mh .mh-actions > * {padding-inline:20px;gap:14px}
+ .mh .mh-actions small {font-size:14px}
+ .mh .mh-quick button {font-size:14px;flex-direction:row;min-height:56px}
+ .mh .mh-list {grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .mh .mh-list article {margin:0;align-items:center;min-height:100px}
+ .mh .esx-mobile-nav nav {max-width:760px;margin-inline:auto}
+ .mh .mh-tabs button {font-size:16px}
+}
+@media(min-width:1040px){.mh .mh-list {grid-template-columns:repeat(3,minmax(0,1fr))}}
