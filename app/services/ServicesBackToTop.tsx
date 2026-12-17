@@ -2,7 +2,7 @@
 
 import type { InterfaceLanguage } from './serviceLabels';
 
-const labels: Record<InterfaceLanguage, string> = {
+const labels: Record<InterfaceLanguage, string> = { kk:"Жоғары", km:"ទៅលើ",
   ru: 'Наверх', en: 'Back to top', ko: '맨 위로', uz: 'Yuqoriga',
   zh: '返回顶部', vi: 'Về đầu trang', tr: 'Başa dön',
 };

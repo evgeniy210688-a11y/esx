@@ -10,9 +10,9 @@ const languages: {code:LegalLanguage;name:string;flag:string}[]=[{code:'ru',name
 const labels:Record<LegalLanguage,string>={ru:'Язык',en:'Language',ko:'언어',uz:'Til',zh:'语言',vi:'Ngôn ngữ',tr:'Dil',kk:'Тіл',km:'ភាសា'};
 export default function LegalContent({initialLanguage,explicitLanguage}:{initialLanguage:LegalLanguage;explicitLanguage:boolean}) {
  const [language,setLanguage]=useState(initialLanguage);
- useEffect(()=>{if(explicitLanguage)return;try{const saved=localStorage.getItem('esx-legal-language')||localStorage.getItem('esx-language')||localStorage.getItem('esx-services-language');if(saved&&Object.hasOwn(copy,saved))setLanguage(saved as LegalLanguage);}catch{}},[explicitLanguage]);
+ useEffect(()=>{if(explicitLanguage)return;try{const saved=localStorage.getItem('esx-language');if(saved&&Object.hasOwn(copy,saved))setLanguage(saved as LegalLanguage);}catch{}},[explicitLanguage]);
  const t=copy[language];
- function choose(value:LegalLanguage){setLanguage(value);try{localStorage.setItem('esx-legal-language',value);}catch{}const url=new URL(window.location.href);url.searchParams.set('lang',value);window.history.replaceState(null,'',url);}
+ function choose(value:LegalLanguage){setLanguage(value);try{localStorage.setItem('esx-language',value);}catch{}const url=new URL(window.location.href);url.searchParams.set('lang',value);window.history.replaceState(null,'',url);}
  return <main lang={language} className="legal-page">
  <header className="legal-header"><Link href="/" aria-label="ESX"><Image src="/esx-wordmark-color.png" alt="ESX" width={110} height={38} unoptimized/></Link>
  <label className="legal-language"><span>{labels[language]}</span><span className="legal-language-control"><Image src={'/flags/'+languages.find(l=>l.code===language)!.flag+'.svg'} alt="" width={24} height={16} unoptimized/><select value={language} onChange={e=>choose(e.target.value as LegalLanguage)}>{languages.map(l=><option key={l.code} value={l.code} lang={l.code}>{l.name}</option>)}</select></span></label></header>

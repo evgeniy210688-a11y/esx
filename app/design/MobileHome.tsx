@@ -38,7 +38,7 @@ export default function MobileHome() {
 
    if(new URLSearchParams(location.search).has('saved'))setGroup(2);
    try {
-     const code=localStorage.getItem('esx-home-extra-language') || localStorage.getItem('esx-services-language');
+     const code=localStorage.getItem('esx-language');
      const found=homeLanguages.find(l=>l.code===code);
      if(found)setLang(found.code);
      const ids=JSON.parse(localStorage.getItem(storage)||'[]');
@@ -64,9 +64,7 @@ export default function MobileHome() {
  const cards=groups[active];
  function chooseLanguage(code: HomeLanguage){
    try {
-     if(code!=='uz')localStorage.setItem('esx-language',code);
-     if(code==='kk'||code==='km')localStorage.setItem('esx-home-extra-language',code);
-     else {localStorage.removeItem('esx-home-extra-language');localStorage.setItem('esx-services-language',code)}
+     localStorage.setItem('esx-language',code);
    } catch {}
    setLang(code);
  }

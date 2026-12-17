@@ -1,9 +1,1 @@
-import { interfaceLanguages, serviceLabels } from '../services/serviceLabels';
-
-export const homeLanguages = [...interfaceLanguages,{code:'km',name:'ខ្មែរ'},{code:'kk',name:'Қазақша'}] as const;
-export type HomeLanguage = typeof homeLanguages[number]['code'];
-export const homeLabels = {
- ...serviceLabels,
- kk:'Интерфейс тілі|Оңтүстік Корея|Басты бет|Чат|Қызметтер|Анықтамалық||Сүзгілер|Қала|Барлық қалалар|Санат|Барлық санаттар|Қызмет көрсету тілі|Кез келген тіл|Аудармашы тілі|Аудармашы бар|Сүзгілерді тазарту||Жүктелуде…|Анықтамалық жүктелмеді||Қайталау||Ештеңе табылмады'.split('|'),
- km:'ភាសា|កូរ៉េខាងត្បូង|ទំព័រដើម|ជជែក|សេវាកម្ម|បញ្ជីសេវាកម្ម||តម្រង|ទីក្រុង|គ្រប់ទីក្រុង|ប្រភេទ|គ្រប់ប្រភេទ|ភាសាផ្តល់សេវា|គ្រប់ភាសា|ភាសាអ្នកបកប្រែ|មានអ្នកបកប្រែ|សម្អាតតម្រង||កំពុងផ្ទុក…|មិនអាចផ្ទុកបញ្ជីបានទេ||ព្យាយាមម្តងទៀត||រកមិនឃើញ'.split('|')
-};
+export { interfaceLanguages as homeLanguages, serviceLabels as homeLabels, type InterfaceLanguage as HomeLanguage } from '../services/serviceLabels';

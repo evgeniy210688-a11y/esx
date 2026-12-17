@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import type { InterfaceLanguage } from './serviceLabels';
 import './directory-loading-progress.css';
 
-const loadingLabels: Record<InterfaceLanguage, { loading: string; ready: string; label: string }> = {
+const loadingLabels: Record<InterfaceLanguage, { loading: string; ready: string; label: string }> = { kk:{"loading":"Жүктелуде","ready":"Жүктелді","label":"Жүктеу"}, km:{"loading":"កំពុងផ្ទុក","ready":"បានផ្ទុក","label":"ការផ្ទុក"},
   ru: { loading: 'Пожалуйста, подождите, загружается информация.', ready: 'Информация загружена', label: 'Загрузка информации' },
   en: { loading: 'Please wait, information is loading.', ready: 'Information loaded', label: 'Loading information' },
   ko: { loading: '정보를 불러오는 중입니다. 잠시 기다려 주세요.', ready: '정보를 불러왔습니다', label: '정보 불러오는 중' },

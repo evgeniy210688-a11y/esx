@@ -33,7 +33,7 @@ export default function ListingProfile({ data }: { data: ServiceListing }) {
   const key = translationKey(language, data);
   const prepared = preparedTranslations[key];
   useEffect(() => {
-    if (!languageReady || prepared) return;
+    if (!languageReady || prepared || language === 'km' || language === 'kk') return;
     const controller = new AbortController();
     void loadServiceTranslation(language, data, controller.signal).then(value => {
       if (!controller.signal.aborted) setTranslation({ key, value });
@@ -46,14 +46,14 @@ export default function ListingProfile({ data }: { data: ServiceListing }) {
   const sections = useDismissOutside<HTMLDivElement>(() => setActive(null));
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('esx-services-language');
+      const saved = localStorage.getItem('esx-language');
       if (interfaceLanguages.some(item => item.code === saved)) setLanguage(saved as InterfaceLanguage);
     } catch { /* Storage is optional. */ }
     setLanguageReady(true);
   }, []);
   function chooseLanguage(value: InterfaceLanguage) {
     setLanguage(value);
-    try { localStorage.setItem('esx-services-language', value); } catch { /* Storage is optional. */ }
+    try { localStorage.setItem('esx-language', value); } catch { /* Storage is optional. */ }
   }
   const t = (text: string) => profileLabel(language, text);
   const translated = displayTranslation(language, prepared ?? (translation.key === key ? translation.value : undefined));

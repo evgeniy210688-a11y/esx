@@ -17,10 +17,10 @@ export default function ProfileLanguage({sourceKey,children}:{sourceKey:string;c
   const currentMap = readyMap ?? cache.get(key) ?? (result.key === key ? result.map : undefined);
   const loading = language !== 'ru' && !currentMap && failure !== key;
   useEffect(() => {
-    try { const saved = localStorage.getItem('esx-services-language'); if (interfaceLanguages.some(item => item.code === saved)) queueMicrotask(() => setLanguage(saved as InterfaceLanguage)); } catch { /* Storage is optional. */ }
+    try { const saved = localStorage.getItem('esx-language'); if (interfaceLanguages.some(item => item.code === saved)) queueMicrotask(() => setLanguage(saved as InterfaceLanguage)); } catch { /* Storage is optional. */ }
   }, []);
   useEffect(() => {
-    if (language === 'ru' || readyMap) return;
+    if (language === 'ru' || language === 'kk' || language === 'km' || readyMap) return;
     const controller = new AbortController();
     async function load() {
       try {
@@ -52,12 +52,12 @@ export default function ProfileLanguage({sourceKey,children}:{sourceKey:string;c
     }
     void load(); return () => controller.abort();
   }, [key,language,retry,readyMap]);
-  function chooseLanguage(value: InterfaceLanguage) { setLanguage(value); try { localStorage.setItem('esx-services-language',value); } catch { /* Storage is optional. */ } }
+  function chooseLanguage(value: InterfaceLanguage) { setLanguage(value); try { localStorage.setItem('esx-language',value); } catch { /* Storage is optional. */ } }
   const t = (text:string) => {
     const label = profileLabel(language,text);
     if (label !== text) return label;
     if (language === 'ru' || !currentMap?.[text]) return text;
-    const names: Record<InterfaceLanguage,string> = {ru:'Алина',en:'Alina',ko:'알리나',uz:'Alina',zh:'阿丽娜',vi:'Alina',tr:'Alina'};
+    const names: Record<InterfaceLanguage,string> = { kk:"Алина", km:"អាលីណា", ru:'Алина',en:'Alina',ko:'알리나',uz:'Alina',zh:'阿丽娜',vi:'Alina',tr:'Alina'};
     const translated = language === 'uz' ? uzbekLatin(currentMap[text]) : currentMap[text];
     return translated.replace(/(?<!\p{L})(?:Алина|Alina)(?!\p{L})/giu,names[language]);
   };

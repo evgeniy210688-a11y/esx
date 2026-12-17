@@ -35,7 +35,7 @@ import ServicesBackToTop from './ServicesBackToTop';
 import DirectoryArticle from './DirectoryArticle';
 import { interfaceLanguages, serviceLabels, type InterfaceLanguage } from './serviceLabels';
 import { socialNetworks, validSocialLinks } from '@/lib/service-socials';
-const copyLabels: Record<InterfaceLanguage, [string, string]> = {
+const copyLabels: Record<InterfaceLanguage, [string, string]> = { kk:["Мекенжай көшірілді","Мекенжайды қолмен көшіріңіз"], km:["បានចម្លងអាសយដ្ឋាន","សូមចម្លងអាសយដ្ឋានដោយដៃ"],
 ru: ['Адрес скопирован', 'Не удалось скопировать адрес. Выделите его и скопируйте вручную.'],
 en: ['Address copied', 'Could not copy. Select and copy the address manually.'],
 ko: ['주소가 복사되었습니다', '주소를 선택하여 직접 복사해 주세요.'],
@@ -65,25 +65,25 @@ function MapAddress({ address, language }: { address: string; language: Interfac
   const query = encodeURIComponent(address.trim());
   return <><address><a className="services-map-address" href={'https://map.kakao.com/link/search/' + query} target="_blank" rel="noopener noreferrer" onClick={() => { void copyAddress(); }}><ContactIcon kind="address" />{address} ↗</a></address><div className="services-map-links"><a href={'https://map.kakao.com/link/search/' + query} target="_blank" rel="noopener noreferrer" onClick={() => { void copyAddress(); }}>Kakao Map ↗</a><a href={'https://map.naver.com/p/search/' + query} target="_blank" rel="noopener noreferrer" onClick={() => { void copyAddress(); }}>Naver Map ↗</a></div><p className="services-copy-status" role="status">{status && copyLabels[language][status === 'copied' ? 0 : 1]}</p></>;
 }
-const sectionLabels: Record<InterfaceLanguage, [string, string, string]> = {
+const sectionLabels: Record<InterfaceLanguage, [string, string, string]> = { kk:["Сипаттама","Қызметтер","Мекенжайымыз:"], km:["ការពិពណ៌នា","សេវាកម្ម","អាសយដ្ឋាន៖"],
   ru: ['Описание', 'Услуги', 'Наш адрес:'], en: ['Description', 'Services', 'Our address:'],
   ko: ['소개', '서비스', '주소:'], uz: ['Tavsif', 'Xizmatlar', 'Bizning manzil:'],
   zh: ['介绍', '服务', '我们的地址：'], vi: ['Mô tả', 'Dịch vụ', 'Địa chỉ:'],
   tr: ['Açıklama', 'Hizmetler', 'Adresimiz:'],
 };
-const openPageLabels: Record<InterfaceLanguage, string> = { ru: 'Открыть страницу', en: 'Open page', ko: '페이지 열기', uz: 'Sahifani ochish', zh: '打开页面', vi: 'Mở trang', tr: 'Sayfayı aç' };
-const branchLabels: Record<InterfaceLanguage, string> = { ru: 'Филиалы', en: 'Branches', ko: '지점', uz: 'Filiallar', zh: '分店', vi: 'Chi nhánh', tr: 'Şubeler' };
-const detailLabels: Record<InterfaceLanguage, [string, string]> = {
+const openPageLabels: Record<InterfaceLanguage, string> = { kk:"Бетті ашу", km:"បើកទំព័រ",  ru: 'Открыть страницу', en: 'Open page', ko: '페이지 열기', uz: 'Sahifani ochish', zh: '打开页面', vi: 'Mở trang', tr: 'Sayfayı aç' };
+const branchLabels: Record<InterfaceLanguage, string> = { kk:"Филиалдар", km:"សាខា",  ru: 'Филиалы', en: 'Branches', ko: '지점', uz: 'Filiallar', zh: '分店', vi: 'Chi nhánh', tr: 'Şubeler' };
+const detailLabels: Record<InterfaceLanguage, [string, string]> = { kk:["Толығырақ","Жию"], km:["មើលបន្ថែម","បង្រួម"],
   ru: ['Подробнее', 'Свернуть'], en: ['More details', 'Show less'],
   ko: ['자세히 보기', '접기'], uz: ['Batafsil', 'Yig‘ish'],
   zh: ['查看详情', '收起'], vi: ['Xem thêm', 'Thu gọn'], tr: ['Daha fazla', 'Daralt'],
 };
-const translationLabels: Record<InterfaceLanguage,[string,string]> = {ru:['Переводим карточки…','Перевод недоступен. Показан оригинал.'],en:['Translating listings…','Translation unavailable. Showing original.'],ko:['업체 정보 번역 중…','번역할 수 없어 원문을 표시합니다.'],uz:['Tarjima qilinmoqda…','Tarjima mavjud emas. Asl matn ko‘rsatilmoqda.'],zh:['正在翻译…','翻译不可用，显示原文。'],vi:['Đang dịch…','Không thể dịch. Hiển thị bản gốc.'],tr:['Çevriliyor…','Çeviri kullanılamıyor. Orijinal gösteriliyor.']};
+const translationLabels: Record<InterfaceLanguage,[string,string]> = { kk:["Аударылуда…","Аударма қолжетімсіз"], km:["កំពុងបកប្រែ…","មិនអាចបកប្រែបានទេ"], ru:['Переводим карточки…','Перевод недоступен. Показан оригинал.'],en:['Translating listings…','Translation unavailable. Showing original.'],ko:['업체 정보 번역 중…','번역할 수 없어 원문을 표시합니다.'],uz:['Tarjima qilinmoqda…','Tarjima mavjud emas. Asl matn ko‘rsatilmoqda.'],zh:['正在翻译…','翻译不可用，显示原文。'],vi:['Đang dịch…','Không thể dịch. Hiển thị bản gốc.'],tr:['Çevriliyor…','Çeviri kullanılamıyor. Orijinal gösteriliyor.']};
 type CardTranslation = {description:string;city:string;category:string};
-const managerLabels: Record<InterfaceLanguage,string> = {ru:"Есть менеджер",en:"Manager available",ko:"매니저 있음",uz:"Menejer bor",zh:"有经理",vi:"Có quản lý",tr:"Yönetici mevcut"};
-const directoryGroupLabels: Record<InterfaceLanguage, [string, string]> = { ru: ['Специалисты', 'Компании'], en: ['Specialists', 'Companies'], ko: ['전문가', '업체'], uz: ['Mutaxassislar', 'Kompaniyalar'], zh: ['专业人士', '公司'], vi: ['Chuyên gia', 'Công ty'], tr: ['Uzmanlar', 'Şirketler'] };
+const managerLabels: Record<InterfaceLanguage,string> = { kk:"Менеджер бар", km:"មានអ្នកគ្រប់គ្រង", ru:"Есть менеджер",en:"Manager available",ko:"매니저 있음",uz:"Menejer bor",zh:"有经理",vi:"Có quản lý",tr:"Yönetici mevcut"};
+const directoryGroupLabels: Record<InterfaceLanguage, [string, string]> = { kk:["Мамандар","Компаниялар"], km:["អ្នកជំនាញ","ក្រុមហ៊ុន"],  ru: ['Специалисты', 'Компании'], en: ['Specialists', 'Companies'], ko: ['전문가', '업체'], uz: ['Mutaxassislar', 'Kompaniyalar'], zh: ['专业人士', '公司'], vi: ['Chuyên gia', 'Công ty'], tr: ['Uzmanlar', 'Şirketler'] };
 const flags = { ru: 'ru', uz: 'uz', zh: 'cn', vi: 'vn', en: 'gb', ko: 'kr', tr: 'tr', th: 'th', mn: 'mn', kk: 'kz' } as const;
-const searchLabels: Record<InterfaceLanguage, string> = { ru: 'Что вам найти?', en: 'Search', ko: '검색', uz: 'Qidirish', zh: '搜索', vi: 'Tìm kiếm', tr: 'Ara' };
+const searchLabels: Record<InterfaceLanguage, string> = { kk:"Не іздейсіз?", km:"តើអ្នកចង់រកអ្វី?",  ru: 'Что вам найти?', en: 'Search', ko: '검색', uz: 'Qidirish', zh: '搜索', vi: 'Tìm kiếm', tr: 'Ara' };
 function isShoppingCategory(category: string): boolean {
   return /магазин|продукт|shop|grocer/i.test(category);
 }
@@ -127,15 +127,10 @@ function categoryArt(category: string): number {
 const empty: ServiceFilters = { query: '', city: '', category: '', language: '', interpreter: false, interpreterLanguage: '' };
 export default function ServicesDirectory({ routeLanguage, initialListings }: { routeLanguage?: 'ru' | 'ko' | 'en' | 'zh'; initialListings?: ServiceListing[] }) {
   const router = useRouter();
-  const [preferredLanguage, setLanguage] = useState<InterfaceLanguage>('ru');
-  const language = routeLanguage ?? preferredLanguage;
+  const [language, setLanguage] = useState<InterfaceLanguage>(routeLanguage ?? 'ru');
   const t = serviceLabels[language];
   useEffect(() => {
-    if (routeLanguage) {
-      try { localStorage.setItem('esx-services-language', routeLanguage); } catch {}
-      return;
-    }
-    try { const saved = localStorage.getItem('esx-services-language'); if (interfaceLanguages.some(l => l.code === saved)) {
+    try { const saved = localStorage.getItem('esx-language'); if (interfaceLanguages.some(l => l.code === saved)) {
       // Restore this page's saved preference after hydration.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setLanguage(saved as InterfaceLanguage);
@@ -143,7 +138,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
   }, [routeLanguage]);
   function chooseLanguage(value: InterfaceLanguage) {
     setLanguage(value);
-    try { localStorage.setItem('esx-services-language', value); } catch {}
+    try { localStorage.setItem('esx-language', value); } catch {}
     if (value === 'ru' || value === 'ko' || value === 'en' || value === 'zh') router.push(`/${value}/services`, { scroll: false });
     else if (routeLanguage) router.push('/services', { scroll: false });
   }
@@ -175,8 +170,8 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
   }, []);
   const translatedCard = (s: ServiceListing) => displayTranslation(language, preparedTranslations[translationKey(language, s)] ?? translations[translationKey(language, s)]);
   const [filters, setFilters] = useState(empty);
-  const resetButtonLabels: Record<InterfaceLanguage,string> = {ru:'Сброс',en:'Reset',ko:'초기화',uz:'Tozalash',zh:'重置',vi:'Đặt lại',tr:'Sıfırla'};
-  const filterButtonLabels: Record<InterfaceLanguage,string> = {ru:'Фильтр',en:'Filter',ko:'필터',uz:'Filtr',zh:'筛选',vi:'Bộ lọc',tr:'Filtre'};
+  const resetButtonLabels: Record<InterfaceLanguage,string> = { kk:"Тазарту", km:"សម្អាត", ru:'Сброс',en:'Reset',ko:'초기화',uz:'Tozalash',zh:'重置',vi:'Đặt lại',tr:'Sıfırla'};
+  const filterButtonLabels: Record<InterfaceLanguage,string> = { kk:"Сүзгі", km:"តម្រង", ru:'Фильтр',en:'Filter',ko:'필터',uz:'Filtr',zh:'筛选',vi:'Bộ lọc',tr:'Filtre'};
   const activeFilterCount = [filters.city,filters.category,filters.language,filters.interpreterLanguage,filters.interpreter].filter(Boolean).length;
   const [companyCategories, setCompanyCategories] = useState<string[]>([]);
   const [specialistCategories, setSpecialistCategories] = useState<string[]>([]);
@@ -188,7 +183,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
   const specialistView = mobile ? 'grid' : desktopView;
   const [companies, setCompanies] = useState(false);
   const [manualFilter, setManualFilter] = useState<string | null>(null);
-  const specialistViewLabels: Record<InterfaceLanguage, [string, string, string]> = {
+  const specialistViewLabels: Record<InterfaceLanguage, [string, string, string]> = { kk:["Көрініс","Тор","Карусель"], km:["ទិដ្ឋភាព","ក្រឡា","រង្វង់"],
     ru: ['Вид', 'Сетка', 'Карусель'], en: ['View', 'Grid', 'Carousel'], ko: ['보기', '그리드', '캐러셀'],
     uz: ['Ko‘rinish', 'Kataklar', 'Karusel'], zh: ['视图', '网格', '轮播'],
     vi: ['Hiển thị', 'Lưới', 'Băng chuyền'], tr: ['Görünüm', 'Izgara', 'Karusel'],
@@ -395,7 +390,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
   const visibleIds = visible.map(s => s.id).join(',');
   useEffect(() => {
     const controller = new AbortController();
-    const pending = new Map(listings.filter(s => !translatedCard(s) && !(mobile && language === 'ru' && /[а-яё]{3}/i.test(s.description))).map(s => [s.id, s]));
+    const pending = new Map((language === 'kk' || language === 'km' ? [] : listings).filter(s => !translatedCard(s) && !(mobile && language === 'ru' && /[а-яё]{3}/i.test(s.description))).map(s => [s.id, s]));
     const queue = new Set<string>();
     let running = 0;
     let failed = false;
@@ -628,7 +623,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
         <div id={personalGroup ? 'specialists-track' : 'companies-content'} ref={personalGroup ? specialistCarousel : undefined} className={personalGroup ? (specialistView === 'carousel' ? 'services-specialist-track' : 'services-grid services-specialist-grid') : 'services-grid'} tabIndex={personalGroup ? 0 : undefined} role={personalGroup ? 'region' : undefined} aria-label={personalGroup ? title : undefined}>{(personalGroup && specialistView === 'carousel' && group.length > 1 ? Array.from({ length: specialistCopies }, () => group).flat() : group).map((s, cardIndex) => { const cardId = personalGroup ? `${s.id}-copy-${Math.floor(cardIndex / group.length)}` : s.id; const website = safeServiceWebsite(s.website); const expanded = expandedCardId === cardId; const photos = companyPhotos(s); const translated = translatedCard(s); const preview = !translated ? servicePreview(language, s) : undefined; const roleContent = specialistRole(s.description, translated?.description); const content = cardContent(isPersonalListing(s) ? roleContent.description : translated?.description ?? s.description); const items = serviceItems(content.services); const personal = isPersonalListing(s); const subtitle = [normalizeServiceCity(translated?.city ?? preview?.city ?? s.city), personal ? '' : displayServiceCategory(s, language, translated?.category)].filter(Boolean).join(' · '); return <article key={cardId} ref={expanded ? expandedCard : null} className="services-card" data-listing={s.id} data-expanded={expanded}>{personal && <div className="services-card-language-flags">{[...new Set(s.service_languages ?? [])].filter(code => Object.hasOwn(serviceLanguages, code)).map(code => <Image key={code} src={"/flags/" + flags[code] + ".svg"} alt={languageName(code)} title={languageName(code)} width={18} height={12} unoptimized />)}</div>}<div className="services-card-header"><div className="services-card-photo">{photos.length > 0 ? <Image className="company-photo" src={photos[0]} alt={s.name} width={800} height={600} unoptimized /> : <span className="services-card-initial" aria-hidden="true">{s.name.trim().slice(0, 1)}</span>}</div><div className="services-card-heading"><p className="services-eyebrow" title={subtitle}>{subtitle}</p><h2 title={s.name}>{s.name}</h2>{personal && <p className="services-person-role">{preview?.role || specialistDisplayRole(s, language, translated)}</p>}{personal && s.represented_company && <p className="services-person-company">{s.represented_company}</p>}</div></div>{s.id === '7dab9a53-66c5-409c-ab50-9f6a5c8b48cf' && <Link className="services-profile-link" href="/services/tkhay-alina" target="_blank" rel="noopener noreferrer">{openPageLabels[language]} <span aria-hidden="true">→</span></Link>}{(!personal || preview || content.description.trim()) && <section className="services-card-section"><h3>{sectionLabels[language][0]}</h3><SmoothDescription text={preview ? preview.summary + (expanded ? (language === "zh" ? "\n\n原文\n" : "\n\n원문\n") + content.description : "") : content.description} expanded={expanded} /></section>}<div id={`service-details-${cardId}`} className="services-reveal" aria-hidden={!expanded} inert={!expanded}><div className="services-reveal-inner">{photos.length > 1 && <div className="services-photo-gallery">{photos.slice(1).map((photo, index) => <Image key={index} src={photo} alt={s.name + " — " + (index + 2)} width={800} height={600} unoptimized />)}</div>}{items.length > 0 && <section className="services-card-section"><h3>{sectionLabels[language][1]}</h3><ul className="services-item-list">{items.map((item, index) => <li key={index}>{item}</li>)}</ul></section>}{s.address.trim() && <section className="services-card-section"><h3>{sectionLabels[language][2]}</h3><MapAddress address={s.address} language={language} /></section>}{!!s.branches?.length && <section className="services-card-section"><h3>{branchLabels[language]}</h3>{s.branches.map(branch => <section key={branch.id} className="services-card-section"><h4>{branch.name}</h4><p>{normalizeServiceCity(branch.city)}</p><MapAddress address={branch.address} language={language} />{branch.phone && <a href={'tel:' + branch.phone.replace(/[^+0-9]/g, '')}><ContactIcon kind="phone" />{phoneLabels[language].other}: {branch.phone}</a>}</section>)}</section>}{s.business_hours && <BusinessHoursDisplay hours={s.business_hours} language={language} />}<div className="services-card-section"><div className="services-tags">{s.service_languages.map(l => <span key={l}>{languageName(l)}</span>)}</div>{(!personal || s.interpreter_languages.length > 0) && <p className="services-interpreter">{s.has_interpreter ? t[28] + " " + s.interpreter_languages.map(l => languageName(l)).join(', ') : t[29]}</p>}{!personal && s.has_manager && <p className="services-interpreter"><span aria-hidden="true">✓ </span>{managerLabels[language]}</p>}</div><div className="services-contacts services-card-section">{s.email && <a href={'mailto:' + s.email}><ContactIcon kind="email" />{s.email}</a>}{companyPhones(s).map((phone,index) => <a key={index} href={'tel:' + phone.number.replace(/[^+0-9]/g, '')}><ContactIcon kind="phone" />{phoneLabels[language][phone.type]}: {phone.number}</a>)}{website && <a href={website} target="_blank" rel="noopener noreferrer">{t[30]} ↗</a>}{validSocialLinks(s.social_links).map((link,index) => <a key={index} href={link.url} target="_blank" rel="noopener noreferrer"><SocialIcon network={link.network} />{link.network === "other" ? t[37] : socialNetworks[link.network]} ↗</a>)}</div>{s.id !== '7dab9a53-66c5-409c-ab50-9f6a5c8b48cf' && <Link className="services-profile-link" href={serviceProfilePath(s.id)} target="_blank" rel="noopener noreferrer">{openPageLabels[language]} <span aria-hidden="true">→</span></Link>}</div></div><button type="button" className="services-details-toggle" aria-expanded={expanded} aria-controls={`service-details-${cardId}`} onClick={() => setExpandedCardId(current => current === cardId ? null : cardId)}>{detailLabels[language][expanded ? 1 : 0]} <span aria-hidden="true">{expanded ? '▴' : '▾'}</span></button></article>; })}</div></section>; })}
     <DirectoryArticle language={language} />
     <aside className="services-business"><h2>{t[31]}</h2><p>{t[32]}</p><RegistrationLink language={language} /></aside>
-    </main><footer className="services-footer"><p className="services-footer-slogan">{{ru:'Мы ищем — вы просто выбираете.',en:'We search — you simply choose.',ko:'저희가 찾고, 여러분은 선택만 하세요.',uz:'Biz izlaymiz — siz faqat tanlaysiz.',zh:'我们寻找，您只需选择。',vi:'Chúng tôi tìm kiếm — bạn chỉ cần lựa chọn.',tr:'Biz arıyoruz — siz sadece seçiyorsunuz.'}[language]}</p>ESX · {t[34]}<LegalLinks language={language} /><p className="trademark-notice">{trademarkNotice[language]}</p><p className="services-footer-description">{t[6]}</p></footer><ServicesBackToTop language={language} />
+    </main><footer className="services-footer"><p className="services-footer-slogan">{{kk:'Біз іздейміз, сіз таңдайсыз.',km:'យើងស្វែងរក អ្នកជ្រើសរើស។',ru:'Мы ищем — вы просто выбираете.',en:'We search — you simply choose.',ko:'저희가 찾고, 여러분은 선택만 하세요.',uz:'Biz izlaymiz — siz faqat tanlaysiz.',zh:'我们寻找，您只需选择。',vi:'Chúng tôi tìm kiếm — bạn chỉ cần lựa chọn.',tr:'Biz arıyoruz — siz sadece seçiyorsunuz.'}[language]}</p>ESX · {t[34]}<LegalLinks language={language} /><p className="trademark-notice">{trademarkNotice[language]}</p><p className="services-footer-description">{t[6]}</p></footer><ServicesBackToTop language={language} />
     {mobile && <MobileNavigation lang={language} onSearch={()=>{
       window.scrollTo(0,0);
       document.querySelector<HTMLInputElement>(".services-header-search-row > input")?.focus({preventScroll:true});

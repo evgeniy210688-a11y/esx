@@ -1,6 +1,6 @@
 import type { InterfaceLanguage } from '../serviceLabels';
 const ru = ['Назад','Описание','Языки общения','Услуги','Контакты','Наш адрес','Свернуть','Уточните услуги у специалиста.','Контакты пока не указаны.','Адрес пока не указан. Уточните его у специалиста.','Выберите офис','Паран','Инчхон','Переводим страницу…','Перевод недоступен. Показан исходный текст.','Повторить','Выберите тему','Вложенные кнопки','Вопросы по документам','Без названия'];
-const copy: Record<InterfaceLanguage,string[]> = {
+const copy: Record<InterfaceLanguage,string[]> = { kk:["Артқа","Сипаттама","Сөйлесу тілдері","Қызметтер","Байланыс","Мекенжайымыз","Жию","Маманнан сұраңыз","Байланыс көрсетілмеген","Мекенжайды маманнан сұраңыз","Кеңсені таңдаңыз","Паран","Инчхон","Аударылуда","Түпнұсқа көрсетілді","Қайталау","Тақырып таңдаңыз","Ішкі батырмалар","Құжаттар","Атаусыз"], km:["ត្រឡប់","ការពិពណ៌នា","ភាសាទំនាក់ទំនង","សេវាកម្ម","ទំនាក់ទំនង","អាសយដ្ឋាន","បង្រួម","សួរអ្នកជំនាញ","គ្មានព័ត៌មានទំនាក់ទំនង","សួរអ្នកជំនាញអំពីអាសយដ្ឋាន","ជ្រើសការិយាល័យ","ផារ៉ាន","អ៊ីនឈុន","កំពុងបកប្រែ","បង្ហាញអត្ថបទដើម","ព្យាយាមម្តងទៀត","ជ្រើសប្រធានបទ","ប៊ូតុងរង","ឯកសារ","គ្មានចំណងជើង"],
 ru,
 en:['Back','Description','Languages spoken','Services','Contacts','Our address','Show less','Please ask the specialist about services.','Contact details are not available yet.','Please ask the specialist for the address.','Choose an office','Paran','Incheon','Translating the page…','Translation unavailable. Original text is shown.','Retry','Choose a topic','More options','Document questions','Untitled'],
 ko:['뒤로','소개','상담 가능 언어','서비스','연락처','오시는 길','접기','서비스는 전문가에게 문의해 주세요.','연락처가 아직 등록되지 않았습니다.','주소는 전문가에게 문의해 주세요.','사무실 선택','발안','인천','페이지 번역 중…','번역할 수 없어 원문을 표시합니다.','다시 시도','주제 선택','하위 항목','서류 관련 문의','제목 없음'],
@@ -11,6 +11,6 @@ tr:['Geri','Açıklama','Konuşulan diller','Hizmetler','İletişim','Adresimiz'
 };
 export function profileLabel(language: InterfaceLanguage,text: string) { const index = ru.indexOf(text); return index < 0 ? text : copy[language][index]; }
 
-export const profileCity: Record<InterfaceLanguage,string> = {
+export const profileCity: Record<InterfaceLanguage,string> = { kk:"Хвасонг, Паран", km:"ហ្វាសុង ផារ៉ាន",
  ru:'Хвасонг, Паран',en:'Hwaseong, Paran',ko:'화성, 발안',uz:'Hwaseong, Paran',zh:'华城，Paran（발안）',vi:'Hwaseong, Paran',tr:'Hwaseong, Paran'
 };

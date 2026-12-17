@@ -32,7 +32,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <Script id="initial-site-language" strategy="beforeInteractive">
-          {`try { localStorage.setItem("esx-language", "en"); } catch {}`}
+          {`try {
+            const store = localStorage;
+            const key = 'esx-language';
+            const previous = store.getItem('esx-home-extra-language') || store.getItem('esx-services-language');
+            if (previous && (!store.getItem(key) || store.getItem(key) === 'en')) store.setItem(key, previous);
+            store.removeItem('esx-home-extra-language');
+            store.removeItem('esx-services-language');
+            const route = location.pathname.split('/')[1];
+            if (!store.getItem(key)) store.setItem(key, ['ru','en','zh','ko'].includes(route) ? route : 'ru');
+            document.documentElement.lang = store.getItem(key);
+            window.addEventListener('pageshow', event => {
+              if (event.persisted && document.documentElement.lang !== store.getItem(key)) location.reload();
+            });
+          } catch {}`}
         </Script>
         {children}
         <SiteAnalytics />

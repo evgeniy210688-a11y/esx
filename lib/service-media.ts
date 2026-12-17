@@ -25,6 +25,8 @@ export async function prepareCompanyPhoto(file: File): Promise<string> {
   } finally { bitmap.close(); }
 }
 export const phoneLabels: Record<string, Record<CompanyPhone['type'], string>> = {
+  kk: { fax: 'Факс', office: 'Кеңсе', mobile: 'Ұялы телефон', other: 'Телефон' },
+  km: { fax: 'ទូរសារ', office: 'ការិយាល័យ', mobile: 'ទូរសព្ទដៃ', other: 'ទូរសព្ទ' },
   ru: { fax: 'Факс', office: 'Офисный', mobile: 'Мобильный', other: 'Телефон' },
   en: { fax: 'Fax', office: 'Office', mobile: 'Mobile', other: 'Phone' },
   ko: { fax: '팩스', office: '사무실', mobile: '휴대전화', other: '전화' },

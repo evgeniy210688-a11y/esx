@@ -9,11 +9,11 @@ import useAccount from '@/app/account/useAccount';
 import { accountLabels } from '@/app/account/accountLabels';
 import { supabase } from '@/lib/supabase';
 import { interfaceLanguages, serviceLabels, type InterfaceLanguage } from './serviceLabels';
-const flags = { ru: 'ru', uz: 'uz', zh: 'cn', vi: 'vn', en: 'gb', ko: 'kr', tr: 'tr' } as const;
-const directoryLabels: Record<InterfaceLanguage, string> = { ru: 'Справочник', en: 'Directory', ko: '업체 안내', uz: 'Ma’lumotnoma', zh: '服务目录', vi: 'Danh bạ', tr: 'Rehber' };
-const addCompanyLabels: Record<InterfaceLanguage,string> = {ru:'Добавить компанию',en:'Add a company',ko:'업체 등록',uz:'Kompaniya qo‘shish',zh:'添加公司',vi:'Thêm công ty',tr:'Şirket ekle'};
-const signInLabels: Record<InterfaceLanguage,string> = {ru:'Войти',en:'Sign in',ko:'로그인',uz:'Kirish',zh:'登录',vi:'Đăng nhập',tr:'Giriş yap'};
-const clearSearchLabels: Record<InterfaceLanguage, string> = { ru: 'Сбросить поиск', en: 'Clear search', ko: '검색 초기화', uz: 'Qidiruvni tozalash', zh: '清除搜索', vi: 'Xóa tìm kiếm', tr: 'Aramayı temizle' };
+const flags = { ru: 'ru', uz: 'uz', zh: 'cn', vi: 'vn', en: 'gb', ko: 'kr', tr: 'tr', km:'kh', kk:'kz' } as const;
+const directoryLabels: Record<InterfaceLanguage, string> = { kk:"Анықтамалық", km:"បញ្ជីសេវាកម្ម",  ru: 'Справочник', en: 'Directory', ko: '업체 안내', uz: 'Ma’lumotnoma', zh: '服务目录', vi: 'Danh bạ', tr: 'Rehber' };
+const addCompanyLabels: Record<InterfaceLanguage,string> = { kk:"Компания қосу", km:"បន្ថែមក្រុមហ៊ុន", ru:'Добавить компанию',en:'Add a company',ko:'업체 등록',uz:'Kompaniya qo‘shish',zh:'添加公司',vi:'Thêm công ty',tr:'Şirket ekle'};
+const signInLabels: Record<InterfaceLanguage,string> = { kk:"Кіру", km:"ចូល", ru:'Войти',en:'Sign in',ko:'로그인',uz:'Kirish',zh:'登录',vi:'Đăng nhập',tr:'Giriş yap'};
+const clearSearchLabels: Record<InterfaceLanguage, string> = { kk:"Іздеуді тазарту", km:"សម្អាតការស្វែងរក",  ru: 'Сбросить поиск', en: 'Clear search', ko: '검색 초기화', uz: 'Qidiruvni tozalash', zh: '清除搜索', vi: 'Xóa tìm kiếm', tr: 'Aramayı temizle' };
 export default function ServicesHeader({ language, chooseLanguage, showDirectory = false, directoryHeading = false, search }: { search?: { location?: ReactNode; value: string; onChange: (value: string) => void; label: string; filterLabel: string; filterCount: number; renderFilters: (close: () => void) => ReactNode }; directoryHeading?: boolean; showDirectory?: boolean; language: InterfaceLanguage; chooseLanguage: (value: InterfaceLanguage) => void }) {
   const t = serviceLabels[language];
   const authLabels = language === 'uz' ? { signOut: 'Chiqish', signOutError: 'Chiqib bo‘lmadi. Qayta urinib ko‘ring.' } : accountLabels[language];
