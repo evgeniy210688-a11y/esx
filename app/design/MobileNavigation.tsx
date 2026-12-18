@@ -38,6 +38,6 @@ export default function MobileNavigation({lang,active,onGroup,onSearch}:{lang:Ho
  const w=words[lang].split('|'),t=homeLabels[lang];
  return <div className="esx-mobile-nav">
  <nav><button onClick={()=>onGroup ? onGroup(0) : window.location.assign('/')} aria-pressed={active!==undefined && active!==2}><Icon name="home"/>{t[2]}</button><button onClick={onSearch}><Icon name="search"/>{w[15]}</button><a href="/scan" aria-label={w[20]}><Icon name="qr"/></a><button aria-pressed={active===2} onClick={()=>onGroup ? onGroup(2) : window.location.assign('/?saved=1')}><Icon name="save"/>{w[14]}</button><button onClick={()=>menu.current?.showModal()}><Icon name="more"/>{w[16]}</button></nav>
- <dialog aria-label={w[16]} ref={menu} onClick={e=>{if(e.target===menu.current)menu.current.close()}}><button onClick={()=>menu.current?.close()}>×</button><a href="/services">{w[17]}</a><a href="/account">{w[19]}</a><a href="/korea">{w[22]}</a></dialog>
+ <dialog aria-label={w[16]} ref={menu} onClick={e=>{if(e.target===menu.current)menu.current.close()}}><button onClick={()=>menu.current?.close()}>×</button><a href="/services">{lang==="ru" ? "Справочник" : w[17]}</a><a href="/account">{w[19]}</a><a href="/korea">{w[22]}</a></dialog>
  </div>
 }
