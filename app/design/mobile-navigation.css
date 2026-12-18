@@ -27,3 +27,16 @@
 }
 .services-directory .esx-mobile-nav nav button {font-size:12px;line-height:1.25}
 .services-directory .esx-mobile-nav dialog a {color:#e4ebff}
+
+@media (max-width:720px) {
+  :root { --mobile-bar-space: calc(84px + env(safe-area-inset-bottom)); scroll-padding-bottom:var(--mobile-bar-space) }
+  .site-bottom-bar {flex:none;height:var(--mobile-bar-space)}
+  body:has(.site-bottom-bar) :is(.services-back-to-top,.site-mascot,.profile-translation-status) {
+    bottom:calc(var(--mobile-bar-space) + 10px);
+  }
+  body .chat-theme,body .private-chat-viewport {
+    box-sizing:border-box;min-height:0;padding-bottom:var(--mobile-bar-space);
+  }
+  body .chat-shortcuts {bottom:calc(var(--mobile-bar-space) + 96px)}
+  body:has(.chat-theme,.private-chat-viewport) .site-bottom-bar {height:0}
+}

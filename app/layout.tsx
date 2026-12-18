@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import SiteMobileNavigation from "./design/SiteMobileNavigation";
 import SiteAnalytics from "./SiteAnalytics";
 import GoogleAnalytics from "./GoogleAnalytics";
 
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           } catch {}`}
         </Script>
         {children}
+        <SiteMobileNavigation />
         <SiteAnalytics />
         <GoogleAnalytics />
       </body>

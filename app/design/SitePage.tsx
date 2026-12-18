@@ -18,7 +18,6 @@ import MobileFoxGuide from './MobileFoxGuide';
 import KoreaSection from './KoreaSection';
 import HelpSection from './HelpSection';
 import BackToTop from './BackToTop';
-import MobileNavigation from './MobileNavigation';
 import { useMobileDirectory } from '../services/useMobileDirectory';
 import MobileScanButton from './MobileScanButton';
 import ShareChatLink from '@/app/components/ShareChatLink';
@@ -36,7 +35,7 @@ const navigation = [{ id: 'home', label: 0 }, { id: 'korea', label: 1 }, { id: '
 export default function SitePage({ section = 'home' }: { section?: 'home' | 'korea' | 'about' | 'advertising' | 'contact' }) {
   const siteRef = useRef<HTMLDivElement>(null);
   const inviteRef = useRef<HTMLElement>(null);
-  const mobileKorea = useMobileDirectory() && section === 'korea';
+  const mobile = useMobileDirectory();
   const [language,setLanguage] = useState<Language>('en');
   const [draft,setDraft] = useState({name:'',message:''});
   const [saved,setSaved] = useState(false);
@@ -168,7 +167,7 @@ export default function SitePage({ section = 'home' }: { section?: 'home' | 'kor
     if (session && !session.user.is_anonymous) window.location.assign('/account');
     else setRoom(`${window.location.origin}/chat/${crypto.randomUUID()}`);
   }
-  return <><div ref={siteRef} className={`esx-site${section === 'korea' ? ' korea-silk-theme' : ''}`} lang={language}><div className="cyber-background" aria-hidden="true"><i className="cyber-circuit circuit-left"/><i className="cyber-circuit circuit-right"/><i className="cyber-halo halo-one"/><i className="cyber-halo halo-two"/><i className="cyber-rail"/></div>
+  return <div ref={siteRef} className={`esx-site${section === 'korea' ? ' korea-silk-theme' : ''}`} lang={language}><div className="cyber-background" aria-hidden="true"><i className="cyber-circuit circuit-left"/><i className="cyber-circuit circuit-right"/><i className="cyber-halo halo-one"/><i className="cyber-halo halo-two"/><i className="cyber-rail"/></div>
     <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}><defs><filter id="esx-remove-black" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1 1 1 0 0" /></filter></defs></svg>
     <header className={`esx-header ${menuOpen ? "menu-open" : ""}`} ><span aria-hidden="true" className="header-glass" style={{ backdropFilter: "blur(24px) saturate(145%)", WebkitBackdropFilter: "blur(24px) saturate(145%)" }} /><div className="header-inner">
       <a className="header-logo" href={navigationHref('home')} aria-label={`ESX — ${t[0]}`}><Image src="/esx-logo.png" alt="ESX" width={1254} height={1254} sizes="(max-width: 760px) 64px, 80px" preload /></a>
@@ -203,7 +202,7 @@ export default function SitePage({ section = 'home' }: { section?: 'home' | 'kor
       )}
     </main>
     <footer className="esx-footer"><div><a className="footer-logo" href={navigationHref('home')} aria-label={`ESX — ${t[0]}`}><Image src="/esx-logo-white.svg" alt="ESX" width={100} height={100} unoptimized /></a><p>{t[40]}</p></div><nav aria-label={t[44]}>{navigation.map(({id,label:i})=><a href={navigationHref(id)} key={id}>{t[i]}</a>)}<AccountLink language={language} /></nav><div className="footer-bottom"><span>© {new Date().getFullYear()} ESX</span><span>{t[5]} ↗</span></div><LegalLinks language={language} /><p className="trademark-notice">{trademarkNotice[language]}</p></footer>
-    {mobileKorea ? <div aria-hidden="true" style={{height:"calc(94px + env(safe-area-inset-bottom))"}} /> : <>
+    {!mobile && <>
     <button type="button" className="back-to-top floating-menu-toggle" aria-label={t[44]} aria-expanded={menuOpen} aria-controls="main-navigation" onClick={() => setMenuOpen(value => !value)}>
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d={menuOpen ? 'M6 6L18 18M18 6L6 18' : 'M4 6H20M4 12H20M4 18H20'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
     </button>
@@ -213,9 +212,7 @@ export default function SitePage({ section = 'home' }: { section?: 'home' | 'kor
     <MobileScanButton language={language} />
     <BackToTop language={language} />
     </>}
-  </div>
-  {mobileKorea && <MobileNavigation lang={language} onSearch={() => window.location.assign('/?search=1')} />}
-  </>;
+  </div>;
 }
 
 
