@@ -329,3 +329,16 @@
   padding-inline:0;
   scroll-padding-inline:0;
 }
+
+.services-brand .esx-wordmark {position:relative;display:block;flex:none}
+.services-directory[data-theme=dark] .services-brand .esx-wordmark img:first-child {filter:brightness(0) invert(1);clip-path:polygon(0 0,55% 0,55% 20%,69% 54%,55% 86%,55% 100%,0 100%)}
+.services-brand .esx-wordmark img.esx-color-x {display:none}
+.services-directory[data-theme=dark] .services-brand .esx-wordmark img.esx-color-x {
+  display:block;
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+
+  clip-path:polygon(100% 0,55% 0,55% 20%,69% 54%,55% 86%,55% 100%,100% 100%);
+
+}
