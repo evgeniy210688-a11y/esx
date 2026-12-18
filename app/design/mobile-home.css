@@ -11,8 +11,8 @@
  & svg {flex:none}
  & :is(header, .mh-heading,.mh-search,.mh-meta,.mh-meta span,.mh-heading a){display:flex;align-items:center}
  & header {height:76px;gap:12px}
- & .mh-logo {background:url(/esx-wordmark-color.png) center/contain no-repeat;width:88px;height:42px;flex:none;position:relative}
- & .mh-logo:after {content:'';position:absolute;inset:0;background:url(/esx-wordmark-color.png) center/contain no-repeat;filter:brightness(0) invert();clip-path:polygon(0 0,68% 0,49% 100%,0 100%)}
+ & .mh-logo {background:url(/esx-wordmark-color.png) center/contain no-repeat;width:88px;aspect-ratio:1983/793;flex:none;position:relative}
+ & .mh-logo:after {content:'';position:absolute;inset:0;background:url(/esx-wordmark-color.png) center/contain no-repeat;filter:brightness(0) invert();clip-path:polygon(0 0,56% 0,56% 18%,62% 33%,65% 58%,61% 75%,56% 85%,56% 100%,0 100%)}
  & header a {display:grid;place-items:center;height:44px;min-width:32px}
  & header svg {width:28px;height:28px}
  & .mh-lang {display:flex;align-items:center;gap:5px;margin-left:auto;position:relative;white-space:nowrap;padding:12px 0;color:#c1cde5;font-weight:bold}
