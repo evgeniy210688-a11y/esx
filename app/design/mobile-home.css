@@ -21,6 +21,7 @@
  & .mh-actions {display:grid;grid-template-columns:1fr 1fr;gap:9px}
  & .mh-actions>* {background:linear-gradient(115deg,#084e66,#182854 54%,#491b87) padding-box,linear-gradient(115deg,#43eafa,#aa55ff) border-box;border:1px solid transparent;border-radius:16px;min-height:76px;display:flex;align-items:center;gap:8px;text-align:left;padding:10px;font-weight:bold;font-size:clamp(13px,3.6vw,17px);overflow-wrap:anywhere}
  & .mh-actions button {background:linear-gradient(110deg,#103743,#131932) padding-box,linear-gradient(115deg,#1babb9,#4549bd) border-box}
+ & .mh-actions .mh-directory {grid-column:1 / -1;min-height:52px;background:linear-gradient(110deg,#103743,#182854 60%,#291950) padding-box,linear-gradient(115deg,#1babb9,#9055ed) border-box}
  & .mh-actions small {font-size:11px;display:block;margin-top:3px;color:#d3def1;font-weight:400}
  & .mh-actions svg:first-child {width:29px;height:29px;color:#88edff}
  & .mh-actions svg:last-child,.mh-heading svg {width:15px;margin-left:auto}
