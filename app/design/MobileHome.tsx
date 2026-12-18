@@ -19,6 +19,43 @@ import MobileNavigation, { Icon, words } from './MobileNavigation';
 const quick = ['Медицина и клиники','Юридические услуги','Авто и мототехника','Недвижимость','Красота и уход',''];
 const icons = ['med','law','car','home','star','grid'] as const;
 import { useSavedServices } from '../services/useSavedServices';
+function LanguageBadge({code}: {code: HomeLanguage}) {
+  return <><Image unoptimized src={"/flags/"+flags[code]+".svg"} alt="" width={24} height={16}/>
+    <span>{code === 'en' ? 'EN' : flags[code].toUpperCase()}</span></>;
+}
+
+function LanguagePicker({lang, label, choose}: {lang: HomeLanguage; label: string; choose: (code: HomeLanguage) => void}) {
+  const picker = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    function dismiss(event: Event) {
+      const box = picker.current;
+      if (box?.open && !box.contains(event.target as Node)) box.open = false;
+    }
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('focusin', dismiss);
+    };
+  }, []);
+  function close() {
+    if (!picker.current) return;
+    picker.current.open = false;
+    picker.current.querySelector('summary')?.focus({preventScroll:true});
+  }
+  return <details className="mh-lang" ref={picker} onKeyDown={e => {if(e.key === 'Escape') close()}}>
+    <summary aria-label={label + ' · ' + homeLanguages.find(item => item.code === lang)?.name}>
+      <LanguageBadge code={lang}/><span aria-hidden="true">⌄</span>
+    </summary>
+    <div className="mh-lang-options">
+      {homeLanguages.map(({code,name}) => <button type="button" key={code} aria-label={name} lang={code}
+        aria-pressed={lang === code} onClick={() => {choose(code); close()}}>
+        <LanguageBadge code={code}/>
+      </button>)}
+    </div>
+  </details>;
+}
+
 export default function MobileHome({children}:{children:React.ReactNode}) {
  return useMobileDirectory() ? <MobileDirectoryHome /> : children;
 }
@@ -75,7 +112,7 @@ function MobileDirectoryHome() {
  }
  function reset(){setManualFilter(null);setCategory('');setCity('');setLanguage('');setInterpreter(false);setQuery('');setLimit(12);setExtra(false)}
  return <main className="mh" lang={lang}>
- <header><div className="mh-logo"/><label className="mh-lang"><Image unoptimized src={"/flags/"+flags[lang]+".svg"} alt="" width={24} height={16}/><span>{lang==="en" ? "EN" : flags[lang].toUpperCase()}</span><span aria-hidden="true">⌄</span><select aria-label={t[0]} value={lang} onChange={e=>{const code=e.target.value as HomeLanguage;chooseLanguage(code)}}>{homeLanguages.map(l=><option key={l.code} value={l.code}>{l.name}</option>)}</select></label><a href="/account" aria-label={w[19]}><Icon name="user"/></a></header>
+ <header><div className="mh-logo"/><LanguagePicker lang={lang} label={t[0]} choose={chooseLanguage}/><a href="/account" aria-label={w[19]}><Icon name="user"/></a></header>
  <section className="mh-languages" aria-label={t[0]}>
    {languages.map(l=><button key={l.code} lang={l.code} aria-pressed={lang===l.code} onClick={()=>chooseLanguage(l.code)}>
      <Image unoptimized src={"/flags/"+flags[l.code]+".svg"} alt="" width={24} height={16}/>{l.name}

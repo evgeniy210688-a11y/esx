@@ -15,8 +15,14 @@
  & .mh-logo:after {content:'';position:absolute;inset:0;background:url(/esx-wordmark-color.png) center/contain no-repeat;filter:brightness(0) invert();clip-path:polygon(0 0,56% 0,56% 18%,62% 33%,65% 58%,61% 75%,56% 85%,56% 100%,0 100%)}
  & header a {display:grid;place-items:center;height:44px;min-width:32px}
  & header svg {width:28px;height:28px}
- & .mh-lang {display:flex;align-items:center;gap:5px;margin-left:auto;position:relative;white-space:nowrap;padding:12px 0;color:#c1cde5;font-weight:bold}
- & .mh-lang select {position:absolute;inset:0;width:100%;opacity:0}
+ & .mh-lang {position:relative;margin-left:auto;color:#c1cde5;font-weight:bold}
+ & .mh-lang summary {display:flex;align-items:center;gap:5px;min-height:44px;cursor:pointer;list-style:none}
+ & .mh-lang summary::-webkit-details-marker {display:none}
+ & .mh-lang[open] summary span:last-child {transform:rotate(180deg)}
+ & .mh-lang-options {position:absolute;right:0;top:100%;z-index:960;padding:5px;width:106px;max-height:calc(100dvh - 150px);overflow:auto;overscroll-behavior:contain;background:#141e30;border:1px solid #314360;border-radius:15px;box-shadow:0 10px 30px #0008}
+ & .mh-lang-options button {display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 14px;border-radius:10px;color:#eaf1ff}
+ & .mh-lang-options button:is(:hover,:focus-visible) {background:#263751}
+ & .mh-lang-options button[aria-pressed=true] {background:#173e59;color:#8eefff}
  & .mh-actions {display:grid;grid-template-columns:1fr 1fr;gap:9px}
  & .mh-actions>* {background:linear-gradient(115deg,#084e66,#182854 54%,#491b87) padding-box,linear-gradient(115deg,#43eafa,#aa55ff) border-box;border:1px solid transparent;border-radius:16px;min-height:76px;display:flex;align-items:center;gap:8px;text-align:left;padding:10px;font-weight:bold;font-size:clamp(13px,3.6vw,17px);overflow-wrap:anywhere}
  & .mh-actions button {background:linear-gradient(110deg,#103743,#131932) padding-box,linear-gradient(115deg,#1babb9,#4549bd) border-box}
