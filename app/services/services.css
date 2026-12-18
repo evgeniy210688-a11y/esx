@@ -110,3 +110,17 @@
 @media(prefers-reduced-motion:reduce){.services-category-track .services-category-tile{transition:none}}
 
 .services-page .services-top nav .services-auth-action{border:0;border-radius:0;padding:0;background:transparent;color:inherit;font:inherit;text-align:left}.services-page .services-top nav .services-auth-action:disabled{opacity:.55;cursor:wait}
+
+.services-directory .services-card {position:relative}
+.services-directory .services-card .services-card-language-flags {right:50px !important}
+.services-directory .services-card .services-card-heading {padding-right:26px}
+.services-directory .services-card .services-bookmark {
+  position:absolute;top:0;right:3px;z-index:2;display:grid;place-items:center;
+  width:44px;height:48px;min-width:0;padding:0;cursor:pointer;
+  border:0;background:transparent;box-shadow:none;color:#637da4;
+}
+.services-directory[data-theme=dark] .services-card .services-bookmark {color:#b2c2de}
+.services-bookmark svg {width:20px;height:20px}
+.services-directory .services-card .services-bookmark[aria-pressed=true] svg {color:#8051da;fill:currentColor}
+.services-directory[data-theme=dark] .services-bookmark[aria-pressed=true] svg {color:#ae83ff}
+.services-bookmark:focus-visible {outline:2px solid #489eff;outline-offset:-4px}

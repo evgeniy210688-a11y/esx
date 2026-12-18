@@ -18,7 +18,7 @@ const flags = {ru:'ru',ko:'kr',en:'gb',zh:'cn',tr:'tr',vi:'vn',km:'kh',kk:'kz'} 
 import MobileNavigation, { Icon, words } from './MobileNavigation';
 const quick = ['Медицина и клиники','Юридические услуги','Авто и мототехника','Недвижимость','Красота и уход',''];
 const icons = ['med','law','car','home','star','grid'] as const;
-const storage='esx-saved-services';
+import { useSavedServices } from '../services/useSavedServices';
 export default function MobileHome({children}:{children:React.ReactNode}) {
  return useMobileDirectory() ? <MobileDirectoryHome /> : children;
 }
@@ -27,7 +27,7 @@ function MobileDirectoryHome() {
  const [lang,setLang]=useState<HomeLanguage>('ru');
  const [rows,setRows]=useState<ServiceListing[]>([]);
  const [status,setStatus]=useState('loading');
- const [saved,setSaved]=useState<string[]>([]);
+ const {saved,bookmark}=useSavedServices();
  const [group,setGroup]=useState(0);
  const [manualFilter,setManualFilter]=useState<string | null>(null);
  const [category,setCategory]=useState('');
@@ -46,8 +46,6 @@ function MobileDirectoryHome() {
      const code=localStorage.getItem('esx-language');
      const found=homeLanguages.find(l=>l.code===code);
      if(found)setLang(found.code);
-     const ids=JSON.parse(localStorage.getItem(storage)||'[]');
-     if(Array.isArray(ids))setSaved(ids);
    }catch{}
    const controller=new AbortController();
    fetch('/api/services/directory?view=home',{signal:controller.signal}).then(async res=>{
@@ -74,10 +72,6 @@ function MobileDirectoryHome() {
    setLang(code);
  }
  function reset(){setManualFilter(null);setCategory('');setCity('');setLanguage('');setInterpreter(false);setQuery('');setLimit(12);setExtra(false)}
- function bookmark(id:string){
-   const next=saved.includes(id)?saved.filter(v=>v!==id):[...saved,id];
-   setSaved(next);try{localStorage.setItem(storage,JSON.stringify(next))}catch{}
- }
  return <main className="mh" lang={lang}>
  <header><div className="mh-logo"/><strong>{w[0]}</strong><label className="mh-lang">{lang.toUpperCase()} ⌄<select aria-label={t[0]} value={lang} onChange={e=>{const code=e.target.value as HomeLanguage;chooseLanguage(code)}}>{homeLanguages.map(l=><option key={l.code} value={l.code}>{l.name}</option>)}</select></label><a href="/account" aria-label={w[19]}><Icon name="user"/></a></header>
  <section className="mh-languages" aria-label={t[0]}>
