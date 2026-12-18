@@ -73,7 +73,7 @@ function MobileDirectoryHome() {
  }
  function reset(){setManualFilter(null);setCategory('');setCity('');setLanguage('');setInterpreter(false);setQuery('');setLimit(12);setExtra(false)}
  return <main className="mh" lang={lang}>
- <header><div className="mh-logo"/><strong>{w[0]}</strong><label className="mh-lang">{lang.toUpperCase()} ⌄<select aria-label={t[0]} value={lang} onChange={e=>{const code=e.target.value as HomeLanguage;chooseLanguage(code)}}>{homeLanguages.map(l=><option key={l.code} value={l.code}>{l.name}</option>)}</select></label><a href="/account" aria-label={w[19]}><Icon name="user"/></a></header>
+ <header><div className="mh-logo"/><label className="mh-lang"><Image unoptimized src={"/flags/"+flags[lang]+".svg"} alt="" width={24} height={16}/><span>{lang==="en" ? "EN" : flags[lang].toUpperCase()}</span><span aria-hidden="true">⌄</span><select aria-label={t[0]} value={lang} onChange={e=>{const code=e.target.value as HomeLanguage;chooseLanguage(code)}}>{homeLanguages.map(l=><option key={l.code} value={l.code}>{l.name}</option>)}</select></label><a href="/account" aria-label={w[19]}><Icon name="user"/></a></header>
  <section className="mh-languages" aria-label={t[0]}>
    {languages.map(l=><button key={l.code} lang={l.code} aria-pressed={lang===l.code} onClick={()=>chooseLanguage(l.code)}>
      <Image unoptimized src={"/flags/"+flags[l.code]+".svg"} alt="" width={24} height={16}/>{l.name}
