@@ -13,7 +13,7 @@ import { preparedTranslations, translationKey } from '@/lib/service-translations
 import { specialistRole } from '@/lib/service-description';
 import { languages } from './content';
 import './mobile-home.css';
-const flags = {ru:'ru',ko:'kr',en:'gb',zh:'cn',tr:'tr',vi:'vn',km:'kh',kk:'kz'} as const;
+const flags = {uz:'uz',ru:'ru',ko:'kr',en:'gb',zh:'cn',tr:'tr',vi:'vn',km:'kh',kk:'kz'} as const;
 
 import MobileNavigation, { Icon, words } from './MobileNavigation';
 const quick = ['Медицина и клиники','Юридические услуги','Авто и мототехника','Недвижимость','Красота и уход',''];
