@@ -41,7 +41,9 @@ function MobileDirectoryHome() {
 
  useEffect(()=>{
 
-   if(new URLSearchParams(location.search).has('saved'))setGroup(2);
+   const params = new URLSearchParams(location.search);
+   if(params.has('saved'))setGroup(2);
+   if(params.has('search'))search.current?.focus();
    try {
      const code=localStorage.getItem('esx-language');
      const found=homeLanguages.find(l=>l.code===code);
