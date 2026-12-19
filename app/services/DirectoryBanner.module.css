@@ -5,7 +5,9 @@ a.banner {
   isolation: isolate;
   overflow: hidden;
   width: 100%;
-  height: 100px;
+  min-height: 100px;
+  aspect-ratio: 3.75;
+  container-type: inline-size;
   margin: 4px auto 14px;
   border-radius: 16px;
 }
@@ -20,7 +22,11 @@ a.banner {
   opacity: 1;
   transition: opacity var(--fade-duration) ease-in-out;
 }
-.banner img { object-fit: contain; }
+.banner img { object-fit: cover; }
+.layer[data-portrait=true] img { object-position: center top; }
+@container (width < 300px) {
+  .banner img { object-fit: contain; }
+}
 .banner:focus-visible { outline: 3px solid #21bdfb; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   .layer, .layer[data-active=true] { transition: none; }

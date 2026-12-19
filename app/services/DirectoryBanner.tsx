@@ -48,8 +48,8 @@ export default function DirectoryBanner({ language }: { language: InterfaceLangu
       onPointerUp={() => setPaused(false)}>
       {banners.map((banner, index) => (
         <span key={banner.id} className={styles.layer} style={{ background: banner.background }}
-          data-active={index === active} aria-hidden="true">
-          <Image src={'/services/' + banner.file + '.png'} alt="" fill sizes="300px" loading="eager" draggable={false} />
+          data-portrait={banner.id === mikhailId} data-active={index === active} aria-hidden="true">
+          <Image src={'/services/' + banner.file + '.png'} alt="" fill sizes="calc(100vw - 32px)" loading="eager" draggable={false} />
         </span>
       ))}
     </Link>
