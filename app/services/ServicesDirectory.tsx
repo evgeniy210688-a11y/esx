@@ -608,16 +608,15 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
       const title = directoryGroupLabels[language][personalGroup ? 0 : 1];
       const headingId = personalGroup ? 'specialists-heading' : 'companies-heading';
       const languagePicker = (
-        <select className="group-language" aria-label={title + " · " + t[12]} aria-controls={personalGroup ? "specialists-track" : "companies-content"}
-          value={languageFor(personalGroup)} onChange={event => {
-            const value = event.target.value;
-            setGroupLanguages(current => ({ ...current, [personalGroup ? "specialists" : "companies"]: value }));
-            setExpandedCardId(null);
-            if (mobile) { setCompanies(!personalGroup); setManualFilter(filterKey); }
-          }}>
-          <option value="">{languageFor(personalGroup) ? t[13] : t[12]}</option>
-          {languageOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-        </select>
+        <div className="group-language">
+          <ServiceFilterPicker label={title + " · " + t[12]} placeholder={t[12]}
+            options={[{value: '', label: t[13]}, ...languageOptions]}
+            value={languageFor(personalGroup)} onChange={value => {
+              setGroupLanguages(current => ({ ...current, [personalGroup ? "specialists" : "companies"]: value }));
+              setExpandedCardId(null);
+              if (mobile) { setCompanies(!personalGroup); setManualFilter(filterKey); }
+            }} />
+        </div>
       );
       return <section key={headingId} className="services-listing-group" aria-labelledby={headingId}>
         <div className="services-category-heading"><h2 id={headingId}>{title}</h2>{personalGroup && <button type="button" className="services-specialist-view" title={specialistViewLabels[language][specialistView === 'carousel' ? 1 : 2]} aria-controls="specialists-track" aria-label={title + ': ' + specialistViewLabels[language][specialistView === 'carousel' ? 1 : 2]} onClick={() => { setSpecialistView(current => current === 'carousel' ? 'grid' : 'carousel'); setExpandedCardId(null); }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{specialistView === 'carousel' ? <><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></> : <><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3 7H1v10h2M21 7h2v10h-2"/></>}</svg></button>}{!mobile && languagePicker}{personalGroup && specialistView === 'carousel' && group.length > 1 && <div className="services-category-arrows"><CarouselArrow track={specialistCarousel} direction={1} label={title + ' ←'} controls="specialists-track" onStep={() => scrollSpecialists(-1)}>←</CarouselArrow><CarouselArrow track={specialistCarousel} direction={-1} label={title + ' →'} controls="specialists-track" onStep={() => scrollSpecialists(1)}>→</CarouselArrow></div>}{!personalGroup && <div className="services-category-arrows">

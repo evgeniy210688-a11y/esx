@@ -343,12 +343,17 @@
 
 }
 
-.services-directory .services-listing-group select.group-language {
+.services-directory .services-listing-group .group-language {
   display:block;width:clamp(192px,21vw,266px);max-width:100%;min-width:0;
-  height:44px;padding:0 12px;border:1px solid #b4cef5;border-radius:11px;
-  background:#edf4ff;color:#193458;font:inherit;font-size:14px;cursor:pointer;appearance:auto;
+ }
+.services-directory .group-language .services-city-picker > span {display:none}
+.services-directory .group-language .services-city-menu {z-index:970}
+.services-directory .group-language .services-city-dismiss {z-index:969}
+.services-directory .group-language .services-city-picker .services-city-trigger {
+  display:flex;align-items:center;justify-content:space-between;box-shadow:none;width:100%;min-height:44px;padding:0 12px;border:1px solid #b4cef5;border-radius:11px;
+  background:#edf4ff;color:#193458;font:inherit;font-size:14px;cursor:pointer;
 }
-.services-directory[data-theme=dark] .services-listing-group select.group-language {
+.services-directory[data-theme=dark] .group-language .services-city-picker .services-city-trigger {
   color:#e3edff;background:#1b3552;border-color:#456180;color-scheme:dark;
 }
 @media(max-width:960px){
@@ -357,5 +362,5 @@
   }
 }
 @media(max-width:720px){
-  .services-directory .services-listing-group select.group-language {width:100%;margin-bottom:12px}
+  .services-directory .services-listing-group .group-language {width:100%;margin-bottom:12px}
 }
