@@ -130,3 +130,14 @@ a.banner {
   font-weight: 700;
   line-height: 1.1;
 }
+
+.banner .copy[data-campaign=elina] {
+  padding-inline: 4% 42%;
+  background: linear-gradient(125deg, #011650, #0048b1 60%, #71d9ff);
+  mask-image: linear-gradient(to right, black 56.5%, transparent 62%);
+  font-size: 4cqw;
+}
+.banner .copy[data-campaign=elina] > span:first-child {
+  font-size: 7cqw;
+  color: white;
+}
