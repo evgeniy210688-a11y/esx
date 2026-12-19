@@ -85,3 +85,24 @@ a.banner {
 .copy:is(:lang(zh), :lang(ko)) { font-size: max(12px, 3.9cqw); }
 .copy:is(:lang(zh), :lang(ko)) > span:first-child { font-size: max(16px, 5.8cqw); }
 .copy:is(:lang(zh), :lang(ko)) > span:nth-child(3) { font-size: max(11px, 3.6cqw); }
+
+.banner .copy[data-campaign=park] {
+  padding-inline: 3% 33%;
+  align-items: flex-start;
+  gap: .8cqw;
+  background: linear-gradient(155deg, #e2f7fc, #fff 52%, #94e9ec);
+  mask-image: linear-gradient(to right, black 66%, transparent 72%);
+  color: #0a2450;
+  font-size: 3.8cqw;
+  line-height: 1.12;
+}
+.banner .copy[data-campaign=park] > span:first-child { color: inherit; font-size: 5.4cqw; }
+.banner .copy[data-campaign=park] > span:nth-child(2) { color: #006f71; }
+.banner .copy[data-campaign=park] > span:nth-child(3) { font-size: 3.65cqw; font-weight: 600; }
+.banner .copy[data-campaign=park] > span:last-child {
+  background: #007d79;
+  color: white;
+  font-size: 3.5cqw;
+  padding: .75cqw 2cqw;
+  border-radius: 1.5cqw;
+}
