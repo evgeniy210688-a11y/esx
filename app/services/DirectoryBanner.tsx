@@ -13,6 +13,7 @@ const banners = [
   { key: 'pool', id: 'b023b35a-c7a1-4b07-ac19-35a391f3b32e', name: 'Billiard Club Korea', file: 'billiard-club-korea', background: '#03250d' },
   { key: 'flowers', id: '58df8c48-314e-475f-aca1-734830cf5dba', name: 'Don Buton', file: 'don-buton-fresh', background: 'linear-gradient(90deg,#bec7a5 40%,#714435)' },
   { key: 'park', id: '992d661b-241c-4447-954c-a40616015e72', name: '', file: 'park-yekaterina-5', background: '#e4f7fd' },
+  { key: 'moto', id: '85dbd8bc-acc2-4770-b138-833d27417903', name: 'Good Brother Motorcycle', file: 'vitaliy-good-brother', background: '#030a12' },
 ] as const;
 
 export default function DirectoryBanner({ language }: { language: InterfaceLanguage }) {
@@ -39,9 +40,9 @@ export default function DirectoryBanner({ language }: { language: InterfaceLangu
       onPointerUp={() => setPaused(false)}>
       {banners.map((banner, index) => (
         <span key={banner.id} className={styles.layer} style={{ background: banner.background }}
-          data-portrait={banner.key === 'host' || banner.key === 'park'} data-active={index === active} aria-hidden="true">
+          data-portrait={banner.key === 'host' || banner.key === 'park' || banner.key === 'moto'} data-active={index === active} aria-hidden="true">
           <Image src={'/services/' + banner.file + '.png'} alt="" fill sizes="calc(100vw - 32px)" loading="eager" draggable={false} />
-          {(locale !== 'ru' || banner.key === 'park') && (
+          {(locale !== 'ru' || banner.key === 'park' || banner.key === 'moto') && (
             <span className={styles.copy} data-campaign={banner.key}>
               {copy[banner.key].map(line => <span key={line}>{line}</span>)}
             </span>

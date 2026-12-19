@@ -106,3 +106,27 @@ a.banner {
   padding: .75cqw 2cqw;
   border-radius: 1.5cqw;
 }
+
+/* Keep the original logo above the translated lines, between the bike and portrait. */
+.banner .copy[data-campaign=moto] {
+  top: 12cqw;
+  padding: 0 28% 0 29%;
+  gap: .35cqw;
+  text-align: center;
+  background: linear-gradient(110deg, #09111f, #030911 55%, #0b1829);
+  mask-image: linear-gradient(to right, transparent 27%, black 30%, black 71%, transparent 74%);
+  font-style: italic;
+}
+.banner .copy[data-campaign=moto] > span:first-child {
+  align-self: center;
+  color: white;
+  font-size: 4.9cqw;
+  line-height: 1;
+  padding: 0 1.5cqw .35cqw;
+  border-bottom: .5cqw solid #ff1526;
+}
+.banner .copy[data-campaign=moto] > span:not(:first-child) {
+  font-size: 3.35cqw;
+  font-weight: 700;
+  line-height: 1.1;
+}
