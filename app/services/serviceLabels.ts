@@ -284,3 +284,8 @@ export const serviceLabels: Record<InterfaceLanguage, readonly string[]> = {
     "Mạng xã hội khác"
   ]
 };
+
+export const contactLabel: Record<InterfaceLanguage, string> = {
+  ru: 'Написать нам', uz: 'Bizga yozing', en: 'Contact us', ko: '문의하기',
+  zh: '联系我们', tr: 'İletişim', vi: 'Liên hệ', km: 'ទាក់ទងយើង', kk: 'Бізге жазыңыз',
+};
