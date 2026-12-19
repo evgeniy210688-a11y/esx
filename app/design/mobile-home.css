@@ -1,6 +1,6 @@
 .mh {
   color-scheme:dark;
-  background:radial-gradient(ellipse 80% 300px at 15% 0%,#10213970,transparent),#060911;
+  background:var(--esx-home-mobile);
   min-height:100dvh;padding:0 16px 112px;color:#f3f6ff;font:14px/1.35 Arial,sans-serif;
   --line:1px solid #293142;--panel:linear-gradient(125deg,#182131,#101622);
   & * {box-sizing:border-box}

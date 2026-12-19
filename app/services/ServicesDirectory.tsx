@@ -585,7 +585,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
       </div>
       </div>
   </>;
-  return <div className="services-page services-directory" lang={language}>
+  return <div className="services-page services-directory directory-index" lang={language}>
     <ServicesHeader language={language} chooseLanguage={chooseLanguage} directoryHeading search={{ location: <LocationPicker rows={listings} lang={language} value={filters.city} change={v=>update('city',v)}/>, value: filters.query ?? '', onChange: value => update('query', value), label: searchLabels[language], filterLabel: filterButtonLabels[language], filterCount: activeFilterCount, renderFilters: renderFilterFields }} />
     <main className="services-main">
     <DirectoryLoadingProgress status={status} progress={loadProgress} language={language} />

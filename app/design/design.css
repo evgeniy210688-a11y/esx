@@ -356,22 +356,14 @@
 .cyber-background {
   position: fixed;
   inset: 0;
-  background:
-    radial-gradient(ellipse 35% 17% at 29% 44%, #8bafce55, transparent 100%),
-    radial-gradient(ellipse 23% 26% at 64% 37%, #007fd577, transparent 100%),
-    radial-gradient(ellipse 24% 23% at 89% 58%, #9716be66, transparent 100%),
-    radial-gradient(ellipse 21% 37% at 35% 87%, #087fdd77, transparent 100%),
-    radial-gradient(ellipse 23% 34% at 70% 91%, #5828ba66, transparent 100%),
-    #030611;
+  background: var(--esx-home-desktop);
 }
 .cyber-background::after {
   content: "";
   position: absolute;
   inset: -40px;
   background:
-    radial-gradient(ellipse 20% 9% at 43% 47%, #b3bfd24d, transparent),
-    radial-gradient(ellipse 11% 32% at 38% 86%, #008cdd66, transparent),
-    radial-gradient(ellipse 12% 22% at 77% 72%, #9e0c8f44, transparent);
+    var(--esx-home-glow);
   filter: blur(40px);
 }
 .cyber-background > i { display: none; }

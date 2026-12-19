@@ -134,3 +134,27 @@
   & .services-header-filters .services-city-menu button:is(:hover,:focus-visible) {background:#295484 !important;color:#fff !important}
   & .services-card-photo {box-shadow:0 3px 10px #0003;border-color:#37516e}
 }
+
+@media (min-width:721px) {
+  .services-directory.directory-index[data-theme=dark] {
+    isolation:isolate;
+    background:#030611;
+  }
+  .directory-index[data-theme=dark]::before,
+  .directory-index[data-theme=dark]::after {
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:-1;
+    background:var(--esx-home-desktop);
+  }
+  .directory-index[data-theme=dark]::after {
+    inset:-40px;
+    background:var(--esx-home-glow);
+    filter:blur(40px);
+  }
+}
+@media (max-width:720px) {
+  .services-page.services-directory.directory-index[data-theme=dark] {--mobile-page:var(--esx-home-mobile)}
+}
