@@ -21,6 +21,11 @@
     & .services-company-categories button[aria-pressed=true] {background:var(--accent);border-color:var(--accent)}
     & .services-interface-language { position:relative; z-index:2 }
     & .services-language-picker ul {max-height:calc(100dvh - 80px);overflow-y:auto}
+    /* Keep the list in place when the sticky header loses its 46px row and 10px gap. */
+    &.directory-index .services-top:has(.services-header-search-panel[hidden]) {
+      margin-bottom:56px;
+    }
+    &.directory-index .services-header-search-panel[hidden] {display:none !important}
     & .services-header-search-panel {
       isolation:isolate;
       z-index:1;

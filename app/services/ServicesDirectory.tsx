@@ -184,6 +184,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
   const [specialistCopies, setSpecialistCopies] = useState(3);
   const [desktopView, setSpecialistView] = useState<'carousel' | 'grid'>('carousel');
   const mobile = useMobileDirectory();
+  const revealSearch = useRef<() => void>(null);
   const specialistView = mobile ? 'grid' : desktopView;
   const [companies, setCompanies] = useState(false);
   const [manualFilter, setManualFilter] = useState<string | null>(null);
@@ -587,7 +588,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
       </div>
   </>;
   return <div className="services-page services-directory directory-index" lang={language}>
-    <ServicesHeader language={language} chooseLanguage={chooseLanguage} directoryHeading search={{ location: <LocationPicker rows={listings} lang={language} value={filters.city} change={v=>update('city',v)}/>, value: filters.query ?? '', onChange: value => update('query', value), label: searchLabels[language], filterLabel: filterButtonLabels[language], filterCount: activeFilterCount, renderFilters: renderFilterFields }} />
+    <ServicesHeader language={language} chooseLanguage={chooseLanguage} directoryHeading search={{ revealRef: revealSearch, location: <LocationPicker rows={listings} lang={language} value={filters.city} change={v=>update('city',v)}/>, value: filters.query ?? '', onChange: value => update('query', value), label: searchLabels[language], filterLabel: filterButtonLabels[language], filterCount: activeFilterCount, renderFilters: renderFilterFields }} />
     <main className="services-main">
     <DirectoryLoadingProgress status={status} progress={loadProgress} language={language} />
     {categories.length > 0 && <section className="services-category-carousel" aria-label={t[10]}>
@@ -644,9 +645,6 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
     <DirectoryArticle language={language} />
     <aside className="services-business"><h2>{t[31]}</h2><p>{t[32]}</p><RegistrationLink language={language} /></aside>
     </main><footer className="services-footer"><p className="services-footer-slogan">{{kk:'Біз іздейміз, сіз таңдайсыз.',km:'យើងស្វែងរក អ្នកជ្រើសរើស។',ru:'Мы ищем — вы просто выбираете.',en:'We search — you simply choose.',ko:'저희가 찾고, 여러분은 선택만 하세요.',uz:'Biz izlaymiz — siz faqat tanlaysiz.',zh:'我们寻找，您只需选择。',vi:'Chúng tôi tìm kiếm — bạn chỉ cần lựa chọn.',tr:'Biz arıyoruz — siz sadece seçiyorsunuz.'}[language]}</p>ESX · {t[34]}<LegalLinks language={language} /><p className="trademark-notice">{trademarkNotice[language]}</p><p className="services-footer-description">{t[6]}</p></footer><ServicesBackToTop language={language} />
-    {mobile && <MobileNavigation lang={language} onSearch={()=>{
-      window.scrollTo(0,0);
-      document.querySelector<HTMLInputElement>(".services-header-search-row > input")?.focus({preventScroll:true});
-    }}/>}
+    {mobile && <MobileNavigation lang={language} onSearch={() => revealSearch.current?.()}/>}
   </div>;
 }
