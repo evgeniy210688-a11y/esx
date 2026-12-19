@@ -206,7 +206,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
     const track = categoryCarousel.current;
     const region = track?.closest('.services-category-carousel');
     if (!track || !region) return;
-    if (mobile) { track.scrollLeft = 0; return; }
+
 
     let pointer: number | null = null;
     let startX = 0;
@@ -251,9 +251,11 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
     if (firstGroup) observer.observe(firstGroup);
     measure();
 
-    const leave = () => { pause(); };
-
-    const blur = () => { pause(); };
+    const resetPointer = () => {
+      pointer = null;
+      delete track.dataset.dragging;
+      pause();
+    };
     const down = (event: PointerEvent) => {
       pause();
 
@@ -278,10 +280,8 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
     };
     const end = (event: PointerEvent) => {
       if (pointer !== event.pointerId) return;
-      pointer = null;
-      delete track.dataset.dragging;
+      resetPointer();
       if (track.hasPointerCapture(event.pointerId)) track.releasePointerCapture(event.pointerId);
-      pause();
     };
     const click = (event: MouseEvent) => {
       if (dragged && event.detail !== 0) { event.preventDefault(); event.stopPropagation(); dragged = false; }
@@ -290,7 +290,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
       const elapsed = previous ? Math.min(now - previous, 50) : 0;
       previous = now;
       normalizeScroll();
-      if (!nativeTouch.isActive() && !track.dataset.arrowHeld && !document.hidden && !region.matches(':hover') && !region.querySelector(':focus-visible') && pointer === null && now > resumeAt && cycleWidth > 0) {
+      if (!nativeTouch.isActive() && !track.dataset.arrowHeld && !document.hidden && !region.querySelector(':focus-visible') && pointer === null && now > resumeAt && cycleWidth > 0) {
 
 
         autoPosition = wrapPosition((autoPosition ?? track.scrollLeft) + elapsed * 0.035);
@@ -300,15 +300,15 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
       frame = requestAnimationFrame(animate);
     };
 
-    region.addEventListener('mouseleave', leave);
-
-    region.addEventListener('focusout', blur);
+    window.addEventListener('blur', resetPointer);
+    region.addEventListener('pointerenter', pause);
+    region.addEventListener('focusout', pause);
     region.addEventListener('pointerdown', pause);
     track.addEventListener('scroll', normalizeScroll, { passive: true });
     track.addEventListener('pointerdown', down);
     track.addEventListener('pointermove', move);
-    track.addEventListener('pointerup', end);
-    track.addEventListener('pointercancel', end);
+    window.addEventListener('pointerup', end, true);
+    window.addEventListener('pointercancel', end, true);
     track.addEventListener('lostpointercapture', end);
     track.addEventListener('click', click, true);
     track.addEventListener('wheel', pause, { passive: true });
@@ -319,19 +319,19 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
       observer.disconnect();
       track.removeEventListener('scroll', normalizeScroll);
 
-      region.removeEventListener('mouseleave', leave);
-
-      region.removeEventListener('focusout', blur);
+      window.removeEventListener('blur', resetPointer);
+      region.removeEventListener('pointerenter', pause);
+      region.removeEventListener('focusout', pause);
       region.removeEventListener('pointerdown', pause);
       track.removeEventListener('pointerdown', down);
       track.removeEventListener('pointermove', move);
-      track.removeEventListener('pointerup', end);
-      track.removeEventListener('pointercancel', end);
+      window.removeEventListener('pointerup', end, true);
+      window.removeEventListener('pointercancel', end, true);
       track.removeEventListener('lostpointercapture', end);
       track.removeEventListener('click', click, true);
       track.removeEventListener('wheel', pause);
     };
-  }, [listings.length, categoryCopies, mobile]);
+  }, [listings.length, categoryCopies]);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(initialListings ? 'ready' : 'loading');
   const [attempt, setAttempt] = useState(0);
   const [loadProgress, setLoadProgress] = useState(initialListings ? 100 : 0);
@@ -594,7 +594,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
     {categories.length > 0 && <section className="services-category-carousel" aria-label={t[10]}>
       <div className="services-category-heading"><h2>{t[10]}</h2><div className="services-category-arrows"><CarouselArrow track={categoryCarousel} direction={1} label={t[10] + ' ←'} onStep={() => categoryCarousel.current?.scrollBy({ left: 360, behavior: 'smooth' })}>←</CarouselArrow><CarouselArrow track={categoryCarousel} direction={-1} label={t[10] + ' →'} onStep={() => categoryCarousel.current?.scrollBy({ left: -360, behavior: 'smooth' })}>→</CarouselArrow></div></div>
       <div className="services-category-track" ref={categoryCarousel}>
-        {Array.from({ length: mobile ? 1 : categoryCopies }, (_, copy) => <div key={copy} className="services-category-group" aria-hidden={!mobile && copy !== 1 ? true : undefined}>{[{ value: '', label: t[11], count: listings.length }, ...categories.map(category => ({ value: category, label: categoryLabel(category), count: listings.filter(s => listingCategories(s).includes(category)).length }))].map(category => <button type="button" key={category.value} tabIndex={mobile || copy === 1 ? 0 : -1} className="services-category-tile" aria-pressed={filters.category === category.value} onClick={() => update('category', filters.category === category.value ? '' : category.value)}><span className="services-category-art" aria-hidden="true" style={categoryImage(category.value) ? { backgroundImage: `url(${categoryImage(category.value)})`, backgroundSize: "cover", backgroundPosition: "center" } : { backgroundPosition: `${(categoryArt(category.value) % 4) * 100 / 3}% ${Math.floor(categoryArt(category.value) / 4) * 100}%` }} /><span className="services-category-name">{category.label}</span></button>)}</div>)}
+        {Array.from({ length: categoryCopies }, (_, copy) => <div key={copy} className="services-category-group" aria-hidden={copy !== 1 ? true : undefined}>{[{ value: '', label: t[11], count: listings.length }, ...categories.map(category => ({ value: category, label: categoryLabel(category), count: listings.filter(s => listingCategories(s).includes(category)).length }))].map(category => <button type="button" key={category.value} tabIndex={copy === 1 ? 0 : -1} className="services-category-tile" aria-pressed={filters.category === category.value} onClick={() => update('category', filters.category === category.value ? '' : category.value)}><span className="services-category-art" aria-hidden="true" style={categoryImage(category.value) ? { backgroundImage: `url(${categoryImage(category.value)})`, backgroundSize: "cover", backgroundPosition: "center" } : { backgroundPosition: `${(categoryArt(category.value) % 4) * 100 / 3}% ${Math.floor(categoryArt(category.value) / 4) * 100}%` }} /><span className="services-category-name">{category.label}</span></button>)}</div>)}
       </div>
     </section>}
     {mobile && categories.length > 0 && <DirectoryBanner language={language} />}

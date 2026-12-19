@@ -31,3 +31,57 @@ a.banner {
 @media (prefers-reduced-motion: reduce) {
   .layer, .layer[data-active=true] { transition: none; }
 }
+
+/* The source artwork is 3:1. Cover the printed copy, keeping the brand and photo visible. */
+.copy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1cqw;
+  padding-inline: 4% 38%;
+  font: 600 3.45cqw/1.18 Arial, sans-serif;
+  color: white;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  background: linear-gradient(110deg, #020612, #17152a);
+  mask-image: linear-gradient(to right, black 61%, transparent 70%);
+}
+.copy > span:first-child {
+  font-size: 5.5cqw;
+  font-weight: 800;
+  color: #ffdb86;
+}
+.copy > span:nth-child(3) { font-size: 3.15cqw; font-weight: 500; }
+.copy[data-campaign=visa] {
+  padding-inline: 29% 3%;
+  background: radial-gradient(ellipse at bottom right, #027abb, #032958 80%);
+  mask-image: linear-gradient(to right, transparent 24%, black 27%);
+}
+.copy[data-campaign=visa] > span:first-child { color: white; }
+.copy[data-campaign=visa] > span:nth-child(2) { color: #83faff; }
+.copy[data-campaign=pool] {
+  padding-inline: 24% 24%;
+  text-align: center;
+  background: linear-gradient(#031307, #03442b);
+  mask-image: linear-gradient(to right, transparent 22%, black 23%, black 76%, transparent 81%);
+}
+.copy[data-campaign=pool] > span:first-child { color: #fff22c; font-style: italic; }
+.copy[data-campaign=flowers] {
+  padding-inline: 30% 32%;
+  color: #143315;
+  text-align: center;
+  background: linear-gradient(115deg, #adb998, #d3d9be 55%, #9ca887);
+  mask-image: linear-gradient(to right, transparent 29%, black 30.5%, black 68.5%, transparent 72%);
+}
+.copy[data-campaign=flowers] > span:first-child {
+  font: bold 4.6cqw/1.12 Georgia, serif;
+  color: inherit;
+  border-bottom: 1px solid #b69754;
+  padding-bottom: 1.2cqw;
+}
+
+.copy:is(:lang(zh), :lang(ko)) { font-size: max(12px, 3.9cqw); }
+.copy:is(:lang(zh), :lang(ko)) > span:first-child { font-size: max(16px, 5.8cqw); }
+.copy:is(:lang(zh), :lang(ko)) > span:nth-child(3) { font-size: max(11px, 3.6cqw); }
