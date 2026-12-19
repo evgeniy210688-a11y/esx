@@ -33,6 +33,7 @@ import './services-filters.css';
 import './services-mobile.css';
 import ServiceFilterPicker from './ServiceFilterPicker';
 import ServicesBackToTop from './ServicesBackToTop';
+import DirectoryBanner from './DirectoryBanner';
 import DirectoryArticle from './DirectoryArticle';
 import { interfaceLanguages, serviceLabels, type InterfaceLanguage } from './serviceLabels';
 import { socialNetworks, validSocialLinks } from '@/lib/service-socials';
@@ -595,6 +596,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
         {Array.from({ length: mobile ? 1 : categoryCopies }, (_, copy) => <div key={copy} className="services-category-group" aria-hidden={!mobile && copy !== 1 ? true : undefined}>{[{ value: '', label: t[11], count: listings.length }, ...categories.map(category => ({ value: category, label: categoryLabel(category), count: listings.filter(s => listingCategories(s).includes(category)).length }))].map(category => <button type="button" key={category.value} tabIndex={mobile || copy === 1 ? 0 : -1} className="services-category-tile" aria-pressed={filters.category === category.value} onClick={() => update('category', filters.category === category.value ? '' : category.value)}><span className="services-category-art" aria-hidden="true" style={categoryImage(category.value) ? { backgroundImage: `url(${categoryImage(category.value)})`, backgroundSize: "cover", backgroundPosition: "center" } : { backgroundPosition: `${(categoryArt(category.value) % 4) * 100 / 3}% ${Math.floor(categoryArt(category.value) / 4) * 100}%` }} /><span className="services-category-name">{category.label}</span></button>)}</div>)}
       </div>
     </section>}
+    {mobile && categories.length > 0 && <DirectoryBanner language={language} />}
     {translationStatus && <p role="status">{translationLabels[language][translationStatus === 'error' ? 1 : 0]} {translationStatus === 'error' && <button type="button" onClick={() => { pausedUntil.current = 0; setTranslationRetry(n=>n+1); }}>{t[21]}</button>}</p>}
     <div aria-live="polite" role="status">{status === 'error' ? <div className="services-empty"><h2>{t[19]}</h2><p>{t[20]}</p><button onClick={() => { setStatus('loading'); setAttempt(a => a + 1); }}>{t[21]}</button></div> : null}</div>
     {status === 'ready' && (!mobile || !listings.length) && !visible.length && <div className="services-empty"><h2>{listings.length ? t[23] : t[24]}</h2><p>{listings.length ? t[25] : t[26]}</p></div>}
