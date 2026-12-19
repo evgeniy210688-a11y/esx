@@ -1,15 +1,19 @@
 @import "tailwindcss";
 
-:root {
-  --esx-home-desktop: radial-gradient(ellipse 35% 17% at 29% 44%, #8bafce55, transparent 100%),
+:root,
+.directory-index[data-theme=dark] {
+  --esx-home-desktop: radial-gradient(ellipse 35% 17% at 29% 44%, var(--esx-highlight, #8bafce55), transparent 100%),
     radial-gradient(ellipse 23% 26% at 64% 37%, #007fd577, transparent 100%),
     radial-gradient(ellipse 24% 23% at 89% 58%, #9716be66, transparent 100%),
     radial-gradient(ellipse 21% 37% at 35% 87%, #087fdd77, transparent 100%),
     radial-gradient(ellipse 23% 34% at 70% 91%, #5828ba66, transparent 100%),
     #030611;
-  --esx-home-glow: radial-gradient(ellipse 20% 9% at 43% 47%, #b3bfd24d, transparent),
+  --esx-home-glow: radial-gradient(ellipse 20% 9% at 43% 47%, var(--esx-glow, #b3bfd24d), transparent),
     radial-gradient(ellipse 11% 32% at 38% 86%, #008cdd66, transparent),
     radial-gradient(ellipse 12% 22% at 77% 72%, #9e0c8f44, transparent);
+}
+
+:root {
   --esx-home-mobile: radial-gradient(ellipse 80% 300px at 15% 0%,#10213970,transparent),#060911;
   --background: #ffffff;
   --foreground: #171717;

@@ -137,6 +137,8 @@
 
 @media (min-width:721px) {
   .services-directory.directory-index[data-theme=dark] {
+    --esx-highlight:#ff459655;
+    --esx-glow:#ff82b94d;
     isolation:isolate;
     background:#030611;
   }
