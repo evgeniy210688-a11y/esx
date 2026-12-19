@@ -145,6 +145,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
     else if (routeLanguage) router.push('/services', { scroll: false });
   }
   const languageName = (code: string) => new Intl.DisplayNames([language], { type: 'language' }).of(code) ?? code;
+  const [groupLanguages, setGroupLanguages] = useState<{ specialists?: string; companies?: string }>({});
   const languageOptions = Object.keys(serviceLanguages).map(code => ({value: code, label: languageName(code), flag: '/flags/' + flags[code as keyof typeof flags] + '.svg'}));
   const interpreterOptions = Object.keys(interpreterLanguageOptions).map(code => ({value: code, label: languageName(code), flag: '/flags/' + flags[code as keyof typeof flags] + '.svg'}));
 
@@ -377,10 +378,11 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
     void load();
     return () => { active = false; controller.abort(); };
   }, [attempt, initialListings]);
-  function update<K extends keyof ServiceFilters>(key: K, value: ServiceFilters[K]) { if (key === 'category') { setCompanyCategories([]); setSpecialistCategories([]); } setFilters(current => ({ ...current, [key]: value })); }
+  function update<K extends keyof ServiceFilters>(key: K, value: ServiceFilters[K]) { if (key === 'language') setGroupLanguages({}); if (key === 'category') { setCompanyCategories([]); setSpecialistCategories([]); } setFilters(current => ({ ...current, [key]: value })); }
   const categoryLabel = (category: string) => categoryTranslation(category, language) ?? listings.map(s => s.category === category ? translatedCard(s)?.category : undefined).find(Boolean) ?? category;
   const categoryQuery = filters.category.trim().normalize('NFKC').toLocaleLowerCase();
-  const matchingListings = listings.filter(s => matchesService(s, { ...filters, category: '' }, translatedCard(s)) && (!categoryQuery || listingCategories(s).flatMap(category=>[category,categoryLabel(category)]).some(value => value.normalize('NFKC').toLocaleLowerCase().includes(categoryQuery))));
+  const languageFor = (personal: boolean) => groupLanguages[personal ? "specialists" : "companies"] ?? filters.language;
+  const matchingListings = listings.filter(s => matchesService(s, { ...filters, language: languageFor(isPersonalListing(s)), category: '' }, translatedCard(s)) && (!categoryQuery || listingCategories(s).flatMap(category=>[category,categoryLabel(category)]).some(value => value.normalize('NFKC').toLocaleLowerCase().includes(categoryQuery))));
   const companyCategoryOptions = [...new Set(listings.filter(s => !isPersonalListing(s)).flatMap(listingCategories))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'ru'));
   const specialistCategoryOptions = [...new Set(listings.filter(isPersonalListing).flatMap(listingCategories))].filter(Boolean).sort((a,b) => a.localeCompare(b, 'ru'));
   const visible = matchingListings.filter(s => isPersonalListing(s) ? !specialistCategories.length || listingCategories(s).some(category=>specialistCategories.includes(category)) : !companyCategories.length || listingCategories(s).some(category=>companyCategories.includes(category)));
@@ -578,7 +580,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
       <p className="services-note">{t[17]}</p>
       </div>
       <div className="services-filter-actions">
-      <button type="button" className="services-filter-reset" aria-label={t[16]} onClick={() => { setFilters(empty); setCompanyCategories([]); setSpecialistCategories([]); }}>{resetButtonLabels[language]}</button>
+      <button type="button" className="services-filter-reset" aria-label={t[16]} onClick={() => { setGroupLanguages({}); setFilters(empty); setCompanyCategories([]); setSpecialistCategories([]); }}>{resetButtonLabels[language]}</button>
       <button type="button" className="services-filter-collapse" aria-expanded={true} onClick={close}>{detailLabels[language][1]} <span aria-hidden="true">▴</span></button>
       </div>
       </div>
@@ -605,11 +607,24 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
       if (!mobile && !group.length && !(personalGroup ? specialistCategoryOptions : companyCategoryOptions).length) return null;
       const title = directoryGroupLabels[language][personalGroup ? 0 : 1];
       const headingId = personalGroup ? 'specialists-heading' : 'companies-heading';
+      const languagePicker = (
+        <select className="group-language" aria-label={title + " · " + t[12]} aria-controls={personalGroup ? "specialists-track" : "companies-content"}
+          value={languageFor(personalGroup)} onChange={event => {
+            const value = event.target.value;
+            setGroupLanguages(current => ({ ...current, [personalGroup ? "specialists" : "companies"]: value }));
+            setExpandedCardId(null);
+            if (mobile) { setCompanies(!personalGroup); setManualFilter(filterKey); }
+          }}>
+          <option value="">{languageFor(personalGroup) ? t[13] : t[12]}</option>
+          {languageOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
+      );
       return <section key={headingId} className="services-listing-group" aria-labelledby={headingId}>
-        <div className="services-category-heading"><h2 id={headingId}>{title}</h2>{personalGroup && <button type="button" className="services-specialist-view" title={specialistViewLabels[language][specialistView === 'carousel' ? 1 : 2]} aria-controls="specialists-track" aria-label={title + ': ' + specialistViewLabels[language][specialistView === 'carousel' ? 1 : 2]} onClick={() => { setSpecialistView(current => current === 'carousel' ? 'grid' : 'carousel'); setExpandedCardId(null); }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{specialistView === 'carousel' ? <><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></> : <><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3 7H1v10h2M21 7h2v10h-2"/></>}</svg></button>}{personalGroup && specialistView === 'carousel' && group.length > 1 && <div className="services-category-arrows"><CarouselArrow track={specialistCarousel} direction={1} label={title + ' ←'} controls="specialists-track" onStep={() => scrollSpecialists(-1)}>←</CarouselArrow><CarouselArrow track={specialistCarousel} direction={-1} label={title + ' →'} controls="specialists-track" onStep={() => scrollSpecialists(1)}>→</CarouselArrow></div>}{!personalGroup && <div className="services-category-arrows">
+        <div className="services-category-heading"><h2 id={headingId}>{title}</h2>{personalGroup && <button type="button" className="services-specialist-view" title={specialistViewLabels[language][specialistView === 'carousel' ? 1 : 2]} aria-controls="specialists-track" aria-label={title + ': ' + specialistViewLabels[language][specialistView === 'carousel' ? 1 : 2]} onClick={() => { setSpecialistView(current => current === 'carousel' ? 'grid' : 'carousel'); setExpandedCardId(null); }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{specialistView === 'carousel' ? <><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></> : <><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3 7H1v10h2M21 7h2v10h-2"/></>}</svg></button>}{!mobile && languagePicker}{personalGroup && specialistView === 'carousel' && group.length > 1 && <div className="services-category-arrows"><CarouselArrow track={specialistCarousel} direction={1} label={title + ' ←'} controls="specialists-track" onStep={() => scrollSpecialists(-1)}>←</CarouselArrow><CarouselArrow track={specialistCarousel} direction={-1} label={title + ' →'} controls="specialists-track" onStep={() => scrollSpecialists(1)}>→</CarouselArrow></div>}{!personalGroup && <div className="services-category-arrows">
           <CarouselArrow track={companyCategoryCarousel} direction={1} label={t[10] + ' ←'} controls="company-category-filters" onStep={() => { const track = companyCategoryCarousel.current; track?.scrollBy({ left: track.clientWidth * 0.8, behavior: 'smooth' }); }}>←</CarouselArrow>
           <CarouselArrow track={companyCategoryCarousel} direction={-1} label={t[10] + ' →'} controls="company-category-filters" onStep={() => { const track = companyCategoryCarousel.current; track?.scrollBy({ left: -track.clientWidth * 0.8, behavior: 'smooth' }); }}>→</CarouselArrow>
         </div>}</div>
+        {mobile && languagePicker}
         {personalGroup && <div className="services-company-category-carousel"><div id="specialist-category-filters" ref={specialistCategoryCarousel} className="services-company-categories" role="group" aria-labelledby={headingId}>
           <button type="button" aria-pressed={!specialistCategories.length && !(mobile && filters.category)} onClick={() => mobile ? update('category', '') : setSpecialistCategories([])}>{t[11]}</button>
           {specialistCategoryOptions.map(category => <button type="button" key={category} aria-pressed={specialistCategories.includes(category) || (mobile && filters.category === category)} onClick={() => { setFilters(current => ({ ...current, category: '' })); setCompanyCategories([]); setSpecialistCategories(current => current.includes(category) ? [] : [category]); }}>{categoryLabel(category)}</button>)}
@@ -620,7 +635,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
         </div></div>}
         {!group.length && listings.length > 0 && <div className="services-empty" role="status">
           <p>{t[23]}</p>
-          {mobile && <button type="button" onClick={() => { setFilters(empty); setCompanyCategories([]); setSpecialistCategories([]); }}>{t[16]}</button>}
+          {mobile && <button type="button" onClick={() => { setGroupLanguages({}); setFilters(empty); setCompanyCategories([]); setSpecialistCategories([]); }}>{t[16]}</button>}
         </div>}
         <div id={personalGroup ? 'specialists-track' : 'companies-content'} ref={personalGroup ? specialistCarousel : undefined} className={personalGroup ? (specialistView === 'carousel' ? 'services-specialist-track' : 'services-grid services-specialist-grid') : 'services-grid'} tabIndex={personalGroup ? 0 : undefined} role={personalGroup ? 'region' : undefined} aria-label={personalGroup ? title : undefined}>{(personalGroup && specialistView === 'carousel' && group.length > 1 ? Array.from({ length: specialistCopies }, () => group).flat() : group).map((s, cardIndex) => { const cardId = personalGroup ? `${s.id}-copy-${Math.floor(cardIndex / group.length)}` : s.id; const website = safeServiceWebsite(s.website); const expanded = expandedCardId === cardId; const photos = companyPhotos(s); const translated = translatedCard(s); const preview = !translated ? servicePreview(language, s) : undefined; const roleContent = specialistRole(s.description, translated?.description); const content = cardContent(isPersonalListing(s) ? roleContent.description : translated?.description ?? s.description); const items = serviceItems(content.services); const personal = isPersonalListing(s); const subtitle = [normalizeServiceCity(translated?.city ?? preview?.city ?? s.city), personal ? '' : displayServiceCategory(s, language, translated?.category)].filter(Boolean).join(' · '); return <article key={cardId} ref={expanded ? expandedCard : null} className="services-card" data-listing={s.id} data-expanded={expanded}><button type="button" className="services-bookmark" aria-label={navigationWords[language].split('|')[14] + ' · ' + s.name} aria-pressed={savedIds.includes(s.id)} onClick={() => bookmark(s.id)}>
             <BookmarkIcon name="save" />
