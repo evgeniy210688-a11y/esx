@@ -1,34 +1,57 @@
+import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
+import { serviceProfilePath } from '@/lib/service-profile-path';
 import type { InterfaceLanguage } from './serviceLabels';
 import styles from './DirectoryBanner.module.css';
 
-const messages: Record<InterfaceLanguage, [string, string]> = {
-  ru: ['Ваша реклама здесь', 'Как разместить'],
-  en: ['Your ad here', 'How to advertise'],
-  ko: ['이곳에 광고하세요', '광고 안내'],
-  zh: ['在这里投放广告', '了解详情'],
-  uz: ['Reklamangiz shu yerda', 'Qanday joylashtirish mumkin'],
-  vi: ['Quảng cáo tại đây', 'Cách đăng quảng cáo'],
-  tr: ['Reklamınız burada', 'Nasıl yayınlanır?'],
-  km: ['ផ្សាយពាណិជ្ជកម្មនៅទីនេះ', 'របៀបផ្សាយពាណិជ្ជកម្ម'],
-  kk: ['Жарнамаңызды осында орналастырыңыз', 'Толығырақ'],
+const mikhailId = '896c7112-bb0a-4feb-8696-8e8323ea056c';
+const titles: Record<InterfaceLanguage, string> = {
+  ru: 'Михаил Ким — ведущий мероприятий. Свадьбы и юбилеи в Южной Корее',
+  en: 'Mikhail Kim — wedding and event host in South Korea',
+  ko: '미하일 김 — 한국 결혼식 및 행사 사회자',
+  zh: '金米哈伊尔 — 韩国婚礼及活动主持人',
+  uz: 'Mixail Kim — Janubiy Koreyada to‘y va tadbirlar boshlovchisi',
+  vi: 'Mikhail Kim — MC đám cưới và sự kiện tại Hàn Quốc',
+  tr: 'Mikhail Kim — Güney Kore’de düğün ve etkinlik sunucusu',
+  km: 'Mikhail Kim — ពិធីករអាពាហ៍ពិពាហ៍ និងកម្មវិធីនៅកូរ៉េខាងត្បូង',
+  kk: 'Михаил Ким — Оңтүстік Кореядағы той және іс-шара жүргізушісі',
 };
 
+
+const banners = [
+  { id: mikhailId, name: 'Михаил Ким', file: 'mikhail-kim-banner', background: 'linear-gradient(90deg,#030610 45%,#412615)' },
+  { id: 'cca69f4f-9497-4df7-88aa-3783e0a285a3', name: 'ACCENT WORLD PARTNER', file: 'accent-world-partner', background: 'linear-gradient(90deg,#fff2df 35%,#002961 65%)' },
+  { id: 'b023b35a-c7a1-4b07-ac19-35a391f3b32e', name: 'Billiard Club Korea', file: 'billiard-club-korea', background: '#03250d' },
+  { id: '58df8c48-314e-475f-aca1-734830cf5dba', name: 'Don Buton', file: 'don-buton-fresh', background: 'linear-gradient(90deg,#bec7a5 40%,#714435)' },
+];
+
 export default function DirectoryBanner({ language }: { language: InterfaceLanguage }) {
-  const [title, action] = messages[language];
+
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setActive(index => (index + 1) % banners.length);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [paused]);
+
+  const current = banners[active];
   return (
-    <Link className={styles.banner} href="/advertising" prefetch={false}>
-      <svg aria-hidden="true" viewBox="0 0 80 72" fill="none" strokeLinejoin="round" strokeLinecap="round">
-        <g transform="rotate(-14 40 36)">
-          <path d="M16 41h11l4 20h-9z" fill="#74eaff" />
-          <rect x="6" y="25" width="28" height="20" rx="8" fill="#a0f4ff" />
-          <path d="M24 25Q40 24 54 11v48Q40 46 24 45Z" fill="white" />
-          <path d="M54 11v48" stroke="#76eaff" strokeWidth="6" />
-          <path d="m65 24 6-5m-5 16h9m-10 11 6 5" stroke="#ffb4eb" strokeWidth="4" />
-        </g>
-      </svg>
-      <span>{title}</span>
-      <span className={styles.action}>{action}<span aria-hidden="true">→</span></span>
+    <Link className={styles.banner} href={serviceProfilePath(current.id)} prefetch={false}
+      aria-label={current.id === mikhailId ? titles[language] : current.name}
+      onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
+      onPointerDown={() => setPaused(true)} onPointerCancel={() => setPaused(false)}
+      onPointerUp={() => setPaused(false)}>
+      {banners.map((banner, index) => (
+        <span key={banner.id} className={styles.layer} style={{ background: banner.background }}
+          data-active={index === active} aria-hidden="true">
+          <Image src={'/services/' + banner.file + '.png'} alt="" fill sizes="300px" loading="eager" draggable={false} />
+        </span>
+      ))}
     </Link>
   );
 }
