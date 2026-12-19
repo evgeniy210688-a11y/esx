@@ -1,6 +1,7 @@
 a.banner {
   display: block;
   position: relative;
+  --fade-duration: 2.5s;
   isolation: isolate;
   overflow: hidden;
   width: 100%;
@@ -12,12 +13,12 @@ a.banner {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity 0s 900ms;
+  transition: opacity 0s var(--fade-duration);
 }
 .layer[data-active=true] {
   z-index: 1;
   opacity: 1;
-  transition: opacity 900ms ease-in-out;
+  transition: opacity var(--fade-duration) ease-in-out;
 }
 .banner img { object-fit: contain; }
 .banner:focus-visible { outline: 3px solid #21bdfb; outline-offset: 3px; }
