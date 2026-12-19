@@ -2,8 +2,10 @@ a.banner {
   display: grid;
   grid-template-columns: 48px 1fr;
   align-items: center;
+  align-content: center;
   gap: 4px 14px;
   width: 100%;
+  height: 100px;
   box-sizing: border-box;
   margin: 4px auto 14px;
   padding: 13px 16px;
