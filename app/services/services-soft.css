@@ -364,3 +364,31 @@
 @media(max-width:720px){
   .services-directory .services-listing-group .group-language {width:100%;margin-bottom:12px}
 }
+
+.services-language-code { display: none; }
+@media (max-width: 760px) {
+  .services-directory .services-glass-header:not(:has(> .services-header-search-panel)) {
+    flex-wrap: nowrap !important;
+    column-gap: 8px;
+  }
+  .services-directory .services-glass-header .services-brand-controls {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  .services-brand-controls .services-admin-link {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .services-directory .services-glass-header .services-interface-language { flex: none; }
+  .services-directory .services-glass-header .services-language-picker summary { padding-inline: 7px; gap: 4px; }
+  .services-language-picker summary #services-language-value {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .services-language-picker summary .services-language-code { display: inline; font-weight: 600; }
+}

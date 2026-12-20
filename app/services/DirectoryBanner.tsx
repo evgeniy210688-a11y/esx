@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { serviceProfilePath } from '@/lib/service-profile-path';
@@ -6,6 +6,9 @@ import type { InterfaceLanguage } from './serviceLabels';
 import styles from './DirectoryBanner.module.css';
 
 import { bannerCopy } from './bannerCopy';
+
+const displayMs = 8000;
+const fadeMs = 2500;
 
 const banners = [
   { key: 'host', id: '896c7112-bb0a-4feb-8696-8e8323ea056c', name: '', file: 'mikhail-kim-banner', background: 'linear-gradient(90deg,#030610 45%,#412615)' },
@@ -24,10 +27,22 @@ export default function DirectoryBanner({ language }: { language: InterfaceLangu
 
   useEffect(() => {
     if (paused) return;
-    const timer = window.setInterval(() => {
-      if (!document.hidden) setActive(index => (index + 1) % banners.length);
-    }, 6000);
-    return () => window.clearInterval(timer);
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let timer: number;
+    const advance = () => {
+      setActive(index => (index + 1) % banners.length);
+      timer = window.setTimeout(advance, displayMs + (motion.matches ? 0 : fadeMs));
+    };
+    const restart = () => {
+      window.clearTimeout(timer);
+      if (!document.hidden) timer = window.setTimeout(advance, displayMs);
+    };
+    restart();
+    document.addEventListener('visibilitychange', restart);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', restart);
+    };
   }, [paused]);
 
   const current = banners[active];
@@ -35,6 +50,7 @@ export default function DirectoryBanner({ language }: { language: InterfaceLangu
   const copy = bannerCopy[locale];
   return (
     <Link className={styles.banner} href={serviceProfilePath(current.id)} prefetch={false}
+      style={{ '--fade-duration': fadeMs + 'ms' } as CSSProperties}
       lang={locale} aria-label={[current.name, ...copy[current.key]].filter(Boolean).join(' · ')}
       onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
       onPointerDown={() => setPaused(true)} onPointerCancel={() => setPaused(false)}

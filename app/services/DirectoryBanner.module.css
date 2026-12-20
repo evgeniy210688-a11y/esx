@@ -1,7 +1,6 @@
 a.banner {
   display: block;
   position: relative;
-  --fade-duration: 2.5s;
   isolation: isolate;
   overflow: hidden;
   width: 100%;
