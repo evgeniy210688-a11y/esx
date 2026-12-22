@@ -1,5 +1,49 @@
+import Link from 'next/link';
 import { type Language } from './content';
 import AboutMissionArticle from './AboutMissionArticle';
+
+const directory: Record<Language, [title: string, description: string, action: string]> = {
+  "ru": [
+    "Справочник услуг в Южной Корее",
+    "В справочнике ESX можно найти клинику, переводчика или автосервис, где говорят на вашем языке. Выберите город, категорию и язык обслуживания. В карточках компаний и специалистов вы найдёте описание услуг и контакты. Сохраните нужные карточки в избранном, чтобы быстро вернуться к ним.",
+    "Открыть справочник"
+  ],
+  "en": [
+    "Service directory for South Korea",
+    "Find a clinic, interpreter or auto repair shop that offers services in your language. Filter the ESX directory by city, category and language. Each business or professional profile includes service details and contact information. Save profiles to your favorites for easy access.",
+    "Open directory"
+  ],
+  "ko": [
+    "한국 생활 서비스 안내",
+    "ESX에서 원하는 언어로 이용할 수 있는 병원, 통역사, 자동차 정비소 등을 찾아보세요. 도시, 업종, 응대 언어로 검색할 수 있습니다. 업체와 전문가의 프로필에서 서비스 내용과 연락처를 확인하고 즐겨찾기에 저장해 두세요.",
+    "서비스 목록 보기"
+  ],
+  "zh": [
+    "韩国生活服务指南",
+    "在 ESX 查找能用您的语言沟通的诊所、口译员或汽车维修店。您可以按城市、类别和服务语言筛选，查看商家和专业人士的服务介绍及联系方式，还可以收藏感兴趣的资料，方便日后查阅。",
+    "打开服务指南"
+  ],
+  "tr": [
+    "Güney Kore hizmet rehberi",
+    "ESX rehberinde dilinizde hizmet veren klinikleri, tercümanları ve oto servislerini bulabilirsiniz. Şehir, kategori ve hizmet diline göre filtreleyin. İşletme ve uzman profillerinde hizmetleri ve iletişim bilgilerini inceleyin. Daha sonra kolayca bulmak için profilleri favorilerinize ekleyin.",
+    "Rehberi aç"
+  ],
+  "vi": [
+    "Danh bạ dịch vụ tại Hàn Quốc",
+    "Tìm phòng khám, phiên dịch viên hoặc gara ô tô hỗ trợ ngôn ngữ của bạn trên ESX. Lọc theo thành phố, danh mục và ngôn ngữ phục vụ. Xem mô tả dịch vụ và thông tin liên hệ trong hồ sơ doanh nghiệp và chuyên gia. Lưu hồ sơ vào mục yêu thích để dễ dàng tìm lại.",
+    "Mở danh bạ"
+  ],
+  "km": [
+    "បញ្ជីសេវាកម្មនៅកូរ៉េខាងត្បូង",
+    "នៅលើ ESX អ្នកអាចស្វែងរកគ្លីនិក អ្នកបកប្រែផ្ទាល់មាត់ ឬយានដ្ឋានដែលផ្តល់សេវាជាភាសារបស់អ្នក។ អ្នកអាចជ្រើសរើសតាមទីក្រុង ប្រភេទ និងភាសាផ្តល់សេវា។ មើលព័ត៌មានសេវាកម្ម និងទំនាក់ទំនងនៅក្នុងប្រវត្តិរូបក្រុមហ៊ុន និងអ្នកជំនាញ ហើយរក្សាទុកក្នុងបញ្ជីពេញចិត្តដើម្បីងាយស្រួលរកម្តងទៀត។",
+    "បើកបញ្ជីសេវាកម្ម"
+  ],
+  "kk": [
+    "Оңтүстік Кореядағы қызметтер анықтамалығы",
+    "ESX анықтамалығынан өз тіліңізде қызмет көрсететін емхана, аудармашы немесе автосервис таба аласыз. Қаланы, санатты және қызмет көрсету тілін таңдаңыз. Компаниялар мен мамандардың парақшаларында қызмет сипаттамасы мен байланыс деректері бар. Кейін оңай табу үшін қажетті парақшаларды таңдаулыларға қосыңыз.",
+    "Анықтамалықты ашу"
+  ]
+};
 
 const details: Record<Language, string[]> = {
   "ru": [
@@ -86,7 +130,13 @@ const details: Record<Language, string[]> = {
 
 export default function AboutDetails({ language }: { language: Language }) {
   const text = details[language];
+  const [title, description, action] = directory[language];
   return <div className="about-details">
+    <section className="korea-story">
+      <h2>{title}</h2>
+      <p>{description}</p>
+      <Link className="button blue" href="/services" target="_blank" rel="noopener noreferrer">{action} ↗</Link>
+    </section>
     {[0, 2, 4, 6].map((index) => (
       <section className="korea-story" key={index}>
         <h2>{text[index]}</h2>

@@ -13,7 +13,7 @@
  .admin-rail .rail-body{height:100%;overflow:auto;scrollbar-width:none;border-radius:inherit;display:flex;flex-direction:column;padding:15px 12px;gap:3px}
  .admin-rail .rail-body>*{flex-shrink:0}
  .admin-rail :is(.rail-brand,.rail-user){display:flex;align-items:center;gap:12px;padding:3px 5px;white-space:nowrap;overflow:hidden}
- .rail-brand b,.rail-user b{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;background:linear-gradient(135deg,#ffae65,#f35432);box-shadow:0 0 18px #ff805644;color:white;font-size:15px}
+ .rail-brand img{width:34px;height:34px;flex:none;border-radius:50%;object-fit:contain}
  .rail-brand span{font-size:17px;font-weight:700}
  .rail-brand small{display:block;font-size:12px;font-weight:400;color:#cbd6eb}
  .admin-page .admin-rail .rail-toggle{display:grid;place-items:center;position:absolute;right:-12px;top:25px;border-radius:50%;width:26px;height:26px;background:#eef6ff;color:#12243b;border:0;padding:0;box-shadow:0 4px 14px #0004;cursor:pointer}
@@ -38,7 +38,7 @@
  .admin-rail .rail-link{margin-top:auto}
  .admin-rail .rail-user{margin-top:8px;border-top:1px solid #ffffff26;padding-top:12px;font-size:12px}
  .rail-user span{overflow:hidden;text-overflow:ellipsis}
- .rail-user b{background:linear-gradient(140deg,#47998b,#415ea2);box-shadow:none}
+ .rail-user b{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;color:white;font-size:15px;background:linear-gradient(140deg,#47998b,#415ea2);box-shadow:none}
  .admin-rail[data-small=true] .rail-toggle svg{transform:rotate(180deg)}
  .admin-rail[data-small=true] :is(span,.rail-item b){display:none}
  .admin-rail[data-small=true] .rail-group{margin:9px 10px;font-size:0;border-top:1px solid #ffffff40}

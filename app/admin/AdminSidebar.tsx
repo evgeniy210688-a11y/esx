@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import './admin-sidebar.css';
 
@@ -46,7 +47,7 @@ export default function AdminSidebar(p:Props) {
   return <aside className="admin-rail" data-small={small} aria-label="Управление справочником">
     <button type="button" className="rail-toggle" aria-label={small?'Развернуть панель':'Свернуть панель'} aria-expanded={!small} onClick={()=>setSmall(!small)}><Glyph name="arrow"/></button>
     <div className="rail-body">
-      <div className="rail-brand"><b>ES</b><span>ESX<small>Администратор</small></span></div>
+      <div className="rail-brand"><Image src="/esx-icon-192.png" alt="ESX" width={34} height={34} unoptimized /><span>ESX<small>Администратор</small></span></div>
       {small?<button type="button" className="rail-item" title="Поиск карточек" aria-label="Поиск карточек" onClick={focusSearch}><Glyph name="search"/></button>:
         <label className="rail-search"><Glyph name="search"/><input ref={search} type="search" aria-label="Поиск карточек в панели" placeholder="Найти карточку" value={p.query}
           onChange={e=>p.search(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('admin-listings')?.scrollIntoView({block:'start'});}}}/>{!p.query&&<kbd>Ctrl K</kbd>}</label>}
