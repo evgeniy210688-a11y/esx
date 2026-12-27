@@ -58,7 +58,7 @@ export default function DirectoryBanner({ language }: { language: InterfaceLangu
       {banners.map((banner, index) => (
         <span key={banner.id} className={styles.layer} style={{ background: banner.background }}
           data-portrait={banner.key === 'host' || banner.key === 'park' || banner.key === 'moto' || banner.key === 'elina'} data-active={index === active} aria-hidden="true">
-          <Image src={'/services/' + banner.file + '.png'} alt="" fill sizes="calc(100vw - 32px)" loading="eager" draggable={false} />
+          <Image src={'/services/' + banner.file + '.png'} alt="" fill sizes="(min-width: 782px) 750px, calc(100vw - 32px)" loading="eager" draggable={false} />
           {(locale !== 'ru' || banner.key === 'park' || banner.key === 'moto') && (
             <span className={styles.copy} data-campaign={banner.key}>
               {copy[banner.key].map(line => <span key={line}>{line}</span>)}

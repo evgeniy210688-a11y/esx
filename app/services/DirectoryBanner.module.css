@@ -10,6 +10,12 @@ a.banner {
   margin: 4px auto 14px;
   border-radius: 16px;
 }
+@media (min-width: 721px) {
+  a.banner {
+    max-width: 750px;
+    margin: 12px auto 28px;
+  }
+}
 .layer {
   position: absolute;
   inset: 0;

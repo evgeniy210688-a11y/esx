@@ -221,6 +221,9 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
     let frame = 0;
     const pause = () => { resumeAt = performance.now() + 1000; };
     const nativeTouch = guardCarouselTouch(track, pause);
+    let touchInput = false;
+    const onTouch = () => { touchInput = true; };
+    const onKey = () => { touchInput = false; };
     const wrapPosition = (value: number) => cycleWidth > 0
       ? cycleWidth + ((value - cycleWidth) % cycleWidth + cycleWidth) % cycleWidth
       : value;
@@ -290,7 +293,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
       const elapsed = previous ? Math.min(now - previous, 50) : 0;
       previous = now;
       normalizeScroll();
-      if (!nativeTouch.isActive() && !track.dataset.arrowHeld && !document.hidden && !region.querySelector(':focus-visible') && pointer === null && now > resumeAt && cycleWidth > 0) {
+      if (!nativeTouch.isActive() && !track.dataset.arrowHeld && !document.hidden && (touchInput || !region.querySelector(':focus-visible')) && pointer === null && now > resumeAt && cycleWidth > 0) {
 
 
         autoPosition = wrapPosition((autoPosition ?? track.scrollLeft) + elapsed * 0.035);
@@ -302,6 +305,8 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
 
     window.addEventListener('blur', resetPointer);
     region.addEventListener('pointerenter', pause);
+    region.addEventListener('touchstart', onTouch, { passive: true });
+    region.addEventListener('keydown', onKey);
     region.addEventListener('focusout', pause);
     region.addEventListener('pointerdown', pause);
     track.addEventListener('scroll', normalizeScroll, { passive: true });
@@ -321,6 +326,8 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
 
       window.removeEventListener('blur', resetPointer);
       region.removeEventListener('pointerenter', pause);
+      region.removeEventListener('touchstart', onTouch);
+      region.removeEventListener('keydown', onKey);
       region.removeEventListener('focusout', pause);
       region.removeEventListener('pointerdown', pause);
       track.removeEventListener('pointerdown', down);
@@ -597,7 +604,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
         {Array.from({ length: categoryCopies }, (_, copy) => <div key={copy} className="services-category-group" aria-hidden={copy !== 1 ? true : undefined}>{[{ value: '', label: t[11], count: listings.length }, ...categories.map(category => ({ value: category, label: categoryLabel(category), count: listings.filter(s => listingCategories(s).includes(category)).length }))].map(category => <button type="button" key={category.value} tabIndex={copy === 1 ? 0 : -1} className="services-category-tile" aria-pressed={filters.category === category.value} onClick={() => update('category', filters.category === category.value ? '' : category.value)}><span className="services-category-art" aria-hidden="true" style={categoryImage(category.value) ? { backgroundImage: `url(${categoryImage(category.value)})`, backgroundSize: "cover", backgroundPosition: "center" } : { backgroundPosition: `${(categoryArt(category.value) % 4) * 100 / 3}% ${Math.floor(categoryArt(category.value) / 4) * 100}%` }} /><span className="services-category-name">{category.label}</span></button>)}</div>)}
       </div>
     </section>}
-    {mobile && categories.length > 0 && <DirectoryBanner language={language} />}
+    {categories.length > 0 && <DirectoryBanner language={language} />}
     {translationStatus && <p role="status">{translationLabels[language][translationStatus === 'error' ? 1 : 0]} {translationStatus === 'error' && <button type="button" onClick={() => { pausedUntil.current = 0; setTranslationRetry(n=>n+1); }}>{t[21]}</button>}</p>}
     <div aria-live="polite" role="status">{status === 'error' ? <div className="services-empty"><h2>{t[19]}</h2><p>{t[20]}</p><button onClick={() => { setStatus('loading'); setAttempt(a => a + 1); }}>{t[21]}</button></div> : null}</div>
     {status === 'ready' && (!mobile || !listings.length) && !visible.length && <div className="services-empty"><h2>{listings.length ? t[23] : t[24]}</h2><p>{listings.length ? t[25] : t[26]}</p></div>}
