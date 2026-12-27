@@ -20,7 +20,10 @@ a.banner {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity 0s var(--fade-duration);
+  pointer-events: none;
+}
+.layer[data-previous=true] {
+  opacity: 1;
 }
 .layer[data-active=true] {
   z-index: 1;
@@ -33,7 +36,7 @@ a.banner {
   .banner img { object-fit: contain; }
 }
 .banner:focus-visible { outline: 3px solid #21bdfb; outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) {
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) {
   .layer, .layer[data-active=true] { transition: none; }
 }
 

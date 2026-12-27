@@ -22,16 +22,18 @@ const banners = [
 
 export default function DirectoryBanner({ language }: { language: InterfaceLanguage }) {
 
-  const [active, setActive] = useState(0);
+  const [step, setStep] = useState(0);
+  const active = step % banners.length;
+  const previous = step === 0 ? -1 : (step - 1) % banners.length;
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     if (paused) return;
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const skipFade = window.matchMedia('(max-width: 720px) and (prefers-reduced-motion: reduce)');
     let timer: number;
     const advance = () => {
-      setActive(index => (index + 1) % banners.length);
-      timer = window.setTimeout(advance, displayMs + (motion.matches ? 0 : fadeMs));
+      setStep(value => value + 1);
+      timer = window.setTimeout(advance, displayMs + (skipFade.matches ? 0 : fadeMs));
     };
     const restart = () => {
       window.clearTimeout(timer);
@@ -57,7 +59,7 @@ export default function DirectoryBanner({ language }: { language: InterfaceLangu
       onPointerUp={() => setPaused(false)}>
       {banners.map((banner, index) => (
         <span key={banner.id} className={styles.layer} style={{ background: banner.background }}
-          data-portrait={banner.key === 'host' || banner.key === 'park' || banner.key === 'moto' || banner.key === 'elina'} data-active={index === active} aria-hidden="true">
+          data-portrait={banner.key === 'host' || banner.key === 'park' || banner.key === 'moto' || banner.key === 'elina'} data-active={index === active} data-previous={index === previous} aria-hidden="true">
           <Image src={'/services/' + banner.file + '.png'} alt="" fill sizes="(min-width: 782px) 750px, calc(100vw - 32px)" loading="eager" draggable={false} />
           {(locale !== 'ru' || banner.key === 'park' || banner.key === 'moto') && (
             <span className={styles.copy} data-campaign={banner.key}>
