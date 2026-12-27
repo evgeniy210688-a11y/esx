@@ -167,3 +167,32 @@ a.banner {
   font-size: 7cqw;
   color: white;
 }
+
+.clubLogo {
+  position:absolute;
+  width:22%;
+  aspect-ratio:1;
+  top:50%;
+  right:3%;
+  transform:translateY(-50%);
+  clip-path:circle(48.5%);
+}
+.banner .copy[data-campaign=doberman] {
+  background:linear-gradient(90deg,#000905a6,transparent 58%);
+  mask-image:none;
+  padding-inline:4% 50%;
+  gap:1.25cqw;
+  color:#fff;
+  font-size:3.1cqw;
+  text-shadow:0 1px 4px #00150d;
+}
+.banner .copy[data-campaign=doberman] > span:first-child {
+  font:700 6.3cqw/1 Georgia,serif;
+  color:#ffdf99;
+  letter-spacing:.015em;
+}
+.banner .copy[data-campaign=doberman] > span:nth-child(3) {
+  color:#ffe3ad;
+  font-size:2.95cqw;
+  font-weight:600;
+}

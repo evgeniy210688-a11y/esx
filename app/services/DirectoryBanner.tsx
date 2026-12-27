@@ -11,6 +11,7 @@ const displayMs = 8000;
 const fadeMs = 2500;
 
 const banners = [
+  { key: 'doberman', id: '7bc16af1-797d-4f70-b45b-9a6bb8e3eeb9', name: '', file: 'doberman-banner', background: '#00160e' },
   { key: 'host', id: '896c7112-bb0a-4feb-8696-8e8323ea056c', name: '', file: 'mikhail-kim-banner', background: 'linear-gradient(90deg,#030610 45%,#412615)' },
   { key: 'visa', id: 'cca69f4f-9497-4df7-88aa-3783e0a285a3', name: 'ACCENT WORLD PARTNER', file: 'accent-world-partner', background: 'linear-gradient(90deg,#fff2df 35%,#002961 65%)' },
   { key: 'pool', id: 'b023b35a-c7a1-4b07-ac19-35a391f3b32e', name: 'Billiard Club Korea', file: 'billiard-club-korea', background: '#03250d' },
@@ -51,7 +52,7 @@ export default function DirectoryBanner({ language }: { language: InterfaceLangu
   const locale = language === 'ko' || language === 'en' || language === 'zh' ? language : 'ru';
   const copy = bannerCopy[locale];
   const artwork = (file: string) => (
-    <Image src={'/services/' + file + '.png'} alt="" fill sizes="(min-width: 782px) 750px, calc(100vw - 32px)" loading="eager" draggable={false} />
+    <Image src={'/services/' + file + (file === 'doberman-banner' ? '.webp' : '.png')} alt="" fill sizes="(min-width: 782px) 750px, calc(100vw - 32px)" loading="eager" draggable={false} />
   );
   return (
     <Link className={styles.banner} href={serviceProfilePath(current.id)} prefetch={false}
@@ -67,7 +68,12 @@ export default function DirectoryBanner({ language }: { language: InterfaceLangu
             <span className={styles.edge}>{artwork(banner.file)}</span>
           )}
           {artwork(banner.file)}
-          {(locale !== 'ru' || banner.key === 'park' || banner.key === 'moto') && (
+          {banner.key === 'doberman' && (
+            <span className={styles.clubLogo}>
+              <Image src="/service-snapshot/2ee0760c7c323e4fa1366c05a42db178c57a0e5912a8c7653ac0aa23668f8b44.jpg" alt="" fill sizes="180px" draggable={false} />
+            </span>
+          )}
+          {(banner.key === 'doberman' || locale !== 'ru' || banner.key === 'park' || banner.key === 'moto') && (
             <span className={styles.copy} data-campaign={banner.key}>
               {copy[banner.key].map(line => <span key={line}>{line}</span>)}
             </span>
