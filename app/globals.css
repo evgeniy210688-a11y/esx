@@ -67,3 +67,17 @@ body {
 .esx-back-button svg{flex-shrink:0}
 .account-page .esx-back-button,[data-theme=dark] .esx-back-button{background:#173450;color:#e4f0ff;border-color:#547294}
 .account-page .esx-back-button:hover,[data-theme=dark] .esx-back-button:hover{background:#24496d}
+
+@media screen and (min-width: 761px) {
+  .services-page > header.services-top,
+  .legal-page > .legal-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .legal-page > .legal-header,
+  .admin-page > .services-top {
+    background-color: inherit;
+  }
+}
