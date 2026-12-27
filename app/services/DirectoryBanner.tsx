@@ -50,6 +50,9 @@ export default function DirectoryBanner({ language }: { language: InterfaceLangu
   const current = banners[active];
   const locale = language === 'ko' || language === 'en' || language === 'zh' ? language : 'ru';
   const copy = bannerCopy[locale];
+  const artwork = (file: string) => (
+    <Image src={'/services/' + file + '.png'} alt="" fill sizes="(min-width: 782px) 750px, calc(100vw - 32px)" loading="eager" draggable={false} />
+  );
   return (
     <Link className={styles.banner} href={serviceProfilePath(current.id)} prefetch={false}
       style={{ '--fade-duration': fadeMs + 'ms' } as CSSProperties}
@@ -60,7 +63,10 @@ export default function DirectoryBanner({ language }: { language: InterfaceLangu
       {banners.map((banner, index) => (
         <span key={banner.id} className={styles.layer} style={{ background: banner.background }}
           data-portrait={banner.key === 'host' || banner.key === 'park' || banner.key === 'moto' || banner.key === 'elina'} data-active={index === active} data-previous={index === previous} aria-hidden="true">
-          <Image src={'/services/' + banner.file + '.png'} alt="" fill sizes="(min-width: 782px) 750px, calc(100vw - 32px)" loading="eager" draggable={false} />
+          {(banner.key === 'elina' || banner.key === 'park') && (
+            <span className={styles.edge}>{artwork(banner.file)}</span>
+          )}
+          {artwork(banner.file)}
           {(locale !== 'ru' || banner.key === 'park' || banner.key === 'moto') && (
             <span className={styles.copy} data-campaign={banner.key}>
               {copy[banner.key].map(line => <span key={line}>{line}</span>)}

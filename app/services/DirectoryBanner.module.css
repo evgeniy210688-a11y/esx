@@ -10,13 +10,28 @@ a.banner {
   margin: 4px auto 14px;
   border-radius: 16px;
 }
+.edge { display: none; }
 @media (min-width: 721px) {
   a.banner {
     max-width: 750px;
     aspect-ratio: 3 / 1;
     margin: 12px auto 28px;
   }
-  /* Keep narrower portraits against the right edge, beside the translated copy. */
+  /* An 8:3 image in the 3:1 frame leaves 1/9 of the width on the left.
+     Extend only its outermost pixels behind the original, including a rounding overlap. */
+  .edge {
+    display: block;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(100% / 9 + 1px);
+    overflow: hidden;
+  }
+  a.banner .layer .edge img {
+    object-fit: cover;
+    object-position: left center;
+    transform-origin: left center;
+    transform: translateX(100%) scaleX(-64);
+  }
   a.banner .layer img { object-fit: contain; object-position: right center; }
 }
 .layer {
