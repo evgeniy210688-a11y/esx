@@ -4,7 +4,7 @@
 .directory-index .esx-languages{display:none}
 @media(max-width:720px){
 .directory-index .esx-languages{display:grid;margin:6px 0 26px}
-.directory-index:not([data-theme=dark]) .esx-languages button{background:white;color:#192140;border-color:#e3e7f2}
+
 }
 :is(.mh,.directory-index.directory-index) .esx-languages button[aria-pressed=true]{color:white;background:linear-gradient(115deg,#2563eb,#7138ed);border-color:transparent;box-shadow:0 5px 18px #4e4bff32}
 @media(max-width:365px){:is(.mh,.directory-index) .esx-languages button{flex-direction:column;gap:4px;min-height:54px}}
@@ -52,7 +52,7 @@
     & article .mh-meta{margin-top:6px}
     & article .mh-meta small{display:none}
   }
-  .services-page.directory-index .services-main .esx-languages{margin:22px auto 38px;gap:10px}
+  .services-page.directory-index .services-main .esx-languages{margin:0 -16px 32px;padding:22px 16px 26px;gap:10px;background:radial-gradient(ellipse at 100% 0,#35215d,transparent 70%),linear-gradient(140deg,#112650,#0b0c15 74%);border-radius:0 0 26px 26px}
   .services-page.directory-index .services-main .mobile-directory-tabs{margin:32px 0 22px}
   .services-page.directory-index .services-main #specialists-track{margin-block:24px 42px!important}
   .services-page.directory-index .services-main .services-category-carousel{margin-bottom:30px!important}
@@ -91,3 +91,6 @@
   .directory-index .portrait-controls{padding-right:44px}
   .directory-index .portrait-controls button.portrait-play{right:44px}
 }
+:is(.directory-index,.mh) button.esx-reset{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 16px;min-height:44px;padding:0 18px;border-radius:14px;border:1px solid #c9d8ff;background:#edf3ff;color:#174bbe;font:600 14px Arial,sans-serif;cursor:pointer}
+:is(.directory-index,.mh) button.esx-reset::before{content:"↺";font-size:20px}
+:is(.directory-index[data-theme=dark],.mh) button.esx-reset{background:#192440;border-color:#3b507f;color:#c6d8ff}

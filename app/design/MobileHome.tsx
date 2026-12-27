@@ -127,9 +127,10 @@ function MobileDirectoryHome() {
  <div className="mh-filters">
  <select aria-label={t[10]} value={category} onChange={e=>setCategory(e.target.value)}><option value="">{t[11]}</option>{categories.map(c=><option key={c} value={c}>{label(c)}</option>)}</select>
  <button aria-label={t[7]} aria-expanded={extra} aria-pressed={extra||!!language||interpreter} onClick={()=>setExtra(!extra)}><Icon name="filter"/></button></div>
- {extra&&<section className="mh-extra"><label>{t[12]}<select value={language} onChange={e=>setLanguage(e.target.value)}><option value="">{t[13]}</option>{Object.keys(serviceLanguages).map(c=><option value={c} key={c}>{homeLanguages.find(l=>l.code===c)?.name}</option>)}</select></label><label><input type="checkbox" checked={interpreter} onChange={e=>setInterpreter(e.target.checked)}/> {t[15]}</label><button onClick={reset}>{t[16]}</button></section>}
+ {extra&&<section className="mh-extra"><label>{t[12]}<select value={language} onChange={e=>setLanguage(e.target.value)}><option value="">{t[13]}</option>{Object.keys(serviceLanguages).map(c=><option value={c} key={c}>{homeLanguages.find(l=>l.code===c)?.name}</option>)}</select></label><label><input type="checkbox" checked={interpreter} onChange={e=>setInterpreter(e.target.checked)}/> {t[15]}</label></section>}
+ {(category||city||query||language||interpreter)&&<button type="button" className="esx-reset" onClick={reset}>{lang==='ru'?'Сбросить фильтр':t[16]}</button>}
  <div className="mh-heading"><h1>{w[12+active]}</h1>{active===1&&<SpecialistView title={w[13]} language={lang} grid={grid} controls="home-cards" toggle={()=>setGrid(v=>!v)}/>}<a href="/services">{lang==='ru'?'Справочник':w[17]} <Icon name="arrow"/></a></div>
- {status!=='ready'?<p role="status">{status==='error'?t[19]:t[18]} {status==='error'&&<button onClick={()=>location.reload()}>{t[21]}</button>}</p>:!cards.length&&<p role="status">{active===2&&!saved.length?w[21]:t[23]} <button onClick={reset}>{t[16]}</button></p>}
+ {status!=='ready'?<p role="status">{status==='error'?t[19]:t[18]} {status==='error'&&<button onClick={()=>location.reload()}>{t[21]}</button>}</p>:!cards.length&&<p role="status">{active===2&&!saved.length?w[21]:t[23]} </p>}
  <div id="home-cards" className="mh-list" data-portrait-grid={active===1&&grid} data-showcase={active===1} key={active}>
  {cards.slice(0,limit).map(s=>{
    const photo=companyPhotos(s)[0],v=translated(s);

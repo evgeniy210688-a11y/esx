@@ -181,6 +181,14 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
   const [filters, setFilters] = useState(empty);
   const resetButtonLabels: Record<InterfaceLanguage,string> = { kk:"Тазарту", km:"សម្អាត", ru:'Сброс',en:'Reset',ko:'초기화',uz:'Tozalash',zh:'重置',vi:'Đặt lại',tr:'Sıfırla'};
   const filterButtonLabels: Record<InterfaceLanguage,string> = { kk:"Сүзгі", km:"តម្រង", ru:'Фильтр',en:'Filter',ko:'필터',uz:'Filtr',zh:'筛选',vi:'Bộ lọc',tr:'Filtre'};
+  function resetFilters() {
+    setGroupLanguages({});
+    setFilters(empty);
+    setCompanyCategories([]);
+    setSpecialistCategories([]);
+    setExpandedCardId(null);
+    setManualFilter(null);
+  }
   const activeFilterCount = [filters.city,filters.category,filters.language,filters.interpreterLanguage,filters.interpreter].filter(Boolean).length;
   const [companyCategories, setCompanyCategories] = useState<string[]>([]);
   const [specialistCategories, setSpecialistCategories] = useState<string[]>([]);
@@ -389,6 +397,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
     void load();
     return () => { active = false; controller.abort(); };
   }, [attempt, initialListings]);
+  const hasFilters = Boolean(activeFilterCount || filters.query || companyCategories.length || specialistCategories.length || Object.values(groupLanguages).some(Boolean));
   function update<K extends keyof ServiceFilters>(key: K, value: ServiceFilters[K]) { if (key === 'language') setGroupLanguages({}); if (key === 'category') { setCompanyCategories([]); setSpecialistCategories([]); } setFilters(current => ({ ...current, [key]: value })); }
   const categoryLabel = (category: string) => categoryTranslation(category, language) ?? listings.map(s => s.category === category ? translatedCard(s)?.category : undefined).find(Boolean) ?? category;
   const categoryQuery = filters.category.trim().normalize('NFKC').toLocaleLowerCase();
@@ -591,7 +600,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
       <p className="services-note">{t[17]}</p>
       </div>
       <div className="services-filter-actions">
-      <button type="button" className="services-filter-reset" aria-label={t[16]} onClick={() => { setGroupLanguages({}); setFilters(empty); setCompanyCategories([]); setSpecialistCategories([]); }}>{resetButtonLabels[language]}</button>
+      <button type="button" className="services-filter-reset" aria-label={t[16]} onClick={resetFilters}>{resetButtonLabels[language]}</button>
       <button type="button" className="services-filter-collapse" aria-expanded={true} onClick={close}>{detailLabels[language][1]} <span aria-hidden="true">▴</span></button>
       </div>
       </div>
@@ -646,9 +655,10 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
           <button type="button" aria-pressed={!companyCategories.length && !(mobile && filters.category)} onClick={() => mobile ? update('category', '') : setCompanyCategories([])}>{t[11]}</button>
           {companyCategoryOptions.map(category => <button type="button" key={category} aria-pressed={companyCategories.includes(category) || (mobile && filters.category === category)} onClick={() => { setFilters(current => ({ ...current, category: '' })); setSpecialistCategories([]); setCompanyCategories(current => current.includes(category) ? [] : [category]); }}>{categoryLabel(category)}</button>)}
         </div></div>}
+        {hasFilters && <button type="button" className="esx-reset" onClick={resetFilters}>{language==='ru'?'Сбросить фильтр':t[16]}</button>}
         {!group.length && listings.length > 0 && <div className="services-empty" role="status">
           <p>{t[23]}</p>
-          {mobile && <button type="button" onClick={() => { setGroupLanguages({}); setFilters(empty); setCompanyCategories([]); setSpecialistCategories([]); }}>{t[16]}</button>}
+
         </div>}
         <div data-portrait-grid={mobile && personalGroup && mobileGrid} id={personalGroup ? 'specialists-track' : 'companies-content'} ref={personalGroup ? specialistCarousel : undefined} className={personalGroup ? (specialistView === 'carousel' ? 'services-specialist-track' : 'services-grid services-specialist-grid') : 'services-grid'} tabIndex={personalGroup ? 0 : undefined} role={personalGroup ? 'region' : undefined} aria-label={personalGroup ? title : undefined}>{(personalGroup && specialistView === 'carousel' && group.length > 1 ? Array.from({ length: specialistCopies }, () => group).flat() : group).map((s, cardIndex) => { const cardId = personalGroup ? `${s.id}-copy-${Math.floor(cardIndex / group.length)}` : s.id; const website = safeServiceWebsite(s.website); const expanded = expandedCardId === cardId; const photos = companyPhotos(s); const translated = translatedCard(s); const preview = !translated ? servicePreview(language, s) : undefined; const roleContent = specialistRole(s.description, translated?.description); const content = cardContent(isPersonalListing(s) ? roleContent.description : translated?.description ?? s.description); const items = serviceItems(content.services); const personal = isPersonalListing(s); const subtitle = [normalizeServiceCity(translated?.city ?? preview?.city ?? s.city), personal ? '' : displayServiceCategory(s, language, translated?.category)].filter(Boolean).join(' · '); if(mobile && personalGroup) return <article className="esx-portrait" key={cardId} data-listing={s.id}>
           <Link href={serviceProfilePath(s.id)}>
