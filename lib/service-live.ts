@@ -18,6 +18,11 @@ export async function serviceRead<T>(path: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+function publicListing(row: PublicService): PublicService {
+  if (row.id !== '7bc16af1-797d-4f70-b45b-9a6bb8e3eeb9' || !row.description) return row;
+  return { ...row, description: row.description.replace('игру в русский бильярд и снукер', 'игру в русский бильярд') };
+}
+
 // Only the published-only view is read. Never resurrect archived/deleted rows
 // from the emergency snapshot when a record is absent or the database fails.
 export const getPublishedServices = cache(async (): Promise<PublicService[]> => {
@@ -27,7 +32,7 @@ export const getPublishedServices = cache(async (): Promise<PublicService[]> => 
     const page = await serviceRead<PublicService[]>(
       'esx_public_service_listings?select=*&order=id&limit=100' + (cursor ? `&id=gt.${cursor}` : ''),
     );
-    rows.push(...page);
+    rows.push(...page.map(publicListing));
     if (page.length < 100) return rows;
     const next = page[page.length - 1].id;
     if (next <= cursor) throw new Error('Invalid directory cursor');
@@ -38,5 +43,5 @@ export const getPublishedServices = cache(async (): Promise<PublicService[]> => 
 export const getPublishedService = cache(async (id: string): Promise<PublicService | null> => {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return null;
   const rows = await serviceRead<PublicService[]>(`esx_public_service_listings?select=*&id=eq.${id.toLowerCase()}&limit=1`);
-  return rows[0] ?? null;
+  return rows[0] ? publicListing(rows[0]) : null;
 });
