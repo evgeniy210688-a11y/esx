@@ -1,7 +1,9 @@
+import ViktoriaCard from './ViktoriaCard';
 import Image from 'next/image';
 import { useRef, useState, type ReactNode } from 'react';
 import type { InterfaceLanguage } from '../serviceLabels';
 import { profileLabel } from '../tkhay-alina/profileCopy';
+import { panelText } from './viktoriaPanels';
 import { topics } from './viktoriaTopics';
 import styles from './ViktoriaProfile.module.css';
 
@@ -25,7 +27,20 @@ export default function ViktoriaProfile({name,photo,role,city,language,contacts,
   const prev = (position + count - 1) % count;
   const next = (position + 1) % count;
   const [intro,...more] = description.trim().split(/\n+/);
+  const copy = panelText[language];
+  const openTopic = (i: number) => {
+    setPage(i);
+    deck.current?.scrollIntoView({block:'start'});
+  };
   return <div className={styles.profile}>
+    <aside className={styles.family}>
+      <div>
+        <small>{copy[0]}</small>
+        <h2>{copy[1]}</h2>
+        <p>{copy[2]}</p>
+      </div>
+    </aside>
+    <div className={styles.center}>
     <header className={styles.hero}>
       {photo && <Image src={photo} width={280} height={280} unoptimized alt={name} className={styles.photo} />}
       <div className={styles.bio}>
@@ -67,16 +82,31 @@ export default function ViktoriaProfile({name,photo,role,city,language,contacts,
         </div>
       </div>
       <div className={styles.menu}>
-        {services.map((title,i)=><button key={i} type="button" aria-pressed={i===position} onClick={()=>{
-          setPage(i);
-          deck.current?.scrollIntoView({block:'start'});
-        }}>
+        {services.map((title,i)=><button key={i} type="button" aria-pressed={i===position} onClick={()=>openTopic(i)}>
           <span>{number(i)}</span>{title}
         </button>)}
       </div>
     </section>}
+    <ViktoriaCard language={language} contacts={contacts} />
     {more.length>0 && <section className={styles.about}><h2>{t('Описание')}</h2>
       {more.map((line,i)=><p key={i}>{line}</p>)}
     </section>}
+    </div>
+    <aside className={styles.guide}>
+      <svg width="58" height="62" viewBox="0 0 58 62" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" aria-hidden="true">
+        <path d="M29 3Q17 11 5 12v15q0 21 24 32 24-11 24-32V12Q41 11 29 3Z"/>
+        <path d="M29 41 18 30c-7-9 5-16 11-8 6-8 18-1 11 8Z"/>
+      </svg>
+      <h2>{copy[3]}</h2>
+      <p>{copy[4]}</p>
+      {[6,5,11].map((topic, i)=>{
+        const target = originals.indexOf(topics[topic].title);
+        return target < 0 ? null : <button key={topic} type="button" aria-pressed={position===target} onClick={()=>openTopic(target)}>
+          {copy[5+i]}<span aria-hidden="true">→</span>
+        </button>;
+      })}
+      <strong>{t('Контакты')} · {name}</strong>
+      <div className={styles.links}>{contacts}</div>
+    </aside>
   </div>;
 }
