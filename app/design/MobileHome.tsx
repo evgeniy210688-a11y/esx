@@ -11,7 +11,9 @@ import { serviceProfilePath } from '@/lib/service-profile-path';
 import { categoryTranslation } from '@/lib/service-category-labels';
 import { preparedTranslations, translationKey } from '@/lib/service-translations';
 import { specialistRole } from '@/lib/service-description';
-import { languages } from './content';
+import PortraitControls from '../design/PortraitControls';
+import SpecialistView from './SpecialistView';
+import LanguageGrid from './LanguageGrid';
 import './mobile-home.css';
 const flags = {uz:'uz',ru:'ru',ko:'kr',en:'gb',zh:'cn',tr:'tr',vi:'vn',km:'kh',kk:'kz'} as const;
 
@@ -65,7 +67,8 @@ function MobileDirectoryHome() {
  const [rows,setRows]=useState<ServiceListing[]>([]);
  const [status,setStatus]=useState('loading');
  const {saved,bookmark}=useSavedServices();
- const [group,setGroup]=useState(0);
+ const [grid,setGrid]=useState(false);
+ const [group,setGroup]=useState(1);
  const [manualFilter,setManualFilter]=useState<string | null>(null);
  const [category,setCategory]=useState('');
  const [city,setCity]=useState('');
@@ -113,11 +116,8 @@ function MobileDirectoryHome() {
  function reset(){setManualFilter(null);setCategory('');setCity('');setLanguage('');setInterpreter(false);setQuery('');setLimit(12);setExtra(false)}
  return <main className="mh" lang={lang}>
  <header><div className="mh-logo"/><LanguagePicker lang={lang} label={t[0]} choose={chooseLanguage}/><a href="/account" aria-label={w[19]}><Icon name="user"/></a></header>
- <section className="mh-languages" aria-label={t[0]}>
-   {languages.map(l=><button key={l.code} lang={l.code} aria-pressed={lang===l.code} onClick={()=>chooseLanguage(l.code)}>
-     <Image unoptimized src={"/flags/"+flags[l.code]+".svg"} alt="" width={24} height={16}/>{l.name}
-   </button>)}
- </section>
+ <div className="esx-intro"><h1>{({ru:'Корея без языковых барьеров',en:'Korea without language barriers',ko:'언어 장벽 없는 한국',zh:'韩国生活，语言无界',uz:'Koreya til to‘siqlarisiz',kk:'Тілдік кедергісіз Корея',tr:'Dil engeli olmadan Kore',vi:'Hàn Quốc không rào cản ngôn ngữ',km:'កូរ៉េគ្មានរបាំងភាសា'})[lang]}</h1></div>
+ <LanguageGrid lang={lang} choose={chooseLanguage} label={t[0]}/>
  <div className="mh-actions"><a href="/chat"><Icon name="qr"/><span>{w[1]}<small>{w[2]}</small></span><Icon name="arrow"/></a>
  <button onClick={()=>{reset();setCategory('Переводчики');setGroup(1)}}><Icon name="translate"/><span>{w[3]}<small>{w[4]}</small></span><Icon name="arrow"/></button>
  <a className="mh-directory" href="/services"><Icon name="grid"/><span>{lang==="ru" ? "Справочник" : w[17]}</span><Icon name="arrow"/></a></div>
@@ -128,9 +128,9 @@ function MobileDirectoryHome() {
  <select aria-label={t[10]} value={category} onChange={e=>setCategory(e.target.value)}><option value="">{t[11]}</option>{categories.map(c=><option key={c} value={c}>{label(c)}</option>)}</select>
  <button aria-label={t[7]} aria-expanded={extra} aria-pressed={extra||!!language||interpreter} onClick={()=>setExtra(!extra)}><Icon name="filter"/></button></div>
  {extra&&<section className="mh-extra"><label>{t[12]}<select value={language} onChange={e=>setLanguage(e.target.value)}><option value="">{t[13]}</option>{Object.keys(serviceLanguages).map(c=><option value={c} key={c}>{homeLanguages.find(l=>l.code===c)?.name}</option>)}</select></label><label><input type="checkbox" checked={interpreter} onChange={e=>setInterpreter(e.target.checked)}/> {t[15]}</label><button onClick={reset}>{t[16]}</button></section>}
- <div className="mh-heading"><h1>{w[12+active]}</h1><a href="/services">{w[17]} <Icon name="arrow"/></a></div>
+ <div className="mh-heading"><h1>{w[12+active]}</h1>{active===1&&<SpecialistView title={w[13]} language={lang} grid={grid} controls="home-cards" toggle={()=>setGrid(v=>!v)}/>}<a href="/services">{lang==='ru'?'Справочник':w[17]} <Icon name="arrow"/></a></div>
  {status!=='ready'?<p role="status">{status==='error'?t[19]:t[18]} {status==='error'&&<button onClick={()=>location.reload()}>{t[21]}</button>}</p>:!cards.length&&<p role="status">{active===2&&!saved.length?w[21]:t[23]} <button onClick={reset}>{t[16]}</button></p>}
- <div className="mh-list">
+ <div id="home-cards" className="mh-list" data-portrait-grid={active===1&&grid} data-showcase={active===1} key={active}>
  {cards.slice(0,limit).map(s=>{
    const photo=companyPhotos(s)[0],v=translated(s);
    const role=specialistRole(s.description,v?.description).role;
@@ -141,6 +141,7 @@ function MobileDirectoryHome() {
    <button aria-label={w[14]+' · '+s.name} aria-pressed={saved.includes(s.id)} onClick={()=>bookmark(s.id)}><Icon name="save"/></button></article>
  })}
  </div>
+ {active===1&&!grid&&Math.min(limit,cards.length)>1&&<PortraitControls id="home-cards" lang={lang} count={Math.min(limit,cards.length)}/>}
  {limit<cards.length&&<button className="mh-next" onClick={()=>setLimit(limit+12)}>{w[18]}</button>}
  <MobileNavigation lang={lang} active={active} onGroup={index=>{reset();setGroup(index);window.scrollTo(0,0)}} onSearch={()=>{window.scrollTo(0,0);search.current?.focus()}}/>
  </main>

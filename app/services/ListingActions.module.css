@@ -1,0 +1,53 @@
+.actions {
+  display: grid;
+  gap: 2px;
+  margin-top: 16px;
+  border-top: 1px solid #8597b755;
+  padding-top: 8px;
+  text-align: left;
+  white-space: normal;
+}
+.actions > button, .dialog > button {
+  background: transparent;
+  color: inherit;
+  border: none;
+  text-align: left;
+  font: inherit;
+  font-size: 14px;
+  padding: 10px 4px;
+  min-height: 42px;
+  cursor: pointer;
+}
+.actions > button:hover, .dialog > button:hover { text-decoration: underline; }
+.actions .dialog {
+  position: fixed;
+  margin: auto;
+  width: min(390px, 92vw);
+  max-height: 88dvh;
+  overflow: auto;
+  padding: 22px;
+  box-sizing: border-box;
+  color: #183257;
+  background: white;
+  border: 1px solid #8ca2c555;
+  border-radius: 20px;
+  font: 15px/1.5 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+:global([data-theme="dark"]) .dialog { color: #eef5ff; background: #14273d; }
+.dialog::backdrop { background: #050e22aa; }
+.dialog strong { font-size: 19px; }
+.dialog form, .dialog label { display: grid; gap: 8px; min-width: 0; margin-top: 10px; }
+.dialog input, .dialog textarea, .dialog form button {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 10px;
+  font: inherit;
+  color: inherit;
+  background: #7898c415;
+  border: 1px solid #879dbe;
+  border-radius: 10px;
+}
+.dialog form button { background: #1556cd; color: white; cursor: pointer; }
+.dialog button:disabled { opacity: .6; cursor: wait; }

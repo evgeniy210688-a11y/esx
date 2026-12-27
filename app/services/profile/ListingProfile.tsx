@@ -1,5 +1,7 @@
 'use client';
 
+import ContactSave from '../ContactSave';
+import ListingActions from '../ListingActions';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -100,7 +102,8 @@ export default function ListingProfile({ data }: { data: ServiceListing }) {
           {addresses.map(item => <div key={item.id}>{item.name && <h2>{item.name}</h2>}<p style={{ overflowWrap: 'anywhere' }}><ContactIcon kind="address" />{item.address}</p>{!personal && <div className="services-map-links"><a href={'https://map.kakao.com/link/search/' + encodeURIComponent(item.address)} target="_blank" rel="noopener noreferrer">Kakao Map ↗</a><a href={'https://map.naver.com/p/search/' + encodeURIComponent(item.address)} target="_blank" rel="noopener noreferrer">Naver Map ↗</a></div>}</div>)}
         </AnimatedPanel>}</div>
         </>}
-      </article>
+      <ContactSave data={data} language={language} />
+      <ListingActions language={language} listing={data} personal={personal} /></article>
     </main>
   </div>;
 }

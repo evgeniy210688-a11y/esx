@@ -1,0 +1,9 @@
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:18px auto;grid-column:1/-1}
+.row.row>a,.row.row>button{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(115deg,#154edf,#6b35d8);border:none;color:#fff;font:600 15px Arial,sans-serif;min-height:46px;padding:10px 18px;border-radius:17px;cursor:pointer;text-decoration:none}
+.row.row>button{background:#edeaff;color:#422aba}
+.row dialog{margin:auto;border:none;border-radius:24px;background:#fff;color:#13265a;padding:46px 12px 24px;width:min(92vw,360px);text-align:center}
+.row dialog::backdrop{background:#060b22b3}
+.row dialog button{position:absolute;top:6px;right:6px;color:#15295b;font-size:26px;width:40px;height:40px;background:none;border:0;cursor:pointer}
+.row dialog svg{display:block;max-width:100%;height:auto;margin:auto}
+.row dialog strong{display:block;font-size:20px;overflow-wrap:anywhere}
+.row dialog a{color:#2444bd;text-decoration:underline}

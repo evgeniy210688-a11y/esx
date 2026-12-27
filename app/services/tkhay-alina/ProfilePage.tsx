@@ -1,4 +1,6 @@
 'use client';
+import ContactSave from '../ContactSave';
+import ListingActions from '../ListingActions';
 import { specialistDisplayRole, specialistFieldLabels } from '@/lib/specialist-role';
 import { specialistRole } from '@/lib/service-description';
 import { displayTranslation, preparedTranslations, translationKey } from '@/lib/service-translations';
@@ -52,6 +54,7 @@ export default function ProfilePage({data}:{data:ServiceListing & {profile_conte
         <ProfileAddresses paranAddress={specialist.address ?? ''} />
       </ProfileSections>
       
-    </article><ServiceTopics initialContent={data.profile_content as ProfileContent | null} /></main>
+    <ContactSave data={specialist} language={language} />
+      <ListingActions language={language} listing={specialist} personal /></article><ServiceTopics initialContent={data.profile_content as ProfileContent | null} /></main>
   </div>;
 }
