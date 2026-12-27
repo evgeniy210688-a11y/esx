@@ -1,0 +1,82 @@
+import Image from 'next/image';
+import { useRef, useState, type ReactNode } from 'react';
+import type { InterfaceLanguage } from '../serviceLabels';
+import { profileLabel } from '../tkhay-alina/profileCopy';
+import { topics } from './viktoriaTopics';
+import styles from './ViktoriaProfile.module.css';
+
+type Props = {
+  name: string; photo?: string; role: string; city: string; language: InterfaceLanguage;
+  contacts: ReactNode; description: string; items: string[]; originals: string[];
+};
+
+const number = (i: number) => String(i + 1).padStart(2, '0');
+
+export default function ViktoriaProfile({name,photo,role,city,language,contacts,description,items,originals}: Props) {
+  const [page, setPage] = useState(0);
+  const start = useRef<{x:number;y:number} | null>(null);
+  const deck = useRef<HTMLElement>(null);
+  const t = (s:string) => profileLabel(language,s);
+  const services = items.length === originals.length ? items : originals;
+  const count = services.length;
+  const position = page < count ? page : 0;
+  const art = topics.findIndex(topic => topic.title === originals[position]);
+  const tile = Math.max(0,art);
+  const prev = (position + count - 1) % count;
+  const next = (position + 1) % count;
+  const [intro,...more] = description.trim().split(/\n+/);
+  return <div className={styles.profile}>
+    <header className={styles.hero}>
+      {photo && <Image src={photo} width={280} height={280} unoptimized alt={name} className={styles.photo} />}
+      <div className={styles.bio}>
+        <div className={styles.meta}>{role} · {city}</div>
+        <h1>{name}</h1>
+        <p>{intro}</p>
+      </div>
+      <div className={styles.links}>{contacts}</div>
+    </header>
+    {count > 0 && <section ref={deck} aria-label={t('Услуги')} className={styles.deck}>
+      <div className={styles.bar}>
+        <h2>{t('Услуги')}</h2>
+        <span>{number(position)} / {count}</span>
+        <button type="button" aria-label={'← ' + services[prev]} onClick={()=>setPage(prev)}>←</button>
+        <button type="button" aria-label={services[next] + ' →'} onClick={()=>setPage(next)}>→</button>
+      </div>
+      <div className={styles.slide} tabIndex={0} aria-live="polite" aria-atomic="true"
+        onKeyDown={e=>{
+          if(e.key==='ArrowLeft' || e.key==='ArrowRight'){
+            e.preventDefault();
+            setPage(e.key==='ArrowLeft'?prev:next);
+          }
+        }}
+        onTouchStart={e=>{start.current=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;}}
+        onTouchCancel={()=>{start.current=null;}}
+        onTouchEnd={e=>{
+          const point=start.current;
+          start.current=null;
+          if(!point || e.touches.length) return;
+          const dx=e.changedTouches[0].clientX-point.x;
+          if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-point.y)*1.5) setPage(dx<0?next:prev);
+        }}>
+        <div key={position} className={styles.art} aria-hidden="true"
+          style={{backgroundPosition: (tile%4)*100/3+'% '+Math.floor(tile/4)*50+'%'}}/>
+        <div className={styles.text} key={'text'+position}>
+          <strong>{number(position)}</strong>
+          <h3>{services[position]}</h3>
+          {language==='ru' && art>=0 && <p>{topics[art].question}</p>}
+        </div>
+      </div>
+      <div className={styles.menu}>
+        {services.map((title,i)=><button key={i} type="button" aria-pressed={i===position} onClick={()=>{
+          setPage(i);
+          deck.current?.scrollIntoView({block:'start'});
+        }}>
+          <span>{number(i)}</span>{title}
+        </button>)}
+      </div>
+    </section>}
+    {more.length>0 && <section className={styles.about}><h2>{t('Описание')}</h2>
+      {more.map((line,i)=><p key={i}>{line}</p>)}
+    </section>}
+  </div>;
+}

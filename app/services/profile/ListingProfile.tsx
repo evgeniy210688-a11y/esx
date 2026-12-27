@@ -14,6 +14,7 @@ import { interfaceLanguages, type InterfaceLanguage } from '../serviceLabels';
 import { profileLabel } from '../tkhay-alina/profileCopy';
 import { displayServiceCategory } from '@/lib/service-category-labels';
 import { specialistDisplayRole, specialistFieldLabels } from '@/lib/specialist-role';
+import ViktoriaProfile from './ViktoriaProfile';
 import AnimatedPanel from './AnimatedPanel';
 import useDismissOutside from '../tkhay-alina/useDismissOutside';
 import ContactIcon from '../ContactIcon';
@@ -69,11 +70,19 @@ export default function ListingProfile({ data }: { data: ServiceListing }) {
   const addresses = [{ id: data.id, name: '', address: data.address }, ...(data.branches ?? [])].filter(item => item.address?.trim());
   const showAddress = !personal || addresses.length > 0;
   const labels = [t('Услуги'), t('Контакты'), ...(showAddress ? [language === 'ru' ? 'Адрес' : t('Наш адрес')] : [])];
+  const contacts = <div className="services-contacts">{data.email && <a href={`mailto:${data.email}`}><ContactIcon kind="email" />{data.email}</a>}{phones.map((phone, index) => <a key={index} href={'tel:' + phone.number.replace(/[^+0-9]/g, '')}><ContactIcon kind="phone" />{phone.number}</a>)}{website && <a href={website} target="_blank" rel="noopener noreferrer"><ContactIcon kind="website" />{new URL(website).hostname} ↗</a>}{socials.map(link => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer"><SocialIcon network={link.network} />{socialNetworks[link.network]} ↗</a>)}</div>;
+  const custom = data.id === '07050ae6-3232-4ebe-9e89-44048e1a4f3d';
   return <div lang={language} className="services-page services-directory specialist-profile">
     <ServicesHeader showDirectory language={language} chooseLanguage={chooseLanguage} />
     <main className="services-main"><Link className="profile-back" href="/services">← {t('Назад')}</Link>
-      <article className="services-card">
+      <article className={custom ? undefined : "services-card"}>
         {languageReady && !translated && <p role="status">{t(translationFailed ? 'Перевод недоступен. Показан исходный текст.' : 'Переводим страницу…')}{translationFailed && <button type="button" onClick={() => { setTranslation({ key: '' }); setRetry(value => value + 1); }}>{t('Повторить')}</button>}</p>}
+        {custom ? <ViktoriaProfile
+          name={data.name} photo={photos[0]} role={specialistDisplayRole(data, language, translated)}
+          city={displayLocation(translated?.city ?? data.city)} language={language} contacts={contacts}
+          description={content.description} items={items}
+          originals={serviceItems(cardContent(specialistRole(data.description).description).services)}
+        /> : <>
         <div className={data.represented_company?.trim() ? "specialist-heading specialist-heading-with-company" : "specialist-heading"}>
           {photos[0] && <Image className="specialist-portrait" src={photos[0]} alt={data.name} width={160} height={160} unoptimized />}
           <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}><p className="services-eyebrow">{displayLocation(translated?.city ?? data.city)}</p><h1>{data.name}</h1>{personal && <p className="services-person-role"><span className="specialist-field-label">{specialistFieldLabels[language].specialty}:</span> {specialistDisplayRole(data, language, translated)}</p>}<p><span className="specialist-field-label">{specialistFieldLabels[language].category}:</span> {displayServiceCategory(data, language, translated?.category)}</p></div>
@@ -85,11 +94,12 @@ export default function ListingProfile({ data }: { data: ServiceListing }) {
           {items.length > 0 && <ul className="services-item-list">{items.map((item, index) => <li key={index}>{item}</li>)}</ul>}
         </AnimatedPanel>
         <AnimatedPanel index={1} open={active === 1}>
-          <div className="services-contacts">{data.email && <a href={`mailto:${data.email}`}><ContactIcon kind="email" />{data.email}</a>}{phones.map((phone, index) => <a key={index} href={'tel:' + phone.number.replace(/[^+0-9]/g, '')}><ContactIcon kind="phone" />{phone.number}</a>)}{website && <a href={website} target="_blank" rel="noopener noreferrer"><ContactIcon kind="website" />{new URL(website).hostname} ↗</a>}{socials.map(link => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer"><SocialIcon network={link.network} />{socialNetworks[link.network]} ↗</a>)}</div>
+          {contacts}
         </AnimatedPanel>
         {showAddress && <AnimatedPanel index={2} open={active === 2}>
           {addresses.map(item => <div key={item.id}>{item.name && <h2>{item.name}</h2>}<p style={{ overflowWrap: 'anywhere' }}><ContactIcon kind="address" />{item.address}</p>{!personal && <div className="services-map-links"><a href={'https://map.kakao.com/link/search/' + encodeURIComponent(item.address)} target="_blank" rel="noopener noreferrer">Kakao Map ↗</a><a href={'https://map.naver.com/p/search/' + encodeURIComponent(item.address)} target="_blank" rel="noopener noreferrer">Naver Map ↗</a></div>}</div>)}
         </AnimatedPanel>}</div>
+        </>}
       </article>
     </main>
   </div>;
