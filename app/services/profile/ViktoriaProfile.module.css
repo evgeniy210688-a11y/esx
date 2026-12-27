@@ -1,22 +1,28 @@
 .profile {
-  --ink:#402e25;
-  --paper:#fffbf5;
-  --muted:#765744;
-  --edge:#e8d8c9;
-  --accent:#a84224;
-  --wash:#f8ebda;
+  --ink:#162d61;
+  --paper:#fbfcff;
+  --muted:#405781;
+  --edge:#cdddfa;
+  --accent:#5935bc;
+  --wash:#e8f4ff;
+  --pink:#ffe6f4;
+  --violet:#eeeaff;
+  --sky:#d5f2ff;
   color:var(--ink);
   margin:auto;
   max-width:1020px;
   overflow-wrap:anywhere;
 }
 :global([data-theme=dark]) .profile {
-  --paper:#262223;
-  --ink:#fff4e6;
-  --muted:#e1c1ad;
-  --edge:#53413a;
-  --accent:#ffb38b;
-  --wash:#3c2e29;
+  --paper:#101b35;
+  --ink:#f1f6ff;
+  --muted:#c2d4f6;
+  --edge:#354b77;
+  --accent:#bfaaff;
+  --wash:#192d54;
+  --pink:#3d2346;
+  --violet:#272351;
+  --sky:#10385a;
 }
 .profile .hero,.profile .slide,.profile .about {
   position:relative;
@@ -26,13 +32,14 @@
   border-radius:28px;
   overflow:hidden;
   color:var(--ink);
-  box-shadow:0 10px 32px #6b432010;
+  box-shadow:0 10px 32px #304b9b18;
 }
 .profile .hero {
   grid-template-columns:clamp(168px,24vw,245px) 1fr;
   gap:16px clamp(24px,4vw,54px);
   padding:clamp(18px,3vw,36px);
-  background:radial-gradient(ellipse at bottom left,var(--wash),var(--paper) 80%);
+  background:radial-gradient(ellipse at top right,var(--pink),transparent 56%),
+    linear-gradient(115deg,var(--sky),var(--paper) 48%,var(--violet));
   align-items:end;
 }
 .profile .photo {
@@ -54,7 +61,9 @@
   border-radius:24px;min-height:46px;text-decoration:none;
   padding:9px 18px;background:var(--wash);color:var(--ink);font-weight:600;
 }
-.profile .hero .links a[href^="tel"] {background:#a84224;color:white}
+.profile .hero .links a[href^="tel"] {background:linear-gradient(115deg,#1056ce,#6834cc);color:white}
+.profile .hero .links a[href*="instagram.com"] {background:linear-gradient(115deg,var(--violet),var(--pink))}
+.profile :is(button,a,.slide):focus-visible {outline:3px solid var(--accent);outline-offset:3px}
 .profile .links a:hover {filter:brightness(.92)}
 .profile .bar {display:flex;align-items:center;gap:10px;margin:26px 0 14px}
 .profile .bar h2,.profile .about h2 {font-size:clamp(26px,3vw,36px);margin:0 auto 0 0}
@@ -83,7 +92,7 @@
   border-radius:15px;white-space:normal;min-height:60px;
 }
 .menu span {color:var(--accent);font-variant-numeric:tabular-nums}
-.profile .deck button:hover,.profile .menu button[aria-pressed=true] {background:var(--wash);border-color:var(--accent)}
+.profile .deck button:hover,.profile .menu button[aria-pressed=true] {background:linear-gradient(115deg,var(--wash),var(--violet));border-color:var(--accent)}
 .profile .about {padding:clamp(20px,4vw,40px);margin-top:24px;gap:12px}
 @media (max-width:800px) {
   .menu {grid-template-columns:repeat(2,minmax(0,1fr))}
