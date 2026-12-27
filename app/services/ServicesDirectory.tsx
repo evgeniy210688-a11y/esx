@@ -19,7 +19,7 @@ import Image from 'next/image';
 import { companyPhones, companyPhotos, phoneLabels } from '@/lib/service-media';
 import { serviceItems, splitServiceDescription, specialistRole, cardContent } from '@/lib/service-description';
 import BusinessHoursDisplay from './BusinessHoursDisplay';
-import { listingCategories, serviceCategory, isPersonalListing, normalizeServiceCity, matchesService, safeServiceWebsite, serviceLanguages, interpreterLanguageOptions, type ServiceListing, type ServiceFilters } from '@/lib/service-directory';
+import { appliancesCategory, listingCategories, serviceCategory, isPersonalListing, normalizeServiceCity, matchesService, safeServiceWebsite, serviceLanguages, interpreterLanguageOptions, type ServiceListing, type ServiceFilters } from '@/lib/service-directory';
 import { useSavedServices } from './useSavedServices';
 import MobileNavigation, { Icon as BookmarkIcon, words as navigationWords } from '../design/MobileNavigation';
 import LocationPicker from './LocationPicker';
@@ -91,6 +91,7 @@ function isShoppingCategory(category: string): boolean {
 }
 function categoryImage(category: string): string | null {
   if (/^(ремонт и строительство|renovation and construction)$/i.test(category)) return '/services/category-construction.webp';
+  if (category === appliancesCategory) return '/services/category-appliances.webp';
   if (/фото|видео|photo|video/i.test(category)) return '/services/category-photo-video.png';
   if (/цветоч|цветы|флорист|flower|florist/i.test(category)) return '/services/category-flowers.png';
   if (/банки|банков|денежн.*перевод|bank|money transfer|remittance/i.test(category)) return '/services/category-banking.png';
@@ -392,8 +393,8 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
   const categoryQuery = filters.category.trim().normalize('NFKC').toLocaleLowerCase();
   const languageFor = (personal: boolean) => groupLanguages[personal ? "specialists" : "companies"] ?? filters.language;
   const matchingListings = listings.filter(s => matchesService(s, { ...filters, language: languageFor(isPersonalListing(s)), category: '' }, translatedCard(s)) && (!categoryQuery || listingCategories(s).flatMap(category=>[category,categoryLabel(category)]).some(value => value.normalize('NFKC').toLocaleLowerCase().includes(categoryQuery))));
-  const companyCategoryOptions = [...new Set(listings.filter(s => !isPersonalListing(s)).flatMap(listingCategories))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'ru'));
-  const specialistCategoryOptions = [...new Set(listings.filter(isPersonalListing).flatMap(listingCategories))].filter(Boolean).sort((a,b) => a.localeCompare(b, 'ru'));
+  const companyCategoryOptions = [...new Set([appliancesCategory, ...listings.filter(s => !isPersonalListing(s)).flatMap(listingCategories)])].filter(Boolean).sort((a, b) => a.localeCompare(b, 'ru'));
+  const specialistCategoryOptions = [...new Set([appliancesCategory, ...listings.filter(isPersonalListing).flatMap(listingCategories)])].filter(Boolean).sort((a,b) => a.localeCompare(b, 'ru'));
   const visible = matchingListings.filter(s => isPersonalListing(s) ? !specialistCategories.length || listingCategories(s).some(category=>specialistCategories.includes(category)) : !companyCategories.length || listingCategories(s).some(category=>companyCategories.includes(category)));
   const pausedUntil = useRef(0);
   const peopleCount = visible.filter(isPersonalListing).length;
@@ -577,7 +578,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
       region.removeEventListener('focusout', pause);
     };
   }, [specialistIds, status, specialistCopies, specialistView]);
-  const categories = [...new Set(listings.flatMap(listingCategories))].sort((a,b) => a.localeCompare(b, 'ru'));
+  const categories = [...new Set([appliancesCategory, ...listings.flatMap(listingCategories)])].sort((a,b) => a.localeCompare(b, 'ru'));
   const renderFilterFields = (close: () => void) => <>
       {!mobile && <LocationPicker field rows={listings} lang={language} value={filters.city} change={v=>update('city',v)}/> }
       <ServiceFilterPicker label={t[10]} value={filters.category} onChange={value => update('category', value)} options={[{value: '', label: t[11]}, ...categories.map(category => ({value: category, label: categoryLabel(category)}))]} />

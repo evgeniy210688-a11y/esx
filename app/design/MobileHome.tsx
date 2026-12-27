@@ -5,7 +5,7 @@ import { useMobileDirectory } from '../services/useMobileDirectory';
 import LocationPicker from '../services/LocationPicker';
 import Image from 'next/image';
 import { homeLanguages, homeLabels, type HomeLanguage } from './homeLanguages';
-import { displayLocation, isPersonalListing, listingCategories, matchesService, serviceLanguages, type ServiceListing } from '@/lib/service-directory';
+import { displayLocation, isPersonalListing, appliancesCategory, listingCategories, matchesService, serviceLanguages, type ServiceListing } from '@/lib/service-directory';
 import { companyPhotos } from '@/lib/service-media';
 import { serviceProfilePath } from '@/lib/service-profile-path';
 import { categoryTranslation } from '@/lib/service-category-labels';
@@ -98,7 +98,7 @@ function MobileDirectoryHome() {
  const w=words[lang].split('|'),t=homeLabels[lang];
  const label=(c:string)=>categoryTranslation(c,lang)||c;
  const translated=(s:ServiceListing)=>preparedTranslations[translationKey(lang,s)];
- const categories=[...new Set(rows.flatMap(listingCategories))].sort();
+ const categories=[...new Set([appliancesCategory, ...rows.flatMap(listingCategories)])].sort();
  const results=rows.filter(s=>matchesService(s,{city,category,language,interpreter,query,interpreterLanguage:''},translated(s)));
  const groups=[results.filter(s=>!isPersonalListing(s)),results.filter(isPersonalListing),results.filter(s=>saved.includes(s.id))];
  const filterKey=JSON.stringify([query,category,city,language,interpreter,lang]);

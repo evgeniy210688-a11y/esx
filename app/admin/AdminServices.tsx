@@ -17,7 +17,7 @@ import { supabase } from '@/lib/supabase';
 import BranchEditor from './BranchEditor';
 import AdminPageScrollControls from './AdminPageScrollControls';
 import ServicesBackToTop from '../services/ServicesBackToTop';
-import { listingCategories, matchesService, serviceCategory, isPersonalListing, validListingIdentity, listingKindLabels, normalizeServiceCity, validServiceBranches, serviceLanguages, interpreterLanguageOptions, type ServiceListing, type ServiceLanguage } from '@/lib/service-directory';
+import { appliancesCategory, listingCategories, matchesService, serviceCategory, isPersonalListing, validListingIdentity, listingKindLabels, normalizeServiceCity, validServiceBranches, serviceLanguages, interpreterLanguageOptions, type ServiceListing, type ServiceLanguage } from '@/lib/service-directory';
 import '../services/services.css';
 import './admin.css';
 import { socialNetworks, validSocialLinks, type SocialLink } from '@/lib/service-socials';
@@ -88,7 +88,7 @@ function AdminPanel({ userId, email, initialExcludedDuplicates }: { userId: stri
   const [openCompanyCategory, setOpenCompanyCategory] = useState<string | null>(null);
   const listingTypes = [{ key: 'specialists', label: 'Специалисты', personal: true }, { key: 'companies', label: 'Компании', personal: false }] as const;
   const categoryOf = (row: Listing) => serviceCategory(row).trim() || 'Без категории';
-  const categories = [...new Set(rows.flatMap(listingCategories))].sort((a, b) => a.localeCompare(b, 'ru'));
+  const categories = [...new Set([appliancesCategory, ...rows.flatMap(listingCategories)])].sort((a, b) => a.localeCompare(b, 'ru'));
   const filteredRows = rows.filter(row => (!statusFilter || row.status === statusFilter) && (!category || listingCategories(row).includes(category)) && matchesService(row, {
     query, city: '', category: '', language: '', interpreter: false, interpreterLanguage: '',
   }));

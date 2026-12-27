@@ -69,7 +69,10 @@ export type ServiceFilters = { query?: string; city: string; category: string; l
 function normalizeSearch(value: string) {
   return value.normalize('NFKC').toLowerCase().replace(/ё/g, 'е').replace(/хвасонг/g,'хвасон').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
+export const appliancesCategory = 'Бытовая техника и оборудование';
+
 const categorySearchAliases: Record<string, string> = {
+  [appliancesCategory]: 'бытовая техника холодильники стиральные машины микроволновки кулер для воды фильтры для воды водоочистители 가전제품 정수기 appliances',
   'Автосервисы и ремонт': 'автомастерская автомастерские автомастерскую автомастерской автосервис автосервисы автосервиса авторемонт СТО ремонт авто ремонт автомобилей',
   'Авто и мототехника': 'автосалон автодилер мотосалон мотодилер автомобили машины мотоциклы купить авто покупка автомобиля',
   'Банкетный зал': 'банкеты банкетный зал торжеств площадка для праздника',

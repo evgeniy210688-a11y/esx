@@ -13,8 +13,11 @@ a.banner {
 @media (min-width: 721px) {
   a.banner {
     max-width: 750px;
+    aspect-ratio: 3 / 1;
     margin: 12px auto 28px;
   }
+  /* Keep narrower portraits against the right edge, beside the translated copy. */
+  a.banner .layer img { object-fit: contain; object-position: right center; }
 }
 .layer {
   position: absolute;

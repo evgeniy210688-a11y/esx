@@ -2,6 +2,7 @@ import { serviceCategory } from './service-directory';
 // Canonical category labels are UI text and never require a translation request.
 const languages = ['ru', 'en', 'ko', 'uz', 'zh', 'vi', 'tr', 'kk', 'km'];
 const rows = [
+'Бытовая техника и оборудование|Home appliances and equipment|가전제품 및 장비|Maishiy texnika va jihozlar|家用电器及设备|Đồ điện gia dụng và thiết bị|Ev aletleri ve ekipmanları|Тұрмыстық техника мен жабдықтар|គ្រឿងអគ្គិសនី និងឧបករណ៍ប្រើប្រាស់ក្នុងផ្ទះ',
 'Бильярд|Billiards|당구|Bilyard|台球|Bi-a|Bilardo|Бильярд|ប៊ីយ៉ា',
 'Медицина и клиники|Medicine and clinics|의료 및 클리닉|Tibbiyot va klinikalar|医疗与诊所|Y tế và phòng khám|Tıp ve klinikler|Медицина және клиникалар|សុខាភិបាល និងគ្លីនិក',
 'Стоматология|Dentistry|치과|Stomatologiya|牙科|Nha khoa|Diş hekimliği|Стоматология|ទន្តពេទ្យ',
