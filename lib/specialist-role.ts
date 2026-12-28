@@ -1,3 +1,4 @@
+import { cardRole } from '@/lib/card-localization';
 import { serviceCategories } from './service-options';
 import { specialistRole } from './service-description';
 import { serviceCategory, type ServiceListing } from './service-directory';
@@ -9,7 +10,7 @@ export function specialistDisplayRole(listing: Pick<ServiceListing, 'description
   const explicit = specialistRole(listing.description, translated?.description).role;
   const legacy = !serviceCategories.some(category => category === serviceCategory(listing)) ? translated?.category?.trim() || listing.category.trim() : '';
   const fallback = personRoleLabels[language][listing.listing_kind === 'interpreter' ? 'interpreter' : 'manager'];
-  const role = explicit || legacy || fallback;
+  const role = cardRole(language, explicit || legacy) || fallback;
   return role.charAt(0).toLocaleUpperCase(language) + role.slice(1);
 }
 

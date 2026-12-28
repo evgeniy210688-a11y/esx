@@ -1,5 +1,6 @@
 'use client';
 
+import { cardCity, cardRole } from '@/lib/card-localization';
 import { useEffect, useRef, useState } from 'react';
 import { useMobileDirectory } from '../services/useMobileDirectory';
 import LocationPicker from '../services/LocationPicker';
@@ -15,7 +16,7 @@ import PortraitControls from '../design/PortraitControls';
 import SpecialistView from './SpecialistView';
 import LanguageGrid from './LanguageGrid';
 import './mobile-home.css';
-const flags = {uz:'uz',ru:'ru',ko:'kr',en:'gb',zh:'cn',tr:'tr',vi:'vn',km:'kh',kk:'kz'} as const;
+const flags = {mn:'mn',th:'th',uz:'uz',ru:'ru',ko:'kr',en:'gb',zh:'cn',tr:'tr',vi:'vn',km:'kh',kk:'kz'} as const;
 
 import MobileNavigation, { Icon, words } from './MobileNavigation';
 const quick = ['Медицина и клиники','Юридические услуги','Авто и мототехника','Недвижимость','Красота и уход',''];
@@ -98,6 +99,7 @@ function MobileDirectoryHome() {
    return ()=>controller.abort();
  },[]);
  useEffect(()=>{document.documentElement.lang=lang},[lang]);
+ const languageNames=new Intl.DisplayNames([lang],{type:'language'});
  const w=words[lang].split('|'),t=homeLabels[lang];
  const label=(c:string)=>categoryTranslation(c,lang)||c;
  const translated=(s:ServiceListing)=>preparedTranslations[translationKey(lang,s)];
@@ -134,11 +136,11 @@ function MobileDirectoryHome() {
  <div id="home-cards" className="mh-list" data-portrait-grid={active===1&&grid} data-showcase={active===1} key={active}>
  {cards.slice(0,limit).map(s=>{
    const photo=companyPhotos(s)[0],v=translated(s);
-   const role=specialistRole(s.description,v?.description).role;
+   const role=cardRole(lang,specialistRole(s.description,v?.description).role);
    return <article key={s.id}><a href={serviceProfilePath(s.id)}>
    {photo?<Image unoptimized width={62} height={62} src={photo} alt=""/>:<b>{s.name.slice(0,1)}</b>}
    <div><h2>{s.name}</h2><p>{(lang==='kk'||lang==='km')?label(listingCategories(s)[0]):role||label(listingCategories(s)[0])}</p>
-   <div className="mh-meta">{s.city&&<span><Icon name="pin"/>{displayLocation(v?.city||s.city)}</span>}{s.service_languages.map(c=><em key={c}>{c.toUpperCase()}</em>)}{s.has_interpreter&&<small>{t[15]}</small>}</div></div></a>
+   <div className="mh-meta">{s.city&&<span><Icon name="pin"/>{displayLocation(cardCity(lang,s.city,v?.city))}</span>}{[...new Set(s.service_languages ?? [])].filter(c=>Object.hasOwn(flags,c)).map(c=><Image key={c} className="mh-service-flag" unoptimized src={'/flags/'+flags[c]+'.svg'} width={21} height={14} alt={languageNames.of(c)??c} title={languageNames.of(c)??c}/>)}{s.has_interpreter&&<small>{t[15]}</small>}</div></div></a>
    <button aria-label={w[14]+' · '+s.name} aria-pressed={saved.includes(s.id)} onClick={()=>bookmark(s.id)}><Icon name="save"/></button></article>
  })}
  </div>
