@@ -1,3 +1,4 @@
+import SmoothArticle from './SmoothArticle';
 import Image from 'next/image';
 import type {Lang} from './content';
 import styles from './guide.module.css';
@@ -24,11 +25,10 @@ const copy={
 };
 export default function CreditArticle({lang}:{lang:Lang}){
  const [tag,title,lead,purchase,example,phrase,discounts,conditions,fee,math,terms,rates]=copy[lang];
- return <details className={styles.credit} id="credit-card">
-  <summary><span><small>{tag}</small><strong>{title}</strong>{lead}</span>
+ return <SmoothArticle className={styles.credit} id="credit-card" summary={<><span><small>{tag}</small><strong>{title}</strong>{lead}</span>
    <Image unoptimized src="/services/korean-credit-card.webp" width={1050} height={700} alt=""/>
    <i aria-hidden="true">+</i>
-  </summary>
+  </>}>
   <article>
    <h3>{purchase}</h3><p>{example}</p>
    <blockquote>{lang==='ko'&&phrase}<b lang="ko">이 카드로 3개월 무이자 할부가 되나요?</b>{lang!=='ko'&&phrase}</blockquote>
@@ -46,5 +46,5 @@ export default function CreditArticle({lang}:{lang:Lang}){
    </ul>
    <footer>{issuerText[lang][2]} · Shinhan Card · <a href="https://www.shinhancard.com/pconts/html/benefit/info/CONFM50046/CONFM50046R01.html">{terms} ↗</a><a href="https://www.shinhancard.com/pconts/html/card/apply/credit/1187937_2207.html">{rates} ↗</a></footer>
   </article>
- </details>
+ </SmoothArticle>
 }

@@ -412,3 +412,5 @@
 
 .services-directory .insurance-guide-link{display:block;margin:32px auto;padding:18px 22px;border-radius:18px;background:linear-gradient(110deg,#e3f2ff,#eeeaff);color:#154394;font-size:18px;font-weight:600;max-width:1080px}
 .services-directory[data-theme=dark] .insurance-guide-link{background:linear-gradient(110deg,#102f52,#322352);color:#eff6ff}
+.directory-index>.directory-veil{position:fixed;inset:0;z-index:1101;background:#f6f8fc;opacity:0;pointer-events:none}
+.directory-index[data-theme=dark]>.directory-veil{background:#0b1323}

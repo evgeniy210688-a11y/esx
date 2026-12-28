@@ -121,3 +121,62 @@
  .page header nav a{gap:3px;padding-inline:3px}
  .page header nav img{width:16px;height:11px}
 }
+.backdrop{display:none}
+@media(min-width:1280px){
+ .page{clip-path:inset(0)}
+ .backdrop{display:block;position:fixed;inset:0;z-index:2;pointer-events:none;--side:calc((100vw - 1100px)/2)}
+ .backdrop span{position:absolute;pointer-events:auto;opacity:.48;transition:opacity .32s ease;width:calc(min(14vh, var(--side)*.47, 128px)*var(--size));aspect-ratio:1;--angle:-9deg;--x:12%;--y:50%;transform:translate(-50%,-50%)}
+ .backdrop span:nth-child(odd){left:calc(var(--side)*var(--inset))}
+ .backdrop span:nth-child(even){left:calc(100% - var(--side)*var(--inset));--x:88%}
+ .backdrop span:nth-child(1){--size:.93;--inset:.61;--angle:-16deg;--y:12%;top:18%;background-position:0 0}
+ .backdrop span:nth-child(2){--size:1.12;--inset:.49;--angle:7deg;--y:14%;top:28%;background-position:50% 0}
+ .backdrop span:nth-child(3){--size:.8;--inset:.70;--angle:14deg;top:59%;background-position:100% 0}
+ .backdrop span:nth-child(4){--size:.95;--inset:.41;--angle:-12deg;--y:70%;top:68%;background-position:0 100%}
+ .backdrop span:nth-child(5){--size:.62;--inset:.32;--angle:20deg;--y:88%;top:87%;background-position:50% 100%}
+ .backdrop span:nth-child(6){--size:.73;--inset:.68;--angle:15deg;--y:88%;top:86%;background-position:100% 100%}
+ .backdrop span:nth-child(7){--size:.78;--inset:.34;--angle:13deg;top:42%}
+ .backdrop span:nth-child(8){--size:.89;--inset:.66;--angle:-11deg;top:47%}
+ .backdrop span::before{content:"";display:block;width:100%;height:100%;pointer-events:none;background:url(/services/insurance-icons.webp) no-repeat;background-position:inherit;background-size:300% 200%;filter:drop-shadow(0 10px 10px #3949a629);transform-origin:var(--x) var(--y);transform:rotate(var(--angle));transition:transform .42s cubic-bezier(.22,.65,.3,1)}
+}
+@media(min-width:1280px) and (hover:hover){
+ .backdrop span:hover{opacity:1;z-index:1}
+ .backdrop span:hover::before{transform:scale(3)}
+}
+@keyframes guideAppear{
+ from{opacity:0;translate:0 8px}
+ to{opacity:1;translate:0 0}
+}
+.hero h1,.hero p,.hero a,.hero .art,.wrap>h2,.topics>a,.enter{
+ animation:guideAppear 1.1s cubic-bezier(.25,.46,.45,1) var(--entry-delay,0ms) backwards
+}
+.hero p{--entry-delay:100ms}
+.hero a{--entry-delay:195ms}
+.hero .art{--entry-delay:75ms}
+.wrap>h2{--entry-delay:230ms}
+.topics>a{--entry-delay:290ms}
+.topics>a:nth-child(n+3){--entry-delay:350ms}
+.topics>a:nth-child(n+5){--entry-delay:410ms}
+@media(prefers-reduced-motion:reduce){
+ @keyframes guideFade{from{opacity:0}to{opacity:1}}
+ .hero h1,.hero p,.hero a,.hero .art,.wrap>h2,.topics>a,.enter{animation-name:guideFade;animation-duration:1s}
+}
+.cases>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.cases details{background:linear-gradient(115deg,#e4f4ff,#fff);border:1px solid #d9e5fa;border-radius:22px;overflow:hidden}
+.cases details:nth-child(2),.cases details:nth-child(3){background:linear-gradient(120deg,#efeaff,#fff3fa)}
+.cases summary{position:relative;padding:23px 54px 23px 24px;list-style:none;cursor:pointer}
+.cases summary::-webkit-details-marker{display:none}
+.cases summary:after{content:'+';position:absolute;top:20px;right:18px;background:white;border-radius:50%;width:32px;line-height:32px;text-align:center;font-size:22px;color:#4837bf}
+.cases details[open] summary:after{transform:rotate(45deg)}
+.cases strong{display:block;font-size:21px;line-height:1.2;letter-spacing:-.025em}
+.cases span{display:block;color:#445a80;margin-top:8px;font-size:15px}
+.cases p,.cases blockquote,.cases a{margin:0 24px 20px}
+.cases blockquote{padding:16px;background:#ffffffc9;border-radius:14px;font-size:14px}
+.cases b{display:block;color:#363ba2;font-size:16px}
+.cases a{display:inline-block;color:#254abb;font-weight:bold}
+@media(max-width:720px){.cases>div{grid-template-columns:1fr}}
+.cases summary:after,.credit i{transition:transform .45s ease}.credit summary{transition:border-radius .45s ease}
+.cases details:last-child:nth-child(odd){grid-column:1/-1}
+@media(min-width:1280px){
+ .backdrop span:nth-child(8)::before{background:url(/services/insurance-bear.webp) center/contain no-repeat}
+ .backdrop span:nth-child(7)::before{background:url(/services/insurance-tooth.webp) center/contain no-repeat;filter:drop-shadow(0 8px 10px #5874ca55)}
+}

@@ -35,7 +35,7 @@ import './services-soft.css';
 import './services-filters.css';
 import './services-mobile.css';
 import ServiceFilterPicker from './ServiceFilterPicker';
-import ServicesBackToTop from './ServicesBackToTop';
+import {RevealTop} from './ServicesBackToTop';
 import DirectoryBanner from './DirectoryBanner';
 import DirectoryFooter from './DirectoryFooter';
 import DirectoryArticle from './DirectoryArticle';
@@ -696,7 +696,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
     </Link>}
     <DirectoryArticle language={language} />
     <aside className="services-business"><h2>{t[31]}</h2><p>{t[32]}</p><RegistrationLink language={language} /></aside>
-    </main><DirectoryFooter language={language}/><ServicesBackToTop language={language} />
+    </main><DirectoryFooter language={language}/><RevealTop lang={language} directory />
     {mobile && <MobileNavigation lang={language} onSearch={() => revealSearch.current?.()}/>}
   </div>;
 }
