@@ -124,3 +124,16 @@
 .services-directory .services-card .services-bookmark[aria-pressed=true] svg {color:#8051da;fill:currentColor}
 .services-directory[data-theme=dark] .services-bookmark[aria-pressed=true] svg {color:#ae83ff}
 .services-bookmark:focus-visible {outline:2px solid #489eff;outline-offset:-4px}
+
+@media (max-width: 760px) {
+  .services-page .services-contacts {
+    flex-flow: column nowrap;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .services-page .services-contacts > a {
+    min-height: 44px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}

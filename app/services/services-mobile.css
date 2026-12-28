@@ -24,6 +24,10 @@
     /* Keep the list in place when the sticky header loses its 46px row and 10px gap. */
     &.directory-index .services-top:has(.services-header-search-panel[hidden]) {
       margin-bottom:56px;
+      & + .services-main .esx-languages {
+        margin-top:-56px;
+        padding-top:78px;
+      }
     }
     &.directory-index .services-header-search-panel[hidden] {display:none !important}
     & .services-header-search-panel {
