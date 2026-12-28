@@ -4,10 +4,10 @@ export const topics = ['overview','medical','foreigners','russian-agents','car',
 export type Topic = typeof topics[number];
 export const languageNames = {ru:'Русский',ko:'한국어',en:'English',zh:'中文'};
 export const ui = {
- ru:['Справочник','Страхование','Выберите тему','Вопросы и ответы','Источники','Специалисты и компании','Языки обслуживания','Открыть профиль','Информация для подготовки к консультации. Уточняйте покрытие и исключения в договоре.','Сначала показаны профили с выбранным языком обслуживания.','Все специалисты по страхованию'],
- ko:['생활 정보','보험','주제 선택','자주 묻는 질문','참고 자료','상담사 및 업체','상담 언어','프로필 보기','상담 준비를 위한 안내입니다. 보장 범위와 면책 사항은 약관에서 확인하세요.','선택한 언어로 상담 가능한 프로필이 먼저 표시됩니다.','모든 보험 상담사'],
- en:['Directory','Insurance','Explore by topic','Questions and answers','Sources','Advisors and companies','Service languages','View profile','Use this guide to prepare for a consultation. Check the policy for coverage and exclusions.','Profiles offering service in your selected language appear first.','All insurance advisors'],
- zh:['服务目录','保险','选择主题','常见问题','参考资料','顾问与公司','服务语言','查看详情','本指南供咨询前参考。保障范围和免责条款以保险合同为准。','优先显示提供所选语言服务的顾问。','全部保险顾问']
+ ru:['Справочник','Страхование','Выберите тему','Вопросы и ответы','Источники','Специалисты','Языки обслуживания','Открыть профиль','Информация для подготовки к консультации. Уточняйте покрытие и исключения в договоре.','Сначала показаны профили с выбранным языком обслуживания.','Все специалисты по страхованию'],
+ ko:['생활 정보','보험','주제 선택','자주 묻는 질문','참고 자료','상담사','상담 언어','프로필 보기','상담 준비를 위한 안내입니다. 보장 범위와 면책 사항은 약관에서 확인하세요.','선택한 언어로 상담 가능한 프로필이 먼저 표시됩니다.','모든 보험 상담사'],
+ en:['Directory','Insurance','Explore by topic','Questions and answers','Sources','Advisors','Service languages','View profile','Use this guide to prepare for a consultation. Check the policy for coverage and exclusions.','Profiles offering service in your selected language appear first.','All insurance advisors'],
+ zh:['服务目录','保险','选择主题','常见问题','参考资料','顾问','服务语言','查看详情','本指南供咨询前参考。保障范围和免责条款以保险合同为准。','优先显示提供所选语言服务的顾问。','全部保险顾问']
 };
 // Heading, summary and two question/answer pairs for each guide.
 export const guides: Record<Lang,Record<Topic,[string,string,string,string,string,string]>> = {
@@ -44,7 +44,7 @@ ko:{
  foreigners:['외국인을 위한 한국 보험 안내','입국 후 건강보험 자격과 가족의 가입 조건을 확인하는 방법입니다.',
  '공단에 무엇을 문의하나요?','체류 자격, 입국일과 입사일을 준비하세요. 직장가입자 또는 지역가입자 여부, 자격 취득일과 보험료 확인 방법을 문의하세요.',
  '가족도 함께 가입할 수 있나요?','가족별 피부양자 요건과 가족관계 증빙 서류의 번역 및 인증 요건을 확인하세요. 민간보험은 가족별 가입 조건을 따로 요청하세요.'],
- 'russian-agents':['한국의 러시아어 보험 상담사','러시아어 상담이 가능하다고 표시한 업체와 상담사입니다. 지역과 연락 방법을 비교하세요.',
+ 'russian-agents':['한국의 러시아어 보험 상담사','러시아어 상담이 가능하다고 표시한 상담사입니다. 지역과 연락 방법을 비교하세요.',
  '첫 문의는 어떻게 하나요?','“러시아어 상담을 원합니다. 어떤 보험사 상품을 취급하시나요? 견적과 한국어 약관을 러시아어 설명과 함께 받을 수 있을까요?”',
  '상담 내용을 어떻게 확인하나요?','지급 사유, 면책 사항, 갱신 조건을 한국어 약관에서 표시해 달라고 하세요. 보험금 청구 지원 여부도 확인하세요.'],
  car:['한국 자동차보험 가입 안내','차량 구입 전 의무보험과 운전자 범위, 보장 한도를 확인하세요.',

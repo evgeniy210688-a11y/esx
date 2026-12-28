@@ -5,7 +5,7 @@ import Image from 'next/image';
 import {siteOrigin, publicPageMetadata} from '@/lib/site-seo';
 import {serviceProfilePath} from '@/lib/service-profile-path';
 import {companyPhotos} from '@/lib/service-media';
-import type {ServiceListing} from '@/lib/service-directory';
+import {isPersonalListing,type ServiceListing} from '@/lib/service-directory';
 import {guidePath, guides, languages, languageNames, topics, ui, vocabulary, type Lang, type Topic} from './content';
 import Advisors from './Advisors';
 import styles from './guide.module.css';
@@ -34,7 +34,7 @@ export function insuranceMetadata(lang:Lang,topic:Topic){
 export default function Guide({lang,topic,listings}:{lang:Lang;topic:Topic;listings:ServiceListing[]}){
  const [title,summary,q1,a1,q2,a2]=guides[lang][topic];
  const t=ui[lang],url=siteOrigin+guidePath(lang,topic);
- const people=listings.filter(x=>topic==='overview'||(topic==='russian-agents'?x.service_languages.includes('ru'):matchers[topic].test(x.description)))
+ const people=listings.filter(isPersonalListing).filter(x=>topic==='overview'||(topic==='russian-agents'?x.service_languages.includes('ru'):matchers[topic].test(x.description)))
    .sort((a,b)=>Number(b.service_languages.includes(lang))-Number(a.service_languages.includes(lang)))
    .map(x=>({id:x.id,role:specialistDisplayRole(x,lang,preparedTranslations[translationKey(lang,x)]),name:x.name,city:x.city,langs:x.service_languages,href:serviceProfilePath(x.id),photo:companyPhotos(x)[0] || ''}));
  const refs=topic==='car'?[sources.car,sources.terms]:topic==='medical'?[sources.benefits,sources.terms]:topic==='russian-agents'||topic==='cancer'?[sources.terms]:[sources.nhis,sources.terms];
