@@ -39,6 +39,7 @@ import './services-mobile.css';
 import ServiceFilterPicker from './ServiceFilterPicker';
 import ServicesBackToTop from './ServicesBackToTop';
 import DirectoryBanner from './DirectoryBanner';
+import DirectoryLinks from './DirectoryLinks';
 import DirectoryArticle from './DirectoryArticle';
 import { interfaceLanguages, serviceLabels, type InterfaceLanguage } from './serviceLabels';
 import { socialNetworks, validSocialLinks } from '@/lib/service-socials';
@@ -679,7 +680,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
     </Link>}
     <DirectoryArticle language={language} />
     <aside className="services-business"><h2>{t[31]}</h2><p>{t[32]}</p><RegistrationLink language={language} /></aside>
-    </main><footer className="services-footer"><p className="services-footer-slogan">{{kk:'Біз іздейміз, сіз таңдайсыз.',km:'យើងស្វែងរក អ្នកជ្រើសរើស។',ru:'Мы ищем — вы просто выбираете.',en:'We search — you simply choose.',ko:'저희가 찾고, 여러분은 선택만 하세요.',uz:'Biz izlaymiz — siz faqat tanlaysiz.',zh:'我们寻找，您只需选择。',vi:'Chúng tôi tìm kiếm — bạn chỉ cần lựa chọn.',tr:'Biz arıyoruz — siz sadece seçiyorsunuz.'}[language]}</p>ESX · {t[34]}<LegalLinks language={language} /><p className="trademark-notice">{trademarkNotice[language]}</p><p className="services-footer-description">{t[6]}</p></footer><ServicesBackToTop language={language} />
+    </main><footer className="services-footer directory-bottom"><DirectoryLinks lang={language} mobile={mobile}/><p className="services-footer-slogan">{{kk:'Біз іздейміз, сіз таңдайсыз.',km:'យើងស្វែងរក អ្នកជ្រើសរើស។',ru:'Мы ищем — вы просто выбираете.',en:'We search — you simply choose.',ko:'저희가 찾고, 여러분은 선택만 하세요.',uz:'Biz izlaymiz — siz faqat tanlaysiz.',zh:'我们寻找，您只需选择。',vi:'Chúng tôi tìm kiếm — bạn chỉ cần lựa chọn.',tr:'Biz arıyoruz — siz sadece seçiyorsunuz.'}[language]}</p>ESX · {t[34]}<LegalLinks language={language} /><p className="trademark-notice">{trademarkNotice[language]}</p><p className="services-footer-description">{t[6]}</p></footer><ServicesBackToTop language={language} />
     {mobile && <MobileNavigation lang={language} onSearch={() => revealSearch.current?.()}/>}
   </div>;
 }
