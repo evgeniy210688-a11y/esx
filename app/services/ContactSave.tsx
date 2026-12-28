@@ -15,14 +15,14 @@ export default function ContactSave({data,language}:{data:ServiceListing;languag
   const label=labels[language];
   const href='/api/services/contact/'+encodeURIComponent(data.id)+'/contact.vcf';
   return <div className={styles.row}>
-    <a href={href}>{label}</a>
-    <button type="button" aria-label={'QR · '+data.name} onClick={()=>{setOpen(true);dialog.current?.showModal()}}>QR</button>
+    <a data-contact-save={data.id} href={href}>{label}</a>
+    <button data-contact-qr={data.id} type="button" aria-label={'QR · '+data.name} onClick={()=>{setOpen(true);dialog.current?.showModal()}}>QR</button>
     <dialog ref={dialog} aria-label={data.name} onClose={()=>setOpen(false)} onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close()}}>
       <button type="button" aria-label="Close" onClick={()=>dialog.current?.close()}>×</button>
       <strong>{data.name}</strong>
       {open && <><svg width="0" height="0" aria-hidden="true"><defs><linearGradient id={id} x2="100%" y2="100%"><stop stopColor="#0536b4"/><stop offset="1" stopColor="#6512aa"/></linearGradient></defs></svg>
       <QRCodeSVG value={new TextEncoder().encode(value).length>320?card(data,true):value} size={320} level="H" marginSize={4} fgColor={'url(#'+id+')'} imageSettings={{src:'/esx-wordmark-color.png',width:50,height:20,excavate:true}}/></>}
-      <a href={href}>{label}</a>
+      <a data-contact-save={data.id} href={href}>{label}</a>
     </dialog>
   </div>
 }

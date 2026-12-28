@@ -55,7 +55,7 @@ export default function DirectoryBanner({ language }: { language: InterfaceLangu
     <Image src={'/services/' + file + (file === 'billiards-banner' ? '.webp' : '.png')} alt="" fill sizes="(min-width: 782px) 750px, calc(100vw - 32px)" loading="eager" draggable={false} />
   );
   return (
-    <Link className={styles.banner} href={serviceProfilePath(current.id)} prefetch={false}
+    <Link data-banner-id={current.id} className={styles.banner} href={serviceProfilePath(current.id)} prefetch={false}
       style={{ '--fade-duration': fadeMs + 'ms' } as CSSProperties}
       lang={locale} aria-label={[current.name, ...copy[current.key]].filter(Boolean).join(' · ')}
       onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}

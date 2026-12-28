@@ -1,5 +1,6 @@
 'use client';
 
+import { trackDirectoryClick } from './directory-events';
 import Script from 'next/script';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
@@ -27,6 +28,10 @@ function safeUrl(value: string): string {
 
 export default function GoogleAnalytics() {
   const pathname = usePathname();
+  useEffect(() => {
+    document.addEventListener('click', trackDirectoryClick, true);
+    return () => document.removeEventListener('click', trackDirectoryClick, true);
+  }, []);
   const previous = useRef<string | null>(null);
   useEffect(() => {
     if (location.hostname !== 'www.88esx.com' && location.hostname !== '88esx.com') return;

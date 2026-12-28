@@ -1,5 +1,6 @@
 'use client';
 
+import { trackDirectoryEvent } from '../directory-events';
 import { useEffect, useState } from 'react';
 
 const key = 'esx-saved-services';
@@ -29,6 +30,7 @@ export function useSavedServices() {
   function bookmark(id: string) {
     const next = saved.includes(id) ? saved.filter(value => value !== id) : [...saved, id];
     setSaved(next);
+    trackDirectoryEvent(next.includes(id) ? 'favorite_add' : 'favorite_remove', id);
     try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* Keep in memory when storage is unavailable. */ }
   }
 
