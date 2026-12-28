@@ -227,11 +227,16 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
 
 
     let cycleWidth = 0;
-    let resumeAt = performance.now() + 2500;
-    let previous = 0;
-    let autoPosition: number | null = null;
+    const holdMs = 4000;
+    const slideMs = 800;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let timer = 0;
     let frame = 0;
-    const pause = () => { resumeAt = performance.now() + 1000; };
+    const pause = () => {
+      window.clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      timer = window.setTimeout(advance, holdMs);
+    };
     let touchInput = false;
     const onTouch = () => { touchInput = true; };
     const onKey = () => { touchInput = false; };
@@ -245,7 +250,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
       if (Math.abs(offset) < 0.5) return;
       track.scrollLeft += offset;
       startScroll += offset;
-      if (autoPosition !== null) autoPosition += offset;
+
     };
     const measure = () => {
       const groups = track.querySelectorAll<HTMLElement>('.services-category-group');
@@ -257,7 +262,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
         const relative = cycleWidth ? track.scrollLeft % cycleWidth : 0;
         cycleWidth = measured;
         track.scrollLeft = cycleWidth + relative;
-        autoPosition = null;
+        pause();
       }
     };
     const observer = new ResizeObserver(measure);
@@ -301,20 +306,27 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
     const click = (event: MouseEvent) => {
       if (dragged && event.detail !== 0) { event.preventDefault(); event.stopPropagation(); dragged = false; }
     };
-    const animate = (now: number) => {
-      const elapsed = previous ? Math.min(now - previous, 50) : 0;
-      previous = now;
+    const blocked = () => reducedMotion.matches || document.hidden || nativeTouch.isActive()
+      || track.dataset.arrowHeld || pointer !== null || (!touchInput && region.querySelector(':focus-visible'));
+    function advance() {
+      if (!track || !firstGroup || !cycleWidth || blocked()) return pause();
       normalizeScroll();
-      if (!nativeTouch.isActive() && !track.dataset.arrowHeld && !document.hidden && (touchInput || !region.querySelector(':focus-visible')) && pointer === null && now > resumeAt && cycleWidth > 0) {
-
-
-        autoPosition = wrapPosition((autoPosition ?? track.scrollLeft) + elapsed * 0.035);
-        track.scrollLeft = autoPosition;
-      }
-      else { autoPosition = null; }
-      frame = requestAnimationFrame(animate);
-    };
-
+      const start = track.scrollLeft;
+      const step = cycleWidth / firstGroup.childElementCount;
+      if (!Number.isFinite(step)) return pause();
+      // Settle on a tile boundary even after a partial swipe.
+      const distance = (Math.round(start / step) + 1) * step - start;
+      const began = performance.now();
+      const slide = (now: number) => {
+        if (blocked()) return pause();
+        const progress = Math.min(1, Math.max(0, (now - began) / slideMs));
+        track.scrollLeft = wrapPosition(start + distance * (1 - Math.cos(Math.PI * progress)) / 2);
+        if (progress < 1) frame = requestAnimationFrame(slide);
+        else pause();
+      };
+      frame = requestAnimationFrame(slide);
+    }
+    document.addEventListener('visibilitychange', pause);
     window.addEventListener('blur', resetPointer);
     region.addEventListener('touchstart', onTouch, { passive: true });
     region.addEventListener('keydown', onKey);
@@ -329,8 +341,10 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
     track.addEventListener('lostpointercapture', end);
     track.addEventListener('click', click, true);
     track.addEventListener('wheel', pause, { passive: true });
-    frame = requestAnimationFrame(animate);
+    pause();
     return () => {
+      document.removeEventListener('visibilitychange', pause);
+      window.clearTimeout(timer);
       cancelAnimationFrame(frame);
       nativeTouch.dispose();
       observer.disconnect();

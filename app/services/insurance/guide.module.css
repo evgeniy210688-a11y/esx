@@ -83,3 +83,17 @@
  .cards p,.cards small{font-size:12px}
  .cards article button{width:34px;height:34px}
 }
+.credit{margin:32px 0;background:white;border-radius:28px;box-shadow:0 8px 32px #182d6810}
+.credit summary{cursor:pointer;position:relative;display:grid;grid-template-columns:1fr 46%;align-items:center;gap:16px;padding:24px 5%;list-style:none}
+.credit summary::-webkit-details-marker{display:none}
+.credit summary span{color:#394968;line-height:1.45;max-width:42ch}
+.credit small{color:#5142be;font-weight:700}
+.credit strong{display:block;color:#101f41;letter-spacing:-.035em;font-size:clamp(25px,3vw,36px);line-height:1.12;margin:10px 0 16px;text-wrap:balance}
+.credit img{width:100%;height:auto}
+.credit i{position:absolute;right:16px;bottom:16px;background:#e9ecf4;color:#394968;border-radius:50%;width:36px;text-align:center;font:26px/36px Arial}
+.credit[open] i{transform:rotate(45deg)}
+.credit article{padding:8px 5% 32px;border-top:1px solid #e3e9f5}
+.credit blockquote{background:linear-gradient(110deg,#e6f5ff,#f7edff);border-radius:16px;padding:18px;margin:20px 0;max-width:76ch}
+.credit b{display:block;margin:4px 0}
+.credit footer{margin-top:24px;font-size:14px}
+@media(max-width:720px){.credit summary{grid-template-columns:1fr;padding:26px 22px 38px}.credit article{padding:4px 22px 28px}}
