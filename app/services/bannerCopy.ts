@@ -1,9 +1,9 @@
 type Copy = [headline: string, service: string, detail?: string, level?: string];
-type Campaign = 'doberman' | 'host' | 'visa' | 'pool' | 'flowers' | 'park' | 'moto' | 'elina';
+type Campaign = 'klondike' | 'host' | 'visa' | 'pool' | 'flowers' | 'park' | 'moto' | 'elina';
 
 export const bannerCopy: Record<'ru' | 'ko' | 'en' | 'zh', Record<Campaign, Copy>> = {
   ru: {
-    doberman: ["DOBERMAN","Русский бильярд","Паран · Ежедневно с 12:00"],
+    klondike: ["KLONDIKE","Бильярдный клуб","Хвасонг · Паран"],
     elina: ['Элина', 'Страховой агент в Корее'],
     moto: ['Виталий', 'Продажа и экспорт', 'мотоциклов из Кореи'],
     park: ['Екатерина Пак', 'Медицинский координатор', 'Русско-корейский перевод', 'Корейский язык — 5-й гып'],
@@ -13,7 +13,7 @@ export const bannerCopy: Record<'ru' | 'ko' | 'en' | 'zh', Record<Campaign, Copy
     flowers: ['Цветы в Ансане', 'Авторские букеты'],
   },
   en: {
-    doberman: ["DOBERMAN","Russian billiards","Baran · Daily from 12:00"],
+    klondike: ["KLONDIKE","Billiard club","Hwaseong · Baran"],
     elina: ['Elina', 'Insurance agent in Korea'],
     moto: ['Vitaliy', 'Motorcycle sales', '& export from Korea'],
     park: ['Yekaterina Park', 'Medical coordinator', 'Russian–Korean interpreter', 'Korean · Level 5'],
@@ -23,7 +23,7 @@ export const bannerCopy: Record<'ru' | 'ko' | 'en' | 'zh', Record<Campaign, Copy
     flowers: ['Flowers in Ansan', 'Custom bouquets'],
   },
   ko: {
-    doberman: ["DOBERMAN","러시아 당구","화성 발안 · 매일 12:00부터"],
+    klondike: ["KLONDIKE","당구 클럽","화성 · 발안"],
     elina: ['엘리나', '한국 보험설계사'],
     moto: ['비탈리', '한국 오토바이', '판매 및 수출'],
     park: ['예카테리나 박', '의료 코디네이터', '러시아어 ↔ 한국어 통번역', '한국어 5급'],
@@ -33,7 +33,7 @@ export const bannerCopy: Record<'ru' | 'ko' | 'en' | 'zh', Record<Campaign, Copy
     flowers: ['안산 꽃집', '맞춤 꽃다발'],
   },
   zh: {
-    doberman: ["DOBERMAN","俄式台球","华城发安 · 每天12点起"],
+    klondike: ["KLONDIKE","台球俱乐部","华城 · 发安"],
     elina: ['埃莉娜', '韩国保险代理人'],
     moto: ['维塔利', '韩国摩托车', '销售与出口'],
     park: ['叶卡捷琳娜·朴', '医疗协调员', '俄韩双语翻译', '韩语 5 级'],
