@@ -2,6 +2,20 @@ import Image from 'next/image';
 import type {Lang} from './content';
 import styles from './guide.module.css';
 
+const issuers = [
+ ['Samsung Card','삼성카드','https://www.samsungcard.com/'],
+ ['Shinhan Card','신한카드','https://www.shinhancard.com/'],
+ ['Hyundai Card','현대카드','https://www.hyundaicard.com/'],
+ ['KB Kookmin Card','KB국민카드','https://card.kbcard.com/'],
+ ['Lotte Card','롯데카드','https://www.lottecard.co.kr/'],
+ ['Hana Card','하나카드','https://www.hanacard.co.kr/'],
+];
+const issuerText = {
+ ru:['Кто выпускает кредитные карты в Корее','На официальных сайтах компаний можно сравнить карты. Перед подачей заявки уточните требования к иностранным гражданам и список документов.','Источники'],
+ en:['Credit card issuers in Korea','Compare cards on the issuers’ websites. Before applying, check eligibility and required documents for foreign residents.','Sources'],
+ ko:['한국의 신용카드 발급사','카드사 공식 사이트에서 상품을 비교하세요. 신청 전에 외국인 발급 요건과 제출 서류를 확인하세요.','참고 자료'],
+ zh:['韩国信用卡发卡机构','可在各发卡机构的官网比较卡种。申请前请确认外国居民的申请条件和所需材料。','资料来源']
+};
 const copy={
  ru:['Деньги в Корее','Чем удобна кредитная карта в Корее?','Как разделить крупную покупку на несколько платежей и понять, окупятся ли скидки.','Холодильник за 600 000 вон','Если магазин и ваша карта предлагают три месяца без процентов и комиссий, вы заплатите по 200 000 вон в месяц. На кассе 일시불 означает оплату одной суммой, 할부 — рассрочку. Проверьте, что именно для вашей карты и выбранного срока указано 무이자 할부. Обычная рассрочка может стоить дороже.','Можно ли по этой карте оформить рассрочку на три месяца без процентов?','Скидки на привычные покупки','Одни карты дают скидки в кафе и круглосуточных магазинах, другие — при оплате связи. Посмотрите, где вы чаще всего платите. Проверьте минимальную сумму трат за прошлый месяц (전월 실적) и месячный лимит скидки (할인 한도).','Сколько останется после оплаты обслуживания?','Если экономить по 3 000 вон каждый месяц, за год получится 36 000 вон. При годовой плате (연회비) 20 000 вон останется 16 000 вон экономии, если нет других комиссий. Это пример расчёта. Перед покупкой проверьте дату списания и сумму к оплате.','Условия рассрочки','Пример тарифов'],
  en:['Money in Korea','What makes a credit card useful in Korea?','Split a large purchase into payments and see whether everyday discounts cover the annual fee.','A ₩600,000 refrigerator','If your card and the store offer three months with no interest or fees, you pay ₩200,000 a month. At checkout, 일시불 means a single payment and 할부 means instalments. Check that 무이자 할부 applies to your card and chosen term. Regular instalments may cost extra.','Can I pay with this card in three interest-free instalments?','Discounts on everyday spending','Some cards offer café and convenience store discounts, others reduce your phone bill. Check eligible merchants, the previous month’s spending requirement (전월 실적) and monthly discount cap (할인 한도).','Do the savings cover the fee?','Saving ₩3,000 each month adds up to ₩36,000 a year. With a ₩20,000 annual fee (연회비), that leaves ₩16,000 before any other charges. This is an example. Check the payment date and amount due before buying.','Instalment terms','Example fees'],
@@ -20,7 +34,17 @@ export default function CreditArticle({lang}:{lang:Lang}){
    <blockquote>{lang==='ko'&&phrase}<b lang="ko">이 카드로 3개월 무이자 할부가 되나요?</b>{lang!=='ko'&&phrase}</blockquote>
    <h3>{discounts}</h3><p>{conditions}</p>
    <h3>{fee}</h3><p>{math}</p>
-   <footer>Shinhan Card · <a href="https://www.shinhancard.com/pconts/html/benefit/info/CONFM50046/CONFM50046R01.html">{terms} ↗</a><a href="https://www.shinhancard.com/pconts/html/card/apply/credit/1187937_2207.html">{rates} ↗</a></footer>
+   <h3>{issuerText[lang][0]}</h3>
+   <p>{issuerText[lang][1]}</p>
+   <ul className={styles.issuers}>
+    {issuers.map(([name,korean,url])=><li key={url}>
+     <a href={url} target="_blank" rel="noopener noreferrer">
+      <span>{lang==='ko'?korean:name}<small lang={lang==='ko'?'en':'ko'}>{lang==='ko'?name:korean}</small></span>
+      <span aria-hidden="true">↗</span>
+     </a>
+    </li>)}
+   </ul>
+   <footer>{issuerText[lang][2]} · Shinhan Card · <a href="https://www.shinhancard.com/pconts/html/benefit/info/CONFM50046/CONFM50046R01.html">{terms} ↗</a><a href="https://www.shinhancard.com/pconts/html/card/apply/credit/1187937_2207.html">{rates} ↗</a></footer>
   </article>
  </details>
 }

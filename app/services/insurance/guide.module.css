@@ -3,7 +3,7 @@
 .page header,.page nav,.filters,.page footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .page header{justify-content:space-between;padding:22px 0;border-bottom:1px solid #dce4f0}
 .page header nav{gap:2px}
-.page header nav a{padding:9px;border-radius:12px;font-size:13px;font-weight:bold}
+.page header nav a{display:flex;align-items:center;gap:5px;padding:9px;border-radius:12px;font-size:13px;font-weight:bold}
 .page header nav [aria-current],.hero a{background:#2055d9;color:white}
 .page a:hover,.page button:hover{text-decoration:underline}
 .crumb{font-size:14px;margin:22px 0;color:#385589}
@@ -34,7 +34,7 @@
 @media(max-width:920px){.page .topics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){
  .page{padding-inline:16px}
- .page header img{width:76px}
+ .page header>a img{width:76px}
  .hero,.page .topics{grid-template-columns:minmax(0,1fr)}
  .hero{border-radius:24px}
  .art{width:100%;aspect-ratio:1.75;grid-template-rows:minmax(0,1fr)}
@@ -104,3 +104,20 @@
 .up:hover{background:#2745bb}
 @media(max-width:800px){.up{right:15px;bottom:calc(92px + env(safe-area-inset-bottom))}}
 @media(max-width:800px){.page + :global(.directory-bottom){padding-right:78px}}
+.issuers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px;margin:20px 0 0;padding:0;list-style:none}
+.issuers a{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;background:#f4f7ff;border:1px solid #dbe3fa;border-radius:16px;color:#183b83;font-weight:700}
+.issuers a:is(:hover,:focus-visible){background:#eceaff;border-color:#7664d5}
+.issuers a small{display:block;color:#51628a;font-weight:400}
+.issuers a span:last-child{color:#5543c1;font-size:20px}
+.veil{position:fixed;inset:0;z-index:51;background:#f6f8fc;opacity:0;pointer-events:none}
+.page header nav img{width:20px;height:14px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px #12204b14}
+@media(max-width:480px){
+ .page header{gap:4px}
+ .page header nav a{padding:11px 5px;font-size:12px;gap:4px}
+ .page header nav img{width:18px;height:12px}
+}
+@media(max-width:355px){
+ .page header>a img{width:60px}
+ .page header nav a{gap:3px;padding-inline:3px}
+ .page header nav img{width:16px;height:11px}
+}
