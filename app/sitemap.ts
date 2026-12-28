@@ -1,3 +1,4 @@
+import {guidePath,languages,topics} from './services/insurance/content';
 import { directoryTopics } from '@/lib/directory-topics';
 import type { MetadataRoute } from 'next';
 import { siteOrigin } from '@/lib/site-seo';
@@ -11,7 +12,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = ['/', '/services', '/ru/services', '/ko/services', '/en/services', '/zh/services', '/about', '/contact', '/advertising', '/korea', '/legal'];
   return [
     ...pages.map(path => ({ url: siteOrigin + path })),
-    ...directoryTopics.map(topic => ({ url: siteOrigin + '/services/category/' + topic.slug })),
+    ...topics.flatMap(topic=>languages.map(lang=>({
+      url: siteOrigin+guidePath(lang,topic),
+      alternates: {languages:Object.fromEntries(languages.map(l=>[l,siteOrigin+guidePath(l,topic)]))},
+    }))),
+    ...directoryTopics.filter(topic=>topic.slug!=='insurance').map(topic => ({ url: siteOrigin + '/services/category/' + topic.slug })),
     ...publishedServices.map(listing => ({ url: siteOrigin + serviceProfilePath(listing.id) })),
   ];
 }

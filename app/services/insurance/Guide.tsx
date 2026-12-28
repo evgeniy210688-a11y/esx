@@ -1,0 +1,65 @@
+import {specialistDisplayRole} from '@/lib/specialist-role';
+import {preparedTranslations,translationKey} from '@/lib/service-translations';
+import Link from 'next/link';
+import Image from 'next/image';
+import {siteOrigin, publicPageMetadata} from '@/lib/site-seo';
+import {serviceProfilePath} from '@/lib/service-profile-path';
+import {companyPhotos} from '@/lib/service-media';
+import type {ServiceListing} from '@/lib/service-directory';
+import {guidePath, guides, languages, languageNames, topics, ui, vocabulary, type Lang, type Topic} from './content';
+import Advisors from './Advisors';
+import styles from './guide.module.css';
+
+const sources = {
+ nhis:['NHIS · 외국인','https://www.nhis.or.kr/english/wbheaa02900m01.do'],
+ benefits:['NHIS · Insurance benefits','https://www.nhis.or.kr/english/wbheaa02600m01.do'],
+ terms:['Easy Law · 보험가입 시 확인사항','https://m.easylaw.go.kr/MOB/CsmInfoRetrieve.laf?ccfNo=2&cciNo=1&cnpClsNo=2&csmSeq=2588'],
+ car:['Easy Law · 자동차보험','https://m.easylaw.go.kr/MOB/CsmInfoRetrieve.laf?ccfNo=1&cciNo=1&cnpClsNo=3&csmSeq=675']
+};
+const art={overview:0,medical:1,foreigners:10,'russian-agents':2,car:11,children:5,cancer:4};
+const matchers = {
+ medical:/медицин|здоров|лечени|의료|건강/i,
+ foreigners:/иностран|мигрант|외국인/i,
+ car:/автострах|автомобил|машин[ыу]|자동차/i,
+ children:/детей|детск|реб[её]н|어린이/i,
+ cancer:/онкол|рака(?:[^а-яё]|$)|раковых|암보험/i
+};
+export function insuranceMetadata(lang:Lang,topic:Topic){
+ const [title,summary]=guides[lang][topic];
+ const path=guidePath(lang,topic);
+ const alternates=Object.fromEntries(languages.map(l=>[l,siteOrigin+guidePath(l,topic)]));
+ return {...publicPageMetadata(path,title+' | ESX',summary),alternates:{canonical:siteOrigin+path,languages:{...alternates,'x-default':alternates.ru}}};
+}
+
+export default function Guide({lang,topic,listings}:{lang:Lang;topic:Topic;listings:ServiceListing[]}){
+ const [title,summary,q1,a1,q2,a2]=guides[lang][topic];
+ const t=ui[lang],url=siteOrigin+guidePath(lang,topic);
+ const people=listings.filter(x=>topic==='overview'||(topic==='russian-agents'?x.service_languages.includes('ru'):matchers[topic].test(x.description)))
+   .sort((a,b)=>Number(b.service_languages.includes(lang))-Number(a.service_languages.includes(lang)))
+   .map(x=>({id:x.id,role:specialistDisplayRole(x,lang,preparedTranslations[translationKey(lang,x)]),name:x.name,city:x.city,langs:x.service_languages,href:serviceProfilePath(x.id),photo:companyPhotos(x)[0] || ''}));
+ const refs=topic==='car'?[sources.car,sources.terms]:topic==='medical'?[sources.benefits,sources.terms]:topic==='russian-agents'||topic==='cancer'?[sources.terms]:[sources.nhis,sources.terms];
+ const schema={'@context':'https://schema.org','@type':'CollectionPage',name:title,description:summary,url,inLanguage:lang,
+   mainEntity:{'@type':'ItemList',numberOfItems:people.length,itemListElement:people.map((p,i)=>({'@type':'ListItem',position:i+1,name:p.name,url:siteOrigin+p.href}))}};
+ const index=art[topic];
+ return <main lang={lang} className={styles.page}>
+  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,'\\u003c')}}/>
+  <div className={styles.wrap}>
+    <header><Link href="/" aria-label="ESX"><Image unoptimized src="/esx-wordmark-color.png" alt="ESX" width={94} height={38}/></Link>
+      <nav>{languages.map(l=><Link key={l} lang={l} aria-label={languageNames[l]} hrefLang={l} prefetch={false} aria-current={l===lang?'page':undefined} href={guidePath(l,topic)}>{l==='ko'?'KR':l.toUpperCase()}</Link>)}</nav>
+    </header>
+    <nav className={styles.crumb}><Link href={'/'+lang+'/services'}>← {t[0]}</Link> / <Link href={guidePath(lang,'overview')}>{t[1]}</Link></nav>
+    <section className={styles.hero}>
+      <div><h1>{title}</h1><p>{summary}</p><a href="#advisors">{t[5]} ↓</a></div>
+      <div aria-hidden="true" className={styles.art}><div style={{backgroundPosition:(index%4*100/3)+'% '+Math.floor(index/4)*50+'%'}}/></div>
+    </section>
+    <h2>{t[2]}</h2>
+    <nav className={styles.topics}>{topics.filter(k=>k!==topic).map((k,i)=><Link href={guidePath(lang,k)} prefetch={false} key={k}><small>0{i+1}</small>{guides[lang][k][0]}<span>↗</span></Link>)}</nav>
+    <section className={styles.qa}><h2>{t[3]}</h2>{[[q1,a1],[q2,a2]].map(([q,a])=><div key={q}><h3>{q}</h3><p>{a}</p></div>)}
+    <dl className={styles.terms}>{vocabulary[topic].map(([term,...definitions])=><div key={term}><dt lang="ko">{term}</dt><dd>{definitions[languages.indexOf(lang)]}</dd></div>)}</dl>
+    <p>{t[8]}</p><footer>{t[4]} · {refs.map(([label,href])=><a key={href} href={href} target="_blank" rel="noopener noreferrer">{label} ↗</a>)}</footer></section>
+    <section id="advisors">
+    <Advisors lang={lang} people={people}/>
+    {topic!=='overview'&&<Link className={styles.all} href={guidePath(lang,'overview')+'#advisors'}>{t[10]} →</Link>}</section>
+  </div>
+ </main>
+}

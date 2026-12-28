@@ -1,0 +1,85 @@
+.page{background:#f6f8fc;color:#101f41;min-height:100dvh;font:16px/1.6 Arial,sans-serif;padding:0 20px 140px;overflow-wrap:anywhere}
+.wrap{max-width:1100px;margin:auto}
+.page header,.page nav,.filters,.page footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.page header{justify-content:space-between;padding:22px 0;border-bottom:1px solid #dce4f0}
+.page header nav{gap:2px}
+.page header nav a{padding:9px;border-radius:12px;font-size:13px;font-weight:bold}
+.page header nav [aria-current],.hero a{background:#2055d9;color:white}
+.page a:hover,.page button:hover{text-decoration:underline}
+.crumb{font-size:14px;margin:22px 0;color:#385589}
+.hero{display:grid;grid-template-columns:1.55fr 1fr;overflow:hidden;border-radius:32px;background:linear-gradient(120deg,#e0f3ff,#f2ebff 50%,#ffe5f4)}
+.hero>div:first-child{padding:clamp(26px,4vw,54px);align-self:center}
+.art{overflow:hidden;display:grid;align-items:center;min-width:0}
+.art>div{width:100%;background:url(/services/viktoria-topics.webp) no-repeat;background-size:400% 300%;aspect-ratio:1;align-self:center}
+.hero a,.all{display:inline-block;margin-top:22px;padding:13px 20px;border-radius:16px;font-weight:bold;font-size:15px}
+.hero a{background:linear-gradient(115deg,#1857d8,#6631c7)}
+.page h1,.page h2,.page h3{font-weight:700;line-height:1.15;letter-spacing:-.035em;text-wrap:balance}
+.page h1{font-size:clamp(34px,4vw,53px);margin-bottom:18px}
+.page h2{font-size:clamp(26px,3vw,36px);margin:52px 0 22px}
+.page h3{font-size:21px;margin:22px 0 10px}
+.page p{color:#415575;max-width:76ch}
+.page .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.topics a{display:flex;align-items:center;gap:14px;background:#fff;border-radius:20px;padding:20px;border:1px solid #dee6f4;font-weight:600;line-height:1.35;height:100%}
+.topics small,.topics span,.filters button,.all,.page footer a{color:#2455c5}
+.topics span{margin-left:auto}
+.qa{background:#fff;margin-top:50px;border-radius:28px;padding:clamp(22px,4vw,44px)}
+.qa h2{margin-top:0}
+.qa>div{padding-bottom:22px;border-bottom:1px solid #e5eaf3}
+.qa>p,.page footer{font-size:14px;margin-top:18px}
+.page footer a{text-decoration:underline}
+.filters select{padding:12px;border-radius:13px;background:white;border:1px solid #cddbf4;max-width:100%;min-width:0}
+.filters button{cursor:pointer}
+.filters{margin-bottom:14px}
+.all{padding-left:0}
+@media(max-width:920px){.page .topics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+ .page{padding-inline:16px}
+ .page header img{width:76px}
+ .hero,.page .topics{grid-template-columns:minmax(0,1fr)}
+ .hero{border-radius:24px}
+ .art{width:100%;aspect-ratio:1.75;grid-template-rows:minmax(0,1fr)}
+ .page .topics{gap:9px}
+ .topics a{padding:15px;border-radius:16px}
+ .filters select{flex:1;font-size:14px}
+ .filters button{width:100%}
+}
+.topics small,.topics span{flex:none;white-space:nowrap}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:22px}
+.terms div{border-radius:16px;background:#f2f6ff;padding:18px}
+.terms dt{color:#2455c5;font-weight:bold;font-size:18px}
+.terms dd{font-size:15px;margin-top:4px}
+.heading{display:flex;align-items:center;gap:14px;margin:52px 0 22px}
+.heading h2{margin:0}
+.heading button{flex:none;width:44px;height:44px;display:grid;place-items:center;border:1px solid #b8cce5;border-radius:11px;background:#eef5ff;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:22px}
+.cards[data-grid=false]{--w:260px;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:14px;padding-inline:calc((100% - var(--w))/2);overscroll-behavior-inline:contain}
+.cards article{position:relative;flex:0 0 100%;scroll-snap-align:center;min-width:0;display:flex;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#4164bb,#372879);color:white}
+.cards article>a{width:100%;aspect-ratio:188/254;min-height:215px;display:flex;align-items:flex-end;position:relative;color:white;text-decoration:none}
+.cards article>a>img,.cards article>a>b{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:grid;place-items:center;font-size:64px;padding-bottom:0}
+.cards article>a>b{padding-bottom:36%}
+.cards a>div{position:relative;width:100%;padding:64px 17px 17px;background:linear-gradient(transparent,#070b1dd9 50%,#070b1df5);line-height:1.3}
+.cards small{font-size:13px}
+.cards h3{margin:6px 0;font-size:22px}
+.cards p{font-size:15px;color:#f3f6ff;margin:0}
+.cards a span{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.cards span img{border-radius:2px;width:20px;height:14px;object-fit:cover}
+.cards article button{position:absolute;top:8px;right:8px;background:#101732a6;color:white;cursor:pointer;border-radius:50%;width:38px;height:38px;display:grid;place-items:center}
+.cards button svg{width:20px;height:20px}
+.cards button[aria-pressed=true]{background:#2654da}
+.cards button[aria-pressed=true] svg{fill:white}
+.cards a:focus-visible{outline:3px solid #75eaff;outline-offset:-4px}
+.gallery :global(.portrait-controls){position:relative;display:flex;align-items:center;justify-content:center;margin-top:6px}
+.gallery button{cursor:pointer;display:grid;place-items:center;height:44px;min-width:24px}
+.gallery button span{display:block;width:8px;height:8px;background:#172340;border-radius:9px}
+.gallery button[aria-current=true] span{width:32px;background:#abb4c7}
+.gallery button[aria-current=true] span:after{content:"";display:block;width:8px;height:8px;border-radius:50%;background:#172340}
+.gallery :global(.portrait-play){position:absolute;right:0;width:36px;height:36px;background:#e2e7f1;border-radius:50%}
+@media(max-width:920px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .cards[data-grid=false]{--w:clamp(164px,min(48vw,46svh),244px)}
+ .cards a>div{padding:48px 11px 13px}
+ .cards h3{font-size:17px}
+ .cards p,.cards small{font-size:12px}
+ .cards article button{width:34px;height:34px}
+}
