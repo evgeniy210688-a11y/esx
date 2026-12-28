@@ -24,7 +24,8 @@ export default function DirectoryLinks({lang,mobile}:{lang:InterfaceLanguage;mob
  ['ESX',[[about,'/about'],[contactLabel[lang],'/contact']]]
  ];
  return <nav className="directory-links" aria-label={'ESX · '+directory}>{groups.map(([title,links])=>{
- const items=links.map(([label,path])=><Link key={path} href={path} prefetch={false}>{label}</Link>);
+ const externalTab=title===insuranceNames[lang]?{target:"_blank",rel:"noopener noreferrer"}:{};
+ const items=links.map(([label,path])=><Link key={path} href={path} {...externalTab} prefetch={false}>{label}</Link>);
  return mobile?<details key={title}><summary>{title}</summary>{items}</details>:<div key={title}><strong>{title}</strong>{items}</div>
  })}</nav>
 }
