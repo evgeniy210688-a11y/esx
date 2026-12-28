@@ -1,0 +1,4 @@
+button.show.show{display:flex;align-items:center;justify-content:center;gap:9px;width:min(100%,420px);margin:8px auto 24px;padding:13px 12px;min-height:48px;border:0;border-radius:16px;background:linear-gradient(110deg,#1754db,#6633c9);color:white;font:600 15px/1.35 Arial,sans-serif;cursor:pointer}
+.show svg{flex:none}
+button.show:active{filter:brightness(.9)}
+@media(min-width:721px){button.show.show{display:none}}

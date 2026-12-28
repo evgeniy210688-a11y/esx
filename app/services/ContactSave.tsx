@@ -1,20 +1,30 @@
 'use client';
 import {useId,useRef,useState} from 'react';
 import {QRCodeSVG} from 'qrcode.react';
+import ContactIcon from './ContactIcon';
+import {companyPhones} from '@/lib/service-media';
 import {card} from '@/lib/contact-vcard';
 import type {ServiceListing} from '@/lib/service-directory';
 import type {InterfaceLanguage} from './serviceLabels';
 import styles from './ContactSave.module.css';
 
+const callLabels = {ru:'Позвонить',ko:'전화하기',en:'Call',zh:'拨打电话',uz:'Qo‘ng‘iroq qilish',tr:'Ara',vi:'Gọi điện',km:'ហៅទូរសព្ទ',kk:'Қоңырау шалу'};
 const labels = {ru:'Добавить контакт',ko:'연락처 추가',en:'Add contact',zh:'添加联系人',uz:'Kontakt qo‘shish',tr:'Kişi ekle',vi:'Thêm liên hệ',km:'បន្ថែមទំនាក់ទំនង',kk:'Контакт қосу'};
 export default function ContactSave({data,language}:{data:ServiceListing;language:InterfaceLanguage}){
   const dialog=useRef<HTMLDialogElement>(null);
   const id='contact'+useId().replace(/[^a-zA-Z0-9]/g,'');
   const [open,setOpen]=useState(false);
+  const phone=companyPhones(data)
+    .filter(p=>p.type!=='fax')
+    .map(p=>p.number.replace(/[ ()-]/g,''))
+    .find(number=>/^\+?\d{3,15}$/.test(number));
   const value=card(data);
   const label=labels[language];
   const href='/api/services/contact/'+encodeURIComponent(data.id)+'/contact.vcf';
   return <div className={styles.row}>
+    {phone&&<a className={styles.call} href={'tel:'+phone} data-contact-id={data.id}>
+      <ContactIcon kind="phone" />{callLabels[language]}
+    </a>}
     <a data-contact-save={data.id} href={href}>{label}</a>
     <button data-contact-qr={data.id} type="button" aria-label={'QR · '+data.name} onClick={()=>{setOpen(true);dialog.current?.showModal()}}>QR</button>
     <dialog ref={dialog} aria-label={data.name} onClose={()=>setOpen(false)} onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close()}}>

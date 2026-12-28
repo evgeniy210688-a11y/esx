@@ -7,3 +7,10 @@
 .row dialog svg{display:block;max-width:100%;height:auto;margin:auto}
 .row dialog strong{display:block;font-size:20px;overflow-wrap:anywhere}
 .row dialog a{color:#2444bd;text-decoration:underline}
+.row.row>a.call{gap:8px;background:linear-gradient(115deg,#04785f,#08716f);color:white}
+.row.row>a.call:hover{background:#056453}
+.row.row>a.call svg{width:19px;height:19px;margin:0;flex:none}
+@media(max-width:540px){
+ .row.row>a.call{flex-basis:100%}
+ .row.row>a,.row.row>button{padding-inline:14px}
+}

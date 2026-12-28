@@ -13,6 +13,7 @@ import { categoryTranslation } from '@/lib/service-category-labels';
 import { preparedTranslations, translationKey } from '@/lib/service-translations';
 import { specialistRole } from '@/lib/service-description';
 import PortraitControls from '../design/PortraitControls';
+import ShowSpecialists from '../design/ShowSpecialists';
 import SpecialistView from './SpecialistView';
 import LanguageGrid from './LanguageGrid';
 import './mobile-home.css';
@@ -145,7 +146,8 @@ function MobileDirectoryHome() {
  })}
  </div>
  {active===1&&!grid&&Math.min(limit,cards.length)>1&&<PortraitControls id="home-cards" lang={lang} count={Math.min(limit,cards.length)}/>}
- {limit<cards.length&&<button className="mh-next" onClick={()=>setLimit(limit+12)}>{w[18]}</button>}
+  {active===1&&cards.length>1&&(!grid||limit<cards.length)&&<ShowSpecialists lang={lang} controls="home-cards" expand={()=>{setGrid(true);setLimit(cards.length)}}/>}
+ {active!==1&&limit<cards.length&&<button className="mh-next" onClick={()=>setLimit(limit+12)}>{w[18]}</button>}
  <MobileNavigation lang={lang} active={active} onGroup={index=>{reset();setGroup(index);window.scrollTo(0,0)}} onSearch={()=>{window.scrollTo(0,0);search.current?.focus()}}/>
  </main>
 }

@@ -1,6 +1,7 @@
 'use client';
 import SpecialistView from '../../design/SpecialistView';
 import PortraitControls from '../../design/PortraitControls';
+import ShowSpecialists from '../../design/ShowSpecialists';
 import {Icon,words} from '../../design/MobileNavigation';
 import {useSavedServices} from '../useSavedServices';
 import {useMobileDirectory} from '../useMobileDirectory';
@@ -56,6 +57,7 @@ export default function Advisors({people,lang}:{people:Person[];lang:Lang}){
    </article>)}
   </div>
   {!grid&&rows.length>1&&<PortraitControls id="insurance-cards" count={rows.length} lang={lang}/>}
+   {mobile&&!grid&&rows.length>1&&<ShowSpecialists lang={lang} controls="insurance-cards" expand={()=>setView(true)}/>}
  </div>
  </>
 }
