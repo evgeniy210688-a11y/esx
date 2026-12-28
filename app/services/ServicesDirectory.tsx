@@ -7,8 +7,6 @@ import { guardCarouselTouch } from '@/lib/carousel-touch';
 import SocialIcon from './tkhay-alina/SocialIcon';
 import ContactIcon from './ContactIcon';
 import CarouselArrow from './CarouselArrow';
-import LegalLinks from '@/app/LegalLinks';
-import { trademarkNotice } from '@/lib/trademark-notice';
 import { useEffect, useRef, useState } from 'react';
 import { preparedTranslations, translationKey, validTranslation, displayTranslation } from '@/lib/service-translations';
 import { loadServiceTranslation } from '@/lib/load-service-translation';
@@ -39,7 +37,7 @@ import './services-mobile.css';
 import ServiceFilterPicker from './ServiceFilterPicker';
 import ServicesBackToTop from './ServicesBackToTop';
 import DirectoryBanner from './DirectoryBanner';
-import DirectoryLinks from './DirectoryLinks';
+import DirectoryFooter from './DirectoryFooter';
 import DirectoryArticle from './DirectoryArticle';
 import { interfaceLanguages, serviceLabels, type InterfaceLanguage } from './serviceLabels';
 import { socialNetworks, validSocialLinks } from '@/lib/service-socials';
@@ -306,7 +304,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
     const click = (event: MouseEvent) => {
       if (dragged && event.detail !== 0) { event.preventDefault(); event.stopPropagation(); dragged = false; }
     };
-    const blocked = () => reducedMotion.matches || document.hidden || nativeTouch.isActive()
+    const blocked = () => document.hidden || nativeTouch.isActive()
       || track.dataset.arrowHeld || pointer !== null || (!touchInput && region.querySelector(':focus-visible'));
     function advance() {
       if (!track || !firstGroup || !cycleWidth || blocked()) return pause();
@@ -316,6 +314,10 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
       if (!Number.isFinite(step)) return pause();
       // Settle on a tile boundary even after a partial swipe.
       const distance = (Math.round(start / step) + 1) * step - start;
+      if (reducedMotion.matches) {
+        track.scrollLeft = wrapPosition(start + distance);
+        return pause();
+      }
       const began = performance.now();
       const slide = (now: number) => {
         if (blocked()) return pause();
@@ -694,7 +696,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
     </Link>}
     <DirectoryArticle language={language} />
     <aside className="services-business"><h2>{t[31]}</h2><p>{t[32]}</p><RegistrationLink language={language} /></aside>
-    </main><footer className="services-footer directory-bottom"><DirectoryLinks lang={language} mobile={mobile}/><p className="services-footer-slogan">{{kk:'Біз іздейміз, сіз таңдайсыз.',km:'យើងស្វែងរក អ្នកជ្រើសរើស។',ru:'Мы ищем — вы просто выбираете.',en:'We search — you simply choose.',ko:'저희가 찾고, 여러분은 선택만 하세요.',uz:'Biz izlaymiz — siz faqat tanlaysiz.',zh:'我们寻找，您只需选择。',vi:'Chúng tôi tìm kiếm — bạn chỉ cần lựa chọn.',tr:'Biz arıyoruz — siz sadece seçiyorsunuz.'}[language]}</p>ESX · {t[34]}<LegalLinks language={language} /><p className="trademark-notice">{trademarkNotice[language]}</p><p className="services-footer-description">{t[6]}</p></footer><ServicesBackToTop language={language} />
+    </main><DirectoryFooter language={language}/><ServicesBackToTop language={language} />
     {mobile && <MobileNavigation lang={language} onSearch={() => revealSearch.current?.()}/>}
   </div>;
 }

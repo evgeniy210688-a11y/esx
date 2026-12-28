@@ -12,7 +12,7 @@ export default function CreditArticle({lang}:{lang:Lang}){
  const [tag,title,lead,purchase,example,phrase,discounts,conditions,fee,math,terms,rates]=copy[lang];
  return <details className={styles.credit} id="credit-card">
   <summary><span><small>{tag}</small><strong>{title}</strong>{lead}</span>
-   <Image src="/services/korean-credit-card.png" width={1536} height={1024} sizes="(max-width:720px) 90vw, 450px" alt=""/>
+   <Image unoptimized src="/services/korean-credit-card.webp" width={1050} height={700} alt=""/>
    <i aria-hidden="true">+</i>
   </summary>
   <article>

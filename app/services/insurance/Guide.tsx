@@ -7,6 +7,8 @@ import {serviceProfilePath} from '@/lib/service-profile-path';
 import {companyPhotos} from '@/lib/service-media';
 import {isPersonalListing,type ServiceListing} from '@/lib/service-directory';
 import {guidePath, guides, languages, languageNames, topics, ui, vocabulary, type Lang, type Topic} from './content';
+import DirectoryFooter from '../DirectoryFooter';
+import GuideTop from './GuideTop';
 import CreditArticle from './CreditArticle';
 import Advisors from './Advisors';
 import styles from './guide.module.css';
@@ -42,7 +44,7 @@ export default function Guide({lang,topic,listings}:{lang:Lang;topic:Topic;listi
  const schema={'@context':'https://schema.org','@type':'CollectionPage',name:title,description:summary,url,inLanguage:lang,
    mainEntity:{'@type':'ItemList',numberOfItems:people.length,itemListElement:people.map((p,i)=>({'@type':'ListItem',position:i+1,name:p.name,url:siteOrigin+p.href}))}};
  const index=art[topic];
- return <main lang={lang} className={styles.page}>
+ return <><main lang={lang} className={styles.page}>
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,'\\u003c')}}/>
   <div className={styles.wrap}>
     <header><Link href="/" aria-label="ESX"><Image unoptimized src="/esx-wordmark-color.png" alt="ESX" width={94} height={38}/></Link>
@@ -63,5 +65,5 @@ export default function Guide({lang,topic,listings}:{lang:Lang;topic:Topic;listi
     <Advisors lang={lang} people={people}/>
     {topic!=='overview'&&<Link className={styles.all} href={guidePath(lang,'overview')+'#advisors'}>{t[10]} →</Link>}</section>
   </div>
- </main>
+ </main><DirectoryFooter language={lang}/><GuideTop lang={lang}/></>
 }
