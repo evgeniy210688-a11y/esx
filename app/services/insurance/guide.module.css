@@ -181,3 +181,12 @@
  .backdrop button:nth-child(8)::before{background:url(/services/insurance-bear.webp) center/contain no-repeat}
  .backdrop button:nth-child(7)::before{background:url(/services/insurance-tooth.webp) center/contain no-repeat;filter:drop-shadow(0 8px 10px #5874ca55)}
 }
+.benefits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.benefits h2,.benefits>p{grid-column:1/-1}
+.benefits h2{margin-bottom:6px}
+.benefits>div{background:linear-gradient(125deg,#e0f4ff,#eef1ff);padding:clamp(20px,3vw,32px);border-radius:22px}
+.benefits>div+div{background:linear-gradient(125deg,#ebe6ff,#fff0f7)}
+.benefits h3{margin-top:0}
+.benefits>p{max-width:none}
+.benefits a{display:inline-block;color:#244bbd;font-weight:600}
+@media(max-width:720px){.benefits{grid-template-columns:1fr}}

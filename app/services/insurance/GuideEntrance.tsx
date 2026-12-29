@@ -7,7 +7,7 @@ export default function GuideEntrance(){
  useEffect(()=>{
   const wrap=document.getElementById('advisors')?.parentElement;
   if(!wrap) return;
-  const selector=[styles.cases,styles.credit,styles.qa,styles.heading,styles.filters].map(c=>'.'+c).concat('#insurance-cards > article').join(',');
+  const selector=[styles.benefits,styles.cases,styles.credit,styles.qa,styles.heading,styles.filters].map(c=>'.'+c).concat('#insurance-cards > article').join(',');
 
   let pending:HTMLElement[]=[];
   const reveal=()=>{

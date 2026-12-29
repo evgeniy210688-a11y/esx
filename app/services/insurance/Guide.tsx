@@ -11,6 +11,7 @@ import DirectoryFooter from '../DirectoryFooter';
 import GuideTop from './GuideTop';
 import GuideEntrance from './GuideEntrance';
 import InsuranceBackdrop from './InsuranceBackdrop';
+import InsuranceBenefits from './InsuranceBenefits';
 import InsuranceCases from './InsuranceCases';
 import CreditArticle from './CreditArticle';
 import Advisors from './Advisors';
@@ -60,7 +61,7 @@ export default function Guide({lang,topic,listings}:{lang:Lang;topic:Topic;listi
     </section>
     <h2>{t[2]}</h2>
     <nav className={styles.topics}>{topics.filter(k=>k!==topic).map((k,i)=><Link href={guidePath(lang,k)} prefetch={false} key={k}><small>0{i+1}</small>{guides[lang][k][0]}<span>↗</span></Link>)}</nav>
-    {topic==='overview'&&<><InsuranceCases lang={lang}/><CreditArticle lang={lang}/></>}
+    {topic==='overview'&&<><InsuranceBenefits lang={lang}/><InsuranceCases lang={lang}/><CreditArticle lang={lang}/></>}
     <section className={styles.qa}><h2>{t[3]}</h2>{[[q1,a1],[q2,a2]].map(([q,a])=><div key={q}><h3>{q}</h3><p>{a}</p></div>)}
     <dl className={styles.terms}>{vocabulary[topic].map(([term,...definitions])=><div key={term}><dt lang="ko">{term}</dt><dd>{definitions[languages.indexOf(lang)]}</dd></div>)}</dl>
     <p>{t[8]}</p><footer>{t[4]} · {refs.map(([label,href])=><a key={href} href={href} target="_blank" rel="noopener noreferrer">{label} ↗</a>)}</footer></section>
