@@ -435,8 +435,8 @@
  .services-directory .services-glass-header[data-compact=false] .services-header-menu nav :is(a,button){font-size:13px;padding-inline:0}
  .services-glass-header[data-compact=false] .services-header-menu nav > a + :is(a,button){position:relative}
  .services-glass-header[data-compact=false] .services-header-menu nav > a + :is(a,button)::before{
-   content:"";position:absolute;inset-inline-start:-6px;top:50%;transform:translateY(-50%);
-   width:1px;height:1em;background:currentColor;opacity:.28;pointer-events:none
+   content:"";position:absolute;inset-inline-start:-7px;top:50%;transform:translateY(-50%);
+   width:2px;height:22px;border-radius:1px;background:currentColor;opacity:.55;pointer-events:none
  }
  .services-directory .services-glass-header[data-compact=false] .services-interface-language{margin-left:0}
 }
