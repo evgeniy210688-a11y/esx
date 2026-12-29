@@ -48,7 +48,7 @@ export default function InsuranceCases({lang}:{lang:Lang}){
    <SmoothArticle key={title} summary={<><strong>{title}</strong><span>{lead}</span></>}>
     <p>{body}</p>
     <blockquote><b lang="ko">{questions[i]}</b>{translation}</blockquote>
-    {i<2&&<Link href={guidePath(lang,i===0?'car':'children')}>{{ru:'Подробнее',ko:'자세히 보기',en:'Learn more',zh:'了解更多'}[lang]} →</Link>}
+    {(i<2||i===4)&&<Link href={guidePath(lang,i===0?'car':i===1?'children':'dental')}>{{ru:'Подробнее',ko:'자세히 보기',en:'Learn more',zh:'了解更多'}[lang]} →</Link>}
    </SmoothArticle>)}<WorkInsurance lang={lang}/></div>
  </section>
 }

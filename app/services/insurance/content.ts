@@ -1,6 +1,6 @@
 export const languages = ['ru','ko','en','zh'] as const;
 export type Lang = typeof languages[number];
-export const topics = ['overview','medical','foreigners','russian-agents','car','children','cancer'] as const;
+export const topics = ['overview','medical','foreigners','russian-agents','car','children','dental','cancer'] as const;
 export type Topic = typeof topics[number];
 export const languageNames = {ru:'Русский',ko:'한국어',en:'English',zh:'中文'};
 export const ui = {
@@ -30,6 +30,7 @@ ru:{
  children:['Страхование детей в Южной Корее','Что спросить о медицинской страховке ребёнка, обращении в клинику и оформлении выплат родителем.',
  'Как проверить, застрахован ли ребёнок?','Уточните в NHIS статус ребёнка и дату начала покрытия. Если ребёнок недавно родился или приехал в Корею, спросите, какие документы ещё нужно предоставить.',
  'Как оценить частную страховку для ребёнка?','Попросите разобрать два случая — приём у педиатра и госпитализацию после травмы. Узнайте ограничения по возрасту, сроки ожидания и какие документы нужны родителю для подачи заявления.'],
+ dental:["Стоматологическая страховка в Южной Корее", "Как проверить, оплатит ли страховка пломбу, коронку или имплант в Корее. Разбираем смету клиники и условия договора до начала лечения.", "Входит ли коронка в страховку на зубы?", "Найдите в договоре 크라운 и проверьте материал, причину лечения и лимит на один зуб. Отдельно спросите о замене старой коронки.", "Что делать, если зуб уже удалён?", "Покажите страховщику дату удаления и план протезирования. Попросите письменно уточнить, имеет ли значение дата потери зуба и покрывается ли установка импланта."],
  cancer:['Страхование от рака в Южной Корее','Как прочитать условия онкологического страхования и сравнить выплату при диагнозе с возмещением расходов на лечение.',
  'Какие диагнозы учитывает договор?','Попросите показать определения и классификацию заболеваний в условиях полиса. Уточните, различаются ли выплаты при ранних стадиях и отдельных видах опухолей и какой документ подтверждает диагноз.',
  'Когда и сколько может выплатить страховая компания?','Запросите пример расчёта для первого года и последующих лет. Спросите о периоде ожидания, сниженных выплатах, повторном диагнозе и о том, зависит ли сумма от фактических расходов.']
@@ -53,6 +54,7 @@ ko:{
  children:['한국 어린이보험 안내','자녀의 건강보험 자격부터 병원 이용과 부모의 보험금 청구까지 확인할 사항입니다.',
  '자녀의 가입 여부는 어떻게 확인하나요?','국민건강보험공단에 자격과 보장 시작일을 문의하세요. 출생이나 입국 직후라면 필요한 추가 서류도 확인하세요.',
  '어린이보험 비교 기준은 무엇인가요?','소아과 진료와 사고 입원을 예로 들어 연령 제한, 대기 기간, 보호자의 청구 서류를 물어보세요.'],
+ dental:["한국 치아보험 가입 안내", "충전, 크라운, 임플란트 치료 전 견적서와 보험 약관을 비교하는 방법입니다.", "크라운도 보장되나요?", "약관에서 재료와 치료 원인, 치아당 한도를 확인하고 기존 크라운 교체도 가능한지 물어보세요.", "이미 발치했다면요?", "발치일과 치료 계획을 보험사에 알리고 임플란트 보장 여부를 서면으로 확인하세요."],
  cancer:['한국 암보험 비교 안내','진단비와 치료비 보장 조건을 구분하고 약관에 따른 보험금 산정 방법을 알아보세요.',
  '어떤 진단이 보장되나요?','약관의 질병 분류와 진단 확정 기준을 확인하세요. 초기 단계나 암 종류에 따라 금액이 다른지 물어보세요.',
  '언제 얼마를 받을 수 있나요?','가입 첫해와 이후의 지급 예시를 요청하세요. 면책 기간, 감액 기간, 재진단 조건과 실제 치료비 연동 여부를 확인하세요.']
@@ -76,6 +78,7 @@ en:{
  children:['Insurance for children in South Korea','Check your child’s health coverage and prepare questions about visits, hospital stays and claims.',
  'How can I check enrollment?','Ask NHIS to confirm your child’s status and effective date. After a birth or arrival in Korea, check if any documents are outstanding.',
  'How should I compare private policies?','Ask about a pediatric visit and admission after an injury. Check age limits, waiting periods and what a parent must submit to claim.'],
+ dental:["Dental insurance in South Korea", "Compare a dental estimate with policy terms for fillings, crowns and implants before treatment.", "Is a crown covered?", "Check materials, the reason for treatment and the limit per tooth. Ask separately about replacing an existing crown.", "What if the tooth has already been removed?", "Give the insurer the extraction date and treatment plan. Ask for written confirmation of whether the implant qualifies."],
  cancer:['Cancer insurance in South Korea','Compare a diagnosis benefit with reimbursement of treatment costs and check how the policy defines eligible diagnoses.',
  'Which diagnoses count?','Ask to see the classification and definitions in the policy. Check whether early stages or certain cancers have different benefits and what evidence is required.',
  'When and how much could the policy pay?','Request examples for year one and later years. Ask about waiting periods, reduced benefits, repeat diagnoses and whether payments depend on actual costs.']
@@ -99,6 +102,7 @@ zh:{
  children:['韩国儿童保险指南','核实孩子的参保状态，了解门诊、住院和家长申请理赔时需要确认的问题。',
  '如何确认孩子已参保？','向国民健康保险公团查询资格和生效日期。如果孩子刚出生或刚入境，请确认还需补交哪些材料。',
  '如何比较儿童商业保险？','请顾问以儿科门诊和意外受伤住院为例，说明年龄限制、等待期和家长理赔所需材料。'],
+ dental:["韩国牙齿保险指南", "治疗前如何将补牙、牙冠和种植牙的报价与保险条款逐项核对。", "牙冠在保障范围内吗？", "请核对材料、治疗原因和每颗牙的限额，并单独询问更换旧牙冠的条件。", "已经拔牙怎么办？", "请向保险公司提供拔牙日期和治疗计划，要求书面确认种植牙是否符合赔付条件。"],
  cancer:['韩国癌症保险指南','比较确诊给付和治疗费用报销，了解如何核对保险合同中的疾病定义。',
  '哪些诊断符合赔付条件？','请查看合同中的疾病分类和确诊标准。询问早期病变及不同癌种的赔付是否不同，需要哪些诊断证明。',
  '什么时候可以获得多少赔付？','请顾问分别举例说明首年和以后的赔付，确认等待期、减额期、再次确诊条件和赔付是否与实际费用挂钩。']
@@ -117,5 +121,6 @@ export const vocabulary:Record<Topic,string[][]>={
  'russian-agents':[['보험약관','Условия договора','계약의 상세 조건','Policy terms','保险条款'],['갱신','Продление договора','계약을 새 기간으로 연장하는 것','Renewal','续保']],
  car:[['대물배상','Возмещение ущерба чужому имуществу','다른 사람의 재산 피해 배상','Property damage liability','第三方财产损失赔偿'],['자기차량손해','Ущерб своему автомобилю','내 차량에 발생한 손해','Damage to your vehicle','本车损失']],
  children:[['통원','Амбулаторное лечение','입원 없이 받는 진료','Outpatient care','门诊'],['입원','Госпитализация','병원에 머물며 받는 치료','Hospital admission','住院']],
+ dental:[["충전치료", "Пломбирование", "치아를 메우는 치료", "Filling", "补牙"], ["보철치료", "Протезирование", "빠진 치아 등을 보완하는 치료", "Prosthetic treatment", "牙齿修复"]],
  cancer:[['진단비','Выплата при подтверждении диагноза','진단 확정에 따른 보험금','Diagnosis benefit','确诊给付'],['면책기간','Период без выплат по указанному риску','해당 보장을 받지 못하는 기간','Exclusion period','免责期']]
 };
