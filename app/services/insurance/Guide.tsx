@@ -35,7 +35,8 @@ export function insuranceMetadata(lang:Lang,topic:Topic){
  const [title,summary]=guides[lang][topic];
  const path=guidePath(lang,topic);
  const alternates=Object.fromEntries(languages.map(l=>[l,siteOrigin+guidePath(l,topic)]));
- return {...publicPageMetadata(path,title+' | ESX',summary),alternates:{canonical:siteOrigin+path,languages:{...alternates,'x-default':alternates.ru}}};
+ const searchTitle=lang==='ru'&&topic==='overview'?'Страховка в Южной Корее — виды страхования и консультации':title;
+ return {...publicPageMetadata(path,searchTitle+' | ESX',summary),alternates:{canonical:siteOrigin+path,languages:{...alternates,'x-default':alternates.ru}}};
 }
 
 export default function Guide({lang,topic,listings}:{lang:Lang;topic:Topic;listings:ServiceListing[]}){
