@@ -49,7 +49,7 @@ export default function Guide({lang,topic,listings}:{lang:Lang;topic:Topic;listi
  const index=art[topic];
  return <><main lang={lang} className={styles.page}>
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,'\\u003c')}}/>
-  <GuideEntrance key={lang+topic}/><InsuranceBackdrop/><div className={styles.wrap}>
+  <GuideEntrance key={lang+topic}/><InsuranceBackdrop lang={lang}/><div className={styles.wrap}>
     <header><Link href="/" aria-label="ESX"><Image unoptimized src="/esx-wordmark-color.png" alt="ESX" width={94} height={38}/></Link>
       <nav>{languages.map(l=><Link key={l} lang={l} aria-label={languageNames[l]} hrefLang={l} prefetch={false} aria-current={l===lang?'page':undefined} href={guidePath(l,topic)}><Image unoptimized src={'/flags/'+({ru:'ru',ko:'kr',en:'gb',zh:'cn'})[l]+'.svg'} alt="" width={20} height={14}/>{l==='ko'?'KR':l.toUpperCase()}</Link>)}</nav>
     </header>
