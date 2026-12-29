@@ -694,7 +694,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
          {mobile&&personalGroup&&!mobileGrid&&group.length>1&&<ShowSpecialists lang={language} controls="specialists-track" expand={()=>setMobileGrid(true)}/>}
       </section>; })}
     {(['ru','en','zh','ko'] as string[]).includes(language) && <Link className="insurance-guide-link" target="_blank" rel="noopener noreferrer" prefetch={false} href={language==='ru'?'/services/category/insurance':'/services/insurance/'+language+'/overview'}>
-      {language==='ru'?'Страхование в Южной Корее':language==='en'?'Insurance in South Korea':language==='zh'?'韩国保险指南':'한국에서 보험 알아보기'} →
+      {language==='ru'?'Частное страхование':language==='en'?'Private insurance':language==='zh'?'商业保险':'민영보험'} →
     </Link>}
     <DirectoryArticle language={language} />
     <aside className="services-business"><h2>{t[31]}</h2><p>{t[32]}</p><RegistrationLink language={language} /></aside>
