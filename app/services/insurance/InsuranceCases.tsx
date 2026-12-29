@@ -1,3 +1,4 @@
+import WorkInsurance from './WorkInsurance';
 import SmoothArticle from './SmoothArticle';
 import Link from 'next/link';
 import {guidePath,type Lang} from './content';
@@ -48,6 +49,6 @@ export default function InsuranceCases({lang}:{lang:Lang}){
     <p>{body}</p>
     <blockquote><b lang="ko">{questions[i]}</b>{translation}</blockquote>
     {i<2&&<Link href={guidePath(lang,i===0?'car':'children')}>{{ru:'Подробнее',ko:'자세히 보기',en:'Learn more',zh:'了解更多'}[lang]} →</Link>}
-   </SmoothArticle>)}</div>
+   </SmoothArticle>)}<WorkInsurance lang={lang}/></div>
  </section>
 }

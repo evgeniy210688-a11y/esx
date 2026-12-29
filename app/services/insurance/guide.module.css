@@ -190,3 +190,8 @@
 .benefits>p{max-width:none}
 .benefits a{display:inline-block;color:#244bbd;font-weight:600}
 @media(max-width:720px){.benefits{grid-template-columns:1fr}}
+.workTerms{margin:0 24px 20px;padding:0 14px;background:#ffffffc9;border-radius:14px}
+.workTerms>div{display:flex;flex-wrap:wrap;gap:4px 14px;padding:12px 0;font-size:15px}
+.workTerms>div+div{border-top:1px solid #dde5f5}
+.workTerms dt{font-weight:700;color:#363ba2;white-space:nowrap}
+.workTerms dd{margin:0;flex:1 1 165px}
