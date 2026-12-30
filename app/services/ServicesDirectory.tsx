@@ -663,7 +663,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
               if (mobile) { setCompanies(!personalGroup); setManualFilter(filterKey); }
             }} />
         </div>
-        {!personalGroup && <a className="esx-map-launch" aria-label={mapLabel} title={mapLabel} href={'/map/index.html?lang='+language}/>}
+        {!personalGroup && <a className="esx-map-launch" target="_blank" rel="noopener" aria-label={mapLabel} title={mapLabel} href={'/map/index.html?lang='+language}/>}
         </div>
       );
       return <section key={headingId} className="services-listing-group" aria-labelledby={headingId}>
