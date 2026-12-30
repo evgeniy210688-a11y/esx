@@ -1,4 +1,5 @@
 'use client';
+import ShareListing from './ShareListing';
 import {useId,useRef,useState} from 'react';
 import {QRCodeSVG} from 'qrcode.react';
 import ContactIcon from './ContactIcon';
@@ -27,6 +28,7 @@ export default function ContactSave({data,language}:{data:ServiceListing;languag
     </a>}
     <a data-contact-save={data.id} href={href}>{label}</a>
     <button data-contact-qr={data.id} type="button" aria-label={'QR · '+data.name} onClick={()=>{setOpen(true);dialog.current?.showModal()}}>QR</button>
+    <ShareListing data={data} language={language} />
     <dialog ref={dialog} aria-label={data.name} onClose={()=>setOpen(false)} onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close()}}>
       <button type="button" aria-label="Close" onClick={()=>dialog.current?.close()}>×</button>
       <strong>{data.name}</strong>

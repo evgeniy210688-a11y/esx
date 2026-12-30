@@ -1,0 +1,7 @@
+.share.share,.icon.icon{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;border:0;font:600 15px Arial,sans-serif}
+.share.share{min-height:46px;padding:10px 14px;border-radius:17px;background:#e8edff;color:#2244ad;max-width:100%}
+.icon.icon{position:absolute;top:8px;left:8px;z-index:3;background:#101935a8;color:white;width:36px;height:36px;border-radius:50%;padding:0}
+.icon.icon svg,.share.share svg{width:19px;height:19px;flex:none;margin:0}
+.share:hover,.icon:hover{filter:brightness(.94)}
+article button.icon.icon{right:auto;left:8px;top:8px}
+:global(.mh-list[data-showcase=false]) article button.icon.icon{position:static;flex:none;width:32px;height:38px;background:transparent;color:inherit}

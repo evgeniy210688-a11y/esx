@@ -1,4 +1,5 @@
 'use client';
+import ShareListing from '../ShareListing';
 import SpecialistView from '../../design/SpecialistView';
 import PortraitControls from '../../design/PortraitControls';
 import ShowSpecialists from '../../design/ShowSpecialists';
@@ -53,7 +54,7 @@ export default function Advisors({people,lang}:{people:Person[];lang:Lang}){
       <span>{[...new Set(p.langs)].map(l=><Image key={l} width={20} height={14} src={'/flags/'+flags[l]+'.svg'} alt={names.of(l)??l} title={names.of(l)} unoptimized/>)}</span>
      </div>
     </Link>
-    <button type="button" aria-label={words[lang].split('|')[14]+' · '+p.name} aria-pressed={saved.includes(p.id)} onClick={()=>bookmark(p.id)}><Icon name="save"/></button>
+    <ShareListing compact language={lang} data={p}/><button type="button" aria-label={words[lang].split('|')[14]+' · '+p.name} aria-pressed={saved.includes(p.id)} onClick={()=>bookmark(p.id)}><Icon name="save"/></button>
    </article>)}
   </div>
   {!grid&&rows.length>1&&<PortraitControls id="insurance-cards" count={rows.length} lang={lang}/>}

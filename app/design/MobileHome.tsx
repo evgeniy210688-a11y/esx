@@ -1,5 +1,6 @@
 'use client';
 
+import ShareListing from '../services/ShareListing';
 import {insuranceNames,insuranceURL} from '../services/insuranceLink';
 import { cardCity, cardRole } from '@/lib/card-localization';
 import { useEffect, useRef, useState } from 'react';
@@ -143,7 +144,7 @@ function MobileDirectoryHome() {
    {photo?<Image unoptimized width={62} height={62} src={photo} alt=""/>:<b>{s.name.slice(0,1)}</b>}
    <div><h2>{s.name}</h2><p>{(lang==='kk'||lang==='km')?label(listingCategories(s)[0]):role||label(listingCategories(s)[0])}</p>
    <div className="mh-meta">{s.city&&<span><Icon name="pin"/>{displayLocation(cardCity(lang,s.city,v?.city))}</span>}{[...new Set(s.service_languages ?? [])].filter(c=>Object.hasOwn(flags,c)).map(c=><Image key={c} className="mh-service-flag" unoptimized src={'/flags/'+flags[c]+'.svg'} width={21} height={14} alt={languageNames.of(c)??c} title={languageNames.of(c)??c}/>)}{s.has_interpreter&&<small>{t[15]}</small>}</div></div></a>
-   <button aria-label={w[14]+' · '+s.name} aria-pressed={saved.includes(s.id)} onClick={()=>bookmark(s.id)}><Icon name="save"/></button></article>
+   <ShareListing compact language={lang} data={s}/><button aria-label={w[14]+' · '+s.name} aria-pressed={saved.includes(s.id)} onClick={()=>bookmark(s.id)}><Icon name="save"/></button></article>
  })}
  </div>
  {active===1&&!grid&&Math.min(limit,cards.length)>1&&<PortraitControls id="home-cards" lang={lang} count={Math.min(limit,cards.length)}/>}

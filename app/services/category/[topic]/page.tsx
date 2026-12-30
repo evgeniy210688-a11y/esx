@@ -1,3 +1,4 @@
+import ShareListing from '../../ShareListing';
 import Guide,{insuranceMetadata} from '../../insurance/Guide';
 import Link from 'next/link';
 import { connection } from 'next/server';
@@ -56,7 +57,7 @@ export default async function TopicPage({ params }: Props) {
         <p style={{ lineHeight: 1.6, margin: '12px 0', whiteSpace: 'pre-line' }}>{listing.description.replace(/\*\*/g, '').slice(0, 350)}{listing.description.length > 350 ? '…' : ''}</p>
         {listing.address && <p style={{ overflowWrap: 'anywhere' }}>{listing.address}
           {(topic.city || slug==='russian-groceries') && <a href={'https://map.naver.com/p/search/' + encodeURIComponent(listing.address)} target="_blank" rel="noopener noreferrer" style={{display:'block',marginTop:12,color:'#154bb5',textDecoration:'underline'}}>Показать на карте Naver</a>}</p>}
-        <Link href={serviceProfilePath(listing.id)} style={{ display: 'inline-block', marginTop: 16, textDecoration: 'underline' }}>{topic.city ? "Контакты и ассортимент "+listing.name : "Услуги и контакты"} →</Link>
+        <ShareListing data={{id:listing.id,name:listing.name}} language="ru"/> <Link href={serviceProfilePath(listing.id)} style={{ display: 'inline-block', marginTop: 16, textDecoration: 'underline' }}>{topic.city ? "Контакты и ассортимент "+listing.name : "Услуги и контакты"} →</Link>
       </li>)}
     </ul>
     {slug === 'russian-groceries' && <Link href="/services/category/russian-groceries-seoul" style={{display:'inline-block',paddingBlock:22,textDecoration:'underline'}}>Русские магазины в Сеуле на карте и их ассортимент →</Link>}
