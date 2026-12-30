@@ -27,7 +27,7 @@ aside{z-index:30}
  --rail-active:linear-gradient(125deg,#ffffff38,#ffffff0b);
  --rail-border:1px solid #ffffff3d;
 }
-aside,.stack,.tools button,.tools #mode.active,#actionsList{
+aside::before,.stack,.tools button,.tools #mode.active,#actionsList{
  color:#f3f8ff;background:var(--rail-glass);
  border:var(--rail-border);
  -webkit-backdrop-filter:blur(26px) saturate(145%);
@@ -35,7 +35,13 @@ aside,.stack,.tools button,.tools #mode.active,#actionsList{
  box-shadow:0 12px 30px #02081938,inset 0 1px 0 #ffffff36;
  font-family:Arial,sans-serif;
 }
-aside{border-radius:27px}
+/* Blur the panel surface, not the menu's ancestor (nested backdrop filters). */
+aside{
+ border-radius:27px;background:transparent;box-shadow:none;
+ -webkit-backdrop-filter:none;backdrop-filter:none;
+ color:#f3f8ff;font-family:Arial,sans-serif;
+}
+aside::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit}
 header{gap:9px}
 header a img{width:78px;height:auto}
 header b{padding-left:9px;border-color:#ffffff45;font-size:14px;line-height:1.3;color:white}
@@ -54,7 +60,7 @@ form .primary,.tools #mode.active,#menuBtn[aria-expanded=true]{
  color:white;background:var(--rail-active);box-shadow:inset 0 0 0 1px #ffffff52,inset 0 2px 6px #ffffff18
 }
 .tools button:hover,form .primary:hover{background:#304971cc;color:white}
-#actionsList{background:var(--rail-glass),#132139ba;border-radius:20px}
+#actionsList{background:linear-gradient(145deg,#465477b8,#13233ddb 65%,#183d50d6);border-radius:20px;max-height:calc(100dvh - 100px);overflow:auto}
 #actionsList #langCurrent{background:#07162e55;border:var(--rail-border);color:white}
 #actionsList span,#actionsList #installMap,aside kbd,#rows p,.row small,.row:after{color:#d7e6ff}
 .row i{background:#ffffff1a;color:#e0f1ff}
@@ -67,4 +73,12 @@ aside #rows{scrollbar-color:#ffffff50 transparent}
  aside{border-radius:23px}
  aside form{margin-top:11px}
  .tools{top:140px}
+}
+/* Bright ES lettering on the translucent map header, retaining the original X. */
+aside header a:has(> img[alt="ESX"]){position:relative}
+aside header a:has(> img[alt="ESX"])::after{
+ content:"";position:absolute;inset:0;pointer-events:none;background:white;
+ -webkit-mask:url(logo.png) center/100% 100% no-repeat;
+ mask:url(logo.png) center/100% 100% no-repeat;
+ clip-path:polygon(0 0,47% 0,66% 50%,49% 100%,0 100%);
 }
