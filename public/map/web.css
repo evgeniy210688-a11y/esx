@@ -21,3 +21,50 @@ aside{z-index:30}
  .maplibregl-ctrl-attrib{font-size:10px;line-height:14px}
  .stack{top:57%}
 }
+/* Shared glass treatment from the ESX admin rail */
+:root{
+ --rail-glass:linear-gradient(145deg,#fff2,#ffffff06 42%,#ffffff13),radial-gradient(ellipse 260px 330px at 5% 76%,#0c777651,transparent),radial-gradient(ellipse 280px 350px at 100% 0%,#7862b454,transparent),#132139ad;
+ --rail-active:linear-gradient(125deg,#ffffff38,#ffffff0b);
+ --rail-border:1px solid #ffffff3d;
+}
+aside,.stack,.tools button,.tools #mode.active,#actionsList{
+ color:#f3f8ff;background:var(--rail-glass);
+ border:var(--rail-border);
+ -webkit-backdrop-filter:blur(26px) saturate(145%);
+ backdrop-filter:blur(26px) saturate(145%);
+ box-shadow:0 12px 30px #02081938,inset 0 1px 0 #ffffff36;
+ font-family:Arial,sans-serif;
+}
+aside{border-radius:27px}
+header{gap:9px}
+header a img{width:78px;height:auto}
+header b{padding-left:9px;border-color:#ffffff45;font-size:14px;line-height:1.3;color:white}
+#fold,#menuBtn{border-radius:50%;background:#ffffff14;border:1px solid #ffffff26;color:white}
+aside input[type=search]{background:#07162e66;color:white;border:1px solid #ffffff40;border-radius:17px}
+aside input::placeholder{color:#dce7f7}
+form .primary,.tools #mode.active,#menuBtn[aria-expanded=true]{
+ background:var(--rail-active),#29395799;border:1px solid #ffffff6e;
+ border-radius:16px;box-shadow:inset 0 2px 6px #ffffff27,0 3px 10px #06122822;color:white
+}
+.tools #mode.active{background:var(--rail-active),#25365dbd}
+.tools button,.stack{border-radius:18px}
+.stack button,aside button,#actionsList button{color:inherit;background:transparent}
+.stack #locate{color:#9cecff;border-bottom:1px solid #ffffff30}
+.stack button:hover,#fold:hover,#menuBtn:hover,aside button:hover,#actionsList button:hover,#actionsList button:focus-visible,.row.selected,.categoryOption:hover,.categoryOption[aria-pressed=true],#clearCategory,#actionsList .langChoices button[aria-pressed=true]{
+ color:white;background:var(--rail-active);box-shadow:inset 0 0 0 1px #ffffff52,inset 0 2px 6px #ffffff18
+}
+.tools button:hover,form .primary:hover{background:#304971cc;color:white}
+#actionsList{background:var(--rail-glass),#132139ba;border-radius:20px}
+#actionsList #langCurrent{background:#07162e55;border:var(--rail-border);color:white}
+#actionsList span,#actionsList #installMap,aside kbd,#rows p,.row small,.row:after{color:#d7e6ff}
+.row i{background:#ffffff1a;color:#e0f1ff}
+.storebar button{color:#ffcfdb}
+aside nav{border-bottom:var(--rail-border)}
+aside nav .active{color:white;border-color:#93e4ff}
+aside #rows{scrollbar-color:#ffffff50 transparent}
+:is(aside,.stack,.tools) :focus-visible{outline:2px solid #a0ecff;outline-offset:1px}
+@media(max-width:720px){
+ aside{border-radius:23px}
+ aside form{margin-top:11px}
+ .tools{top:140px}
+}
