@@ -97,7 +97,10 @@ async function init(){
  style.layers.find(l=>l.id==='building').maxzoom=15
  for(const l of style.layers)if(Array.isArray(l.layout?.['text-field'])&&JSON.stringify(l.layout['text-field']).includes('name:nonlatin'))l.layout['text-field']=['coalesce',['get','name:'+lang],['get','name_'+lang],['get','name:ko'],['get','name'],['get','name:en']]
  map=new maplibregl.Map({container:'map',style,...(location.hash==='#daiso'?{center:groups.daiso[0].xy,zoom:18.8,pitch:32,bearing:0}:location.hash==='#paran'?{center:[126.9095,37.1299],zoom:17.75,pitch:40,bearing:0}:{center:[126.9778,37.5663],zoom:16.25,pitch:53,bearing:-23}),...previous?.view,maxPitch:70,minZoom:5,maxZoom:19,maxBounds:[[119,28],[136,43]],localIdeographFontFamily:'Malgun Gothic',attributionControl:false})
- map.addControl(new maplibregl.AttributionControl({compact:false,customAttribution:'ESX · 소상공인시장진흥공단 상가정보 2025.06 · <a href="https://openfreemap.org/" target="_blank">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a>'}))
+ map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'ESX · 소상공인시장진흥공단 상가정보 2025.06 · <a href="https://openfreemap.org/" target="_blank">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a>'}))
+ const credits=map.getContainer().querySelector('.maplibregl-ctrl-attrib')
+ credits.open=false
+ credits.classList.remove('maplibregl-compact-show')
  map.addControl(new maplibregl.ScaleControl(),'bottom-left')
  map.on('error',e=>{console.warn(e.error?.message);if(!map.isSourceLoaded('openmaptiles'))hint(tr('Не удалось загрузить карту. Проверьте интернет и нажмите F5.'))})
  map.on('load',()=>{if(!auto){map.setLayoutProperty('building-3d','visibility','none');map.setLayerZoomRange('building',13,22);map.dragRotate.disable()}if(!localMode){localBuildings();enhance().catch(console.warn)}companiesLayer('esx',window.companies);companiesLayer('shops',groups.daiso);addTransit();hint(tr('Колесо — масштаб   ·   Правая кнопка мыши — наклон и поворот'));setTimeout(()=>$('tip').hidden=true,8500)})
