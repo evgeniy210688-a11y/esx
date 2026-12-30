@@ -448,3 +448,10 @@
  color:white;border-radius:12px;font:600 25px/1 Arial;transform:none;
 }
 @media(max-width:540px){.services-directory .esx-install.insurance-guide-link::after{margin:3px}}
+.services-directory .esx-filter-row{display:flex;align-items:center;gap:10px;min-width:0}
+.services-directory .esx-map-launch{display:block;flex:0 0 44px;height:44px;border-radius:12px;background:#06091c url(/esx-icon-192.png) center/cover;box-shadow:0 3px 9px #163e8024}
+.services-directory .esx-map-launch:focus-visible{outline:3px solid #469eff;outline-offset:3px}
+@media(max-width:760px){
+ .services-directory .esx-filter-row{margin-bottom:12px}
+ .services-directory .services-listing-group .esx-filter-row .group-language{margin:0;flex:1}
+}

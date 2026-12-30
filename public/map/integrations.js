@@ -1,0 +1,286 @@
+function details(p,body){
+ const address=tr(p.address),subtitle=p.sub?subText(p.sub):''
+ const normalize=value=>value.normalize('NFC').replace(/\s+/g,' ').trim()
+ if(subtitle&&normalize(subtitle)!==normalize(address))body.append(el('small',subtitle))
+ body.append(el('small',address))
+ if(/[가-힣]/.test(p.address)){
+  const copy=el('button',tr('Скопировать адрес'),'copyAddress')
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(p.address);copy.textContent=tr('Адрес скопирован')}catch{copy.textContent=tr('Выделите адрес вручную')}}
+  body.append(copy)
+ }
+ if(p.phone)body.append(el('strong',p.phone))
+ function link(label,url){const a=el('a',label);a.href=url;a.target='_blank';a.rel='noopener';body.append(a)}
+ if(!localMode&&p.url)link(tr('Карточка в ESX ↗'),p.url)
+ if(!localMode&&/[가-힣]/.test(p.address))link(tr('Адрес в Naver Map ↗'),'https://map.naver.com/p/search/'+encodeURIComponent(p.address.split(',')[0]))
+}
+function companiesLayer(layer,points){
+ const shops=layer==="shops"
+ const pts=points.filter(p=>p.xy)
+ const source={type:'geojson',cluster:true,clusterRadius:36,clusterMaxZoom:17,data:{type:'FeatureCollection',features:pts.map((p,i)=>({type:'Feature',properties:{i,name:p.name},geometry:{type:'Point',coordinates:p.xy}}))}}
+ map.addSource(layer,source)
+ if(!shops){updatePins=()=>map.getSource('esx').setData({...source.data,features:source.data.features.filter(f=>matchesCategory(pts[f.properties.i]))});if(category)updatePins()}
+ map.addLayer({id:layer+'-dots',source:layer,type:'circle',paint:{'circle-color':['case',['has','point_count'],shops?'#bd1533':'#5836da',shops?'#ed213b':'#1557df'],'circle-radius':['case',['has','point_count'],17,9],'circle-stroke-width':2.5,'circle-stroke-color':'white'}})
+ map.addLayer({id:layer+'-count',source:layer,type:'symbol',filter:['has','point_count'],layout:{'text-field':['to-string',['get','point_count']],'text-font':['Noto Sans Regular'],'text-size':14,'text-allow-overlap':true},paint:{'text-color':'white'}})
+ map.addLayer({id:layer+'-name',source:layer,type:'symbol',minzoom:14,filter:['!', ['has','point_count']],layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':13,'text-anchor':'top','text-offset':[0,1.1]},paint:{'text-color':shops?'#bd1533':'#1733a2','text-halo-color':'white','text-halo-width':2}})
+ for(const id of [layer+'-dots',layer+'-name']){
+ map.on('mouseenter',id,()=>map.getCanvas().style.cursor='pointer')
+ map.on('mouseleave',id,()=>map.getCanvas().style.cursor='')
+ }
+ map.on('click',async e=>{
+ if(map.queryRenderedFeatures(e.point).some(f=>f.source==='metro'))return;const f=map.queryRenderedFeatures(e.point,{layers:[layer+'-dots',layer+'-name']})[0]
+ if(!f || map.queryRenderedFeatures(e.point).find(a=>/^(shops|esx)-/.test(a.layer.id))?.source!==layer)return
+ if(f.properties.cluster){
+ const src=map.getSource(layer),id=f.properties.cluster_id
+ const entries=await src.getClusterLeaves(id,200,0)
+ input.value='';render(shops?'daiso':'org',entries.map(a=>pts[a.properties.i]))
+ map.easeTo({center:f.geometry.coordinates,zoom:Math.min(18,await src.getClusterExpansionZoom(id)),offset:[140,0]})
+ }else{
+ const p=pts[f.properties.i],near=pts.filter(a=>(shops||matchesCategory(a))&&Math.hypot(a.xy[0]-p.xy[0],a.xy[1]-p.xy[1])<0.00005)
+ if(near.length>1)render(shops?'daiso':'org',near)
+ go(p)
+ }
+ })
+ if(shops&&!showStores.checked)showStores.onchange()
+}
+let me
+$('locate').onclick=async()=>{
+ const b=$('locate'),s=$('status')
+ b.disabled=true;s.hidden=false;s.textContent=tr('Определяем местоположение…')
+ const p=await atlas.locate().catch(()=>null)
+ b.disabled=false
+ if(!p||p.xy[0]<119||p.xy[0]>136||p.xy[1]<28||p.xy[1]>43){
+ s.textContent=tr('Моё местоположение')+' — '+({ru:'Проверьте доступ к геолокации',ko:'위치 권한을 확인하세요',zh:'请检查定位权限',vi:'Kiểm tra quyền vị trí',en:'Check location permissions'})[lang]
+ let settings=el('button',tr('Разрешения')),close=el('button','×')
+ close.onclick=()=>s.hidden=true;s.append(close);return
+ }
+ collapseMap();s.hidden=true;me?.remove();popup?.remove()
+ me=new maplibregl.Marker({element:el('div','','mypos')}).setLngLat(p.xy).addTo(map)
+ me.setPopup(new maplibregl.Popup({offset:17}).setText(tr('Вы здесь · точность около ')+Math.ceil(p.accuracy)+tr(' м'))).togglePopup()
+ manual=false
+ map.flyTo({center:p.xy,zoom:Math.min(16,Math.max(6,Math.log2(35000000/Math.max(1,p.accuracy)))),pitch:0,offset:compactMap.matches?[0,55]:[135,0],duration:1300})
+}
+function findCompanies(q){
+ const words=q.trim().toLowerCase().replace(/дайсо|даисо|다이소/g,'daiso').split(/\s+/)
+ return [...groups.org,...(category&&category!==shopCategory?[]:groups.daiso)].filter(p=>words.every(w=>(p.name+' '+p.address+' '+p.sub+' '+subText(p.sub)+' '+(p.phone||'')).toLowerCase().includes(w)))
+}
+$('showStores').onchange=()=>{
+ for(const id of ['shops-dots','shops-name','shops-count'])if(map?.getLayer(id))map.setLayoutProperty(id,'visibility',$('showStores').checked?'visible':'none')
+ popup?.remove()
+}
+
+async function enhance(){
+ const ver=await atlas.buildings()
+ const url='https://overturemaps-extras-us-west-2.s3.amazonaws.com/tiles/'+ver+'/buildings.pmtiles'
+ const protocol=new pmtiles.Protocol()
+ const archive=new pmtiles.PMTiles(url)
+ await archive.getHeader()
+ protocol.add(archive);maplibregl.addProtocol('pmtiles',protocol.tile)
+ map.addSource('overture',{type:'vector',tiles:['pmtiles://'+url+'/{z}/{x}/{y}'],minzoom:13,maxzoom:14,bounds:[124,32.9,132,38.8],attribution:'<a href="https://overturemaps.org/attribution/" target="_blank">© Overture Maps</a>'})
+ const h=['case',['>', ['to-number',['get','height'],0],0],['to-number',['get','height']],['>', ['to-number',['get','num_floors'],0],0],['*',3.1,['to-number',['get','num_floors']]],6]
+ const common={source:'overture','source-layer':'building',minzoom:13,filter:['!=',['get','is_underground'],true]}
+ map.addLayer({...common,id:'kr-base',type:'fill',paint:{'fill-color':'#dedfe6','fill-outline-color':'#b7bfd0'}},'building')
+ map.addLayer({...common,id:'kr-volume',type:'fill-extrusion',minzoom:14,paint:{'fill-extrusion-height':['interpolate',['linear'],['zoom'],14,0,15.7,h],'fill-extrusion-color':['interpolate',['linear'],h,0,'#dce4e7',12,'#c5d4e0',55,'#c5d4ee',160,'#8cb1ee'],'fill-extrusion-opacity':0.96}},'building-3d')
+ function syncBuildings(){if(official)return;
+  const available=map.getZoom()>=13&&map.querySourceFeatures('overture',{sourceLayer:'building'}).length>0
+  for(const [id,show] of [['kr-volume',auto],['building',!available],['building-3d',auto&&!available]]){
+   const value=show?'visible':'none'
+   if(map.getLayoutProperty(id,'visibility')!==value)map.setLayoutProperty(id,'visibility',value)
+  }
+ }
+ fallback=syncBuildings;map.on('idle',syncBuildings)
+ $('mode').addEventListener('click',syncBuildings)
+}
+
+
+let official=false,fallback=()=>{}
+function localBuildings(){
+ const blank={type:'FeatureCollection',features:[]}
+ map.addSource('mois',{type:'geojson',promoteId:'objectid',data:blank,attribution:'© MOIS Korea · Esri Korea'})
+ map.addLayer({id:'mois-flat',type:'fill',source:'mois',minzoom:16,paint:{'fill-color':'#b4c2ce','fill-outline-color':'#a4b0c4'}},'building')
+ const height=['*',3.2,['max',1,['to-number',['get','gro_flo_co'],2]]]
+ map.addLayer({id:'mois-volume',type:'fill-extrusion',source:'mois',minzoom:16,paint:{'fill-extrusion-height':height,'fill-extrusion-color':['interpolate',['linear'],height,3,'#dbe3e5',15,'#c3d1e0',65,'#bed1f4',160,'#84b0f9'],'fill-extrusion-opacity':.97}},'building-3d')
+ function visible(id,on){
+ if(map.getLayer(id)&&map.getLayoutProperty(id,'visibility')!==(on?'visible':'none'))map.setLayoutProperty(id,'visibility',on?'visible':'none')
+ }
+ function show(on){
+ official=on
+ visible('mois-volume',on&&auto);visible('mois-flat',on)
+ for(const id of ['building','building-3d','kr-base','kr-volume'])visible(id,!on&&(auto||['building','kr-base'].includes(id)))
+ if(!on)fallback()
+ }
+ let controller,timer
+ async function update(){
+ clearTimeout(timer);controller?.abort()
+ if(map.getZoom()<16){show(false);return}
+ controller=new AbortController()
+ const signal=controller.signal
+ timer=setTimeout(async()=>{
+ const b=map.getBounds(),[x,y]=map.getCenter().toArray()
+ const bounds=[Math.max(b.getWest(),x-.018),Math.max(b.getSouth(),y-.015),Math.min(b.getEast(),x+.018),Math.min(b.getNorth(),y+.015)]
+ const matches=new Map()
+ async function load([w,s,e,n],depth){
+ const params=new URLSearchParams({geometry:[w,s,e,n].join(','),geometryType:'esriGeometryEnvelope',inSR:4326,outSR:4326,spatialRel:'esriSpatialRelIntersects',outFields:'sig_cd,emd_cd,bsi_zon_no,objectid,street_name,house_number,gro_flo_co,building_name',geometryPrecision:7,f:'geojson'})
+ const res=await fetch('https://portal.esrikr.com/arcgis/rest/services/MOIS_KR_Buildings_v2/FeatureServer/0/query?'+params,{signal,cache:'no-store'})
+ const d=await res.json()
+ if(d.features.length>=1000||d.exceededTransferLimit||d.properties?.exceededTransferLimit){
+ if(depth>=5)throw Error('Area too large')
+ const m=(w+e)/2,k=(s+n)/2
+ const halves=e-w>n-s?[[w,s,m,n],[m,s,e,n]]:[[w,s,e,k],[w,k,e,n]]
+ for(const part of halves)await load(part,depth+1)
+ return
+ }
+ for(const f of d.features){
+ const a=f.properties
+ a.name=[a.building_name,a.street_name,a.house_number].filter(Boolean).join(' ')
+ matches.set(a.objectid,f)
+ }
+ }
+ try{
+ await load(bounds,0)
+ if(signal.aborted)return
+ map.getSource('mois').setData({...blank,features:[...matches.values()]})
+ show(matches.size>0)
+ }catch(e){if(!signal.aborted){console.warn('MOIS',e.message);show(false)}}
+ },180)
+ }
+ map.on('moveend',update)
+ $('mode').addEventListener('click',()=>show(official))
+ update()
+}
+function showAddress(a,xy){
+ const prefix=districts[a.sig_cd+a.emd_cd]||districts[a.sig_cd]
+ const address=a.street_name&&a.house_number?[prefix,a.street_name,a.house_number].filter(Boolean).join(' '):null
+ select({buildingInfo:true,name:a.building_name||(address?tr('Адрес здания'):tr('Адрес здания не указан')),address,sub:[a.bsi_zon_no?tr('Индекс ')+a.bsi_zon_no:'',a.gro_flo_co>0?tr('Этажей — ')+a.gro_flo_co:''].filter(Boolean).join(' · '),xy,zoom:Math.max(17,map.getZoom())})
+}
+async function lookupAddress(xy){
+ select({name:tr('Ищем адрес…'),xy,zoom:map.getZoom()})
+ const current=popup
+ try{
+ const params=new URLSearchParams({geometry:xy.join(','),geometryType:'esriGeometryPoint',inSR:4326,returnGeometry:false,outFields:'street_name,house_number,building_name,sig_cd,emd_cd,bsi_zon_no,gro_flo_co',f:'json'})
+ const r=await fetch('https://portal.esrikr.com/arcgis/rest/services/MOIS_KR_Buildings_v2/FeatureServer/0/query?'+params,{signal:AbortSignal.timeout(5000),cache:'no-store'})
+ const data=await r.json()
+ if(current===popup&&current.isOpen())showAddress(data.features?.[0]?.attributes||{},xy)
+ }catch{if(current===popup&&current.isOpen())select({buildingInfo:true,name:tr('Не удалось загрузить адрес'),xy,zoom:map.getZoom()})}
+}
+
+function sharePlace(p,body){
+ const link=p.url||(p.xy?'https://www.google.com/maps/search/?api=1&query='+p.xy[1]+','+p.xy[0]:null)
+ if(!link)return
+ const button=el('button',tr('Поделиться'),'sharePlace')
+ button.onclick=async()=>{
+  if(navigator.share){
+   try{await navigator.share({title:p.name,text:p.name,url:link});return}
+   catch(e){if(e.name==='AbortError')return}
+  }
+  try{
+   await navigator.clipboard.writeText(link)
+   button.textContent=tr('Ссылка скопирована')
+   setTimeout(()=>button.textContent=tr('Поделиться'),2400)
+  }catch{
+   const field=el('input','')
+   field.readOnly=true;field.value=link;button.replaceWith(field);field.select()
+  }
+ }
+ body.append(button)
+}
+const shopCategory='Магазины и продукты'
+let category='',updatePins=()=>{},savedStores=false
+const matchesCategory=p=>!category||p.categories.includes(category)
+function filterCategory(value){
+ if(!category)savedStores=$('showStores').checked
+ category=value
+ request++;input.value='';popup?.remove()
+ groups.org=window.companies.filter(matchesCategory)
+ $('clearCategory').hidden=!value
+ $('clearCategory').textContent=tr(value)+'   ×'
+ $('clearCategory').title=tr('Сбросить фильтр')
+ document.querySelector('.storebar').hidden=!!value&&value!==shopCategory
+ $('showStores').checked=value?value===shopCategory:savedStores
+ $('showStores').onchange()
+ updatePins()
+ render('org')
+ $('rows').scrollTop=0
+}
+$('clearCategory').onclick=()=>{filterCategory('');$('org').click()}
+$('org').onclick=()=>{
+ menu(false);request++;input.value=''
+ render('categories',[])
+ const rows=$('rows')
+ rows.replaceChildren();$('org').classList.add('active')
+ const options=[...new Set(window.companies.flatMap(p=>p.categories))].sort((a,b)=>tr(a).localeCompare(tr(b),lang))
+ for(const c of ['',...options]){
+  const b=el('button',tr(c)||tr('Все категории'),'categoryOption')
+  b.setAttribute('aria-pressed',String(c===category))
+  b.onclick=()=>filterCategory(c)
+  rows.append(b)
+ }
+ rows.scrollTop=0
+}
+let activeHouse
+function clearHouse(){
+ if(!activeHouse)return
+ if(activeHouse.target)map.removeFeatureState(activeHouse.target,'picked')
+ else for(const id of ['picked-flat','picked-volume'])if(map.getLayer(id))map.removeLayer(id)
+ activeHouse=null
+}
+function pickHouse(f,xy){
+ clearHouse()
+ const ids=f.source==='mois'?['mois-flat','mois-volume']:f.source==='overture'?['kr-base','kr-volume']:['building','building-3d']
+ const target=f.id==null?null:{source:f.source,sourceLayer:f.sourceLayer,id:f.id}
+ const color='#759efa'
+ if(target){
+  for(const id of ids){
+   const key=map.getLayer(id).type+'-color'
+   const base=map.getPaintProperty(id,key)
+   if(!JSON.stringify(base).includes('"picked"'))
+    map.setPaintProperty(id,key,['case',['boolean',['feature-state','picked'],false],color,base])
+  }
+  map.setFeatureState(target,{picked:true})
+ }else{
+  if(!map.getSource('picked'))map.addSource('picked',{type:'geojson',data:f.toJSON()})
+  else map.getSource('picked').setData(f.toJSON())
+  map.addLayer({id:'picked-flat',type:'fill',source:'picked',paint:{'fill-color':color}})
+  map.addLayer({id:'picked-volume',type:'fill-extrusion',source:'picked',layout:{visibility:auto?'visible':'none'},paint:{'fill-extrusion-height':map.getPaintProperty(ids[1],'fill-extrusion-height'),'fill-extrusion-color':color}})
+ }
+ activeHouse={target,xy,geometry:f.geometry}
+}
+function houseContains(geometry,[x,y]){
+ function inside(ring){
+  let hit=false
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+   const [a,b]=ring[i],[c,d]=ring[j]
+   if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit
+  }
+  return hit
+ }
+ const polygons=geometry.type==='Polygon'?[geometry.coordinates]:geometry.type==='MultiPolygon'?geometry.coordinates:[]
+ return polygons.some(poly=>inside(poly[0])&&!poly.slice(1).some(inside))
+}
+function buildingCompanies(p,body){
+ const parts=s=>s?.normalize('NFC').match(/([^\s,]+(?:로|길))\s*(\d+(?:-\d+)?)(?![\d-])/)
+ const addr=parts(p.address)
+ const tenants=groups.org.filter(c=>{
+  const other=parts(c.address)
+  if(addr&&other){
+   if(addr[1]!==other[1]||addr[2]!==other[2])return false
+   if(c.xy)return maplibregl.LngLat.convert(p.xy).distanceTo(maplibregl.LngLat.convert(c.xy))<350
+   const region=s=>s.trim().replace(/^(\S{2})(특별시|광역시|특별자치도|도)/,'$1').replace(/\s+/g,'')
+   return region(p.address.slice(0,addr.index))!==''&&region(p.address.slice(0,addr.index))===region(c.address.slice(0,other.index))
+  }
+  return c.xy&&activeHouse?.geometry&&houseContains(activeHouse.geometry,c.xy)
+ })
+ if(!tenants.length)return
+ const list=el('div','','houseCompanies')
+ list.append(el('b',['В этом здании','건물 내 업체','In this building','楼内商户','Trong tòa nhà này'][locales.indexOf(lang)]))
+ for(const c of tenants){
+  const btn=el('button',tr(c.name)+'  ›')
+  btn.onclick=()=>select(c.xy?c:{...c,xy:p.xy,zoom:p.zoom})
+  list.append(btn)
+ }
+ body.append(list)
+}
+
+
+if(location.hash!=='#daiso')$('org').click()
+
+collapseMap()

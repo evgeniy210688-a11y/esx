@@ -651,7 +651,9 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
       if (!mobile && !group.length && !(personalGroup ? specialistCategoryOptions : companyCategoryOptions).length) return null;
       const title = directoryGroupLabels[language][personalGroup ? 0 : 1];
       const headingId = personalGroup ? 'specialists-heading' : 'companies-heading';
+      const mapLabel = ({ru:'Карта Кореи',en:'Korea Map',ko:'한국 지도',zh:'韩国地图',vi:'Bản đồ Hàn Quốc',kk:'Корея картасы',uz:'Koreya xaritasi',km:'ផែនទីកូរ៉េ',tr:'Kore haritası'})[language];
       const languagePicker = (
+        <div className="esx-filter-row">
         <div className="group-language">
           <ServiceFilterPicker label={title + " · " + t[12]} placeholder={t[12]}
             options={[{value: '', label: t[13]}, ...languageOptions]}
@@ -660,6 +662,8 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
               setExpandedCardId(null);
               if (mobile) { setCompanies(!personalGroup); setManualFilter(filterKey); }
             }} />
+        </div>
+        {!personalGroup && <a className="esx-map-launch" aria-label={mapLabel} title={mapLabel} href={'/map/index.html?lang='+language}/>}
         </div>
       );
       return <section key={headingId} className="services-listing-group" aria-labelledby={headingId}>

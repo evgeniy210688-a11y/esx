@@ -1,0 +1,23 @@
+header a{display:flex;align-items:center}
+.maplibregl-popup-content{max-height:60dvh;overflow-y:auto}
+@media(max-width:720px){
+ aside{left:10px;top:10px;padding:12px;width:calc(100% - 20px)}
+ header b{font-size:14px;overflow:hidden;text-overflow:ellipsis}
+ header img{width:62px}
+ input[type=search]{font-size:16px}
+ .tools{top:145px;right:10px}
+ .stack{right:10px;top:60%}
+ aside:has(section:not([hidden])){z-index:20}
+ #rows{max-height:calc(100dvh - 285px)}
+ #tip{display:none}
+ .maplibregl-popup-content{max-height:45dvh}
+}
+.installHelp{max-width:min(90vw,340px);padding:24px;border:0;border-radius:20px;color:#172b56;line-height:1.6}
+.installHelp::backdrop{background:#0c193666}
+.installHelp button{width:100%}
+#actionsList #installMap{color:#244ee5;font-weight:600}
+aside{z-index:30}
+@media(max-width:720px){
+ .maplibregl-ctrl-attrib{font-size:10px;line-height:14px}
+ .stack{top:57%}
+}
