@@ -820,3 +820,9 @@
 .esx-header .header-language li button{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:0;border-radius:8px;background:transparent;color:#edf5ff;font:inherit;text-align:left;cursor:pointer}
 .esx-header .header-language li button:hover,.esx-header .header-language li button[aria-pressed=true]{background:#24559c}
 @media(max-width:760px){.esx-header .header-language{order:0;margin-left:auto}.esx-header .menu-toggle{margin-left:10px;flex-shrink:0}.esx-header .header-language summary{gap:6px;font-size:12px}}
+@media(min-width:721px){
+ .esx-site .home-quick-links:has(.esx-install){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:720px){
+ .esx-site .home-quick-links .esx-install{grid-column:1/-1}
+}

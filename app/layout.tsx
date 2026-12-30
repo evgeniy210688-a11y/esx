@@ -33,6 +33,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
+        <script dangerouslySetInnerHTML={{__html: `
+          window.addEventListener('beforeinstallprompt', function(event) {
+            if (window.matchMedia('(max-width: 720px)').matches) event.preventDefault();
+            window.esxInstall = event;
+          });
+          window.addEventListener('appinstalled', function() { delete window.esxInstall; });
+          if ('serviceWorker' in navigator && location.protocol === 'https:') {
+            navigator.serviceWorker.register('/sw.js', {scope:'/'}).catch(console.warn);
+          }
+        `}} />
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6085368999303283"

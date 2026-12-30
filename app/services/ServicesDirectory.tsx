@@ -1,4 +1,5 @@
 "use client";
+import InstallApp from '../design/InstallApp';
 import ShareListing from './ShareListing';
 import { cardCity } from '@/lib/card-localization';
 import ListingActions from './ListingActions';
@@ -698,6 +699,7 @@ export default function ServicesDirectory({ routeLanguage, initialListings }: { 
     {(['ru','en','zh','ko'] as string[]).includes(language) && <Link className="insurance-guide-link" target="_blank" rel="noopener noreferrer" prefetch={false} href={language==='ru'?'/services/category/insurance':'/services/insurance/'+language+'/overview'}>
       {language==='ru'?'Частное страхование':language==='en'?'Private insurance':language==='zh'?'商业保险':'민영보험'} →
     </Link>}
+    <InstallApp lang={language} quick directory />
     <DirectoryArticle language={language} />
     <aside className="services-business"><h2>{t[31]}</h2><p>{t[32]}</p><RegistrationLink language={language} /></aside>
     </main><DirectoryFooter language={language}/><RevealTop lang={language} directory />

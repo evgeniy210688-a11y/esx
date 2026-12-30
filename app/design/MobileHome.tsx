@@ -1,6 +1,7 @@
 'use client';
 
 import ShareListing from '../services/ShareListing';
+import InstallApp from './InstallApp';
 import {insuranceNames,insuranceURL} from '../services/insuranceLink';
 import { cardCity, cardRole } from '@/lib/card-localization';
 import { useEffect, useRef, useState } from 'react';
@@ -125,7 +126,7 @@ function MobileDirectoryHome() {
  <LanguageGrid lang={lang} choose={chooseLanguage} label={t[0]}/>
  <div className="mh-actions"><a href="/chat"><Icon name="qr"/><span>{w[1]}<small>{w[2]}</small></span><Icon name="arrow"/></a>
  <button onClick={()=>{reset();setCategory('Переводчики');setGroup(1)}}><Icon name="translate"/><span>{w[3]}<small>{w[4]}</small></span><Icon name="arrow"/></button>
- <a className="mh-directory" href="/services"><Icon name="grid"/><span>{lang==="ru" ? "Справочник" : w[17]}</span><Icon name="arrow"/></a></div>
+ <a className="mh-directory" href="/services"><Icon name="grid"/><span>{lang==="ru" ? "Справочник" : w[17]}</span><Icon name="arrow"/></a><InstallApp lang={lang} quick /></div>
  <div className="mh-search"><LocationPicker rows={rows} lang={lang} value={city} change={v=>{setCity(v);setLimit(12)}}/><input ref={search} type="search" aria-label={w[5]} placeholder={w[5]} value={query} onChange={e=>{setQuery(e.target.value);setLimit(12)}}/></div>
  <div className="mh-quick">{quick.map((c,i)=><button key={c} aria-pressed={!!c&&category===c} onClick={()=>{setCategory(category===c?'':c);setLimit(12);if(!c){reset();const picker=document.querySelector<HTMLSelectElement>('.mh-filters > select');picker?.focus();picker?.showPicker?.()}}}><Icon name={icons[i]}/>{w[6+i]}</button>)}</div>
  <div className="mh-tabs">{groups.map((_,i)=><button key={i} aria-pressed={i===active} onClick={()=>{setGroup(i);setManualFilter(filterKey);setLimit(12);if(i===2)reset()}}>{w[12+i]}</button>)}</div>

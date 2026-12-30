@@ -1,5 +1,6 @@
 "use client";
 
+import InstallApp from './InstallApp';
 import {insuranceNames,insuranceURL} from '../services/insuranceLink';
 import BackButton from '@/app/components/BackButton';
 import HeaderLanguage from './HeaderLanguage';
@@ -179,7 +180,7 @@ export default function SitePage({ section = 'home' }: { section?: 'home' | 'kor
     {menuOpen && <div className="mobile-menu-backdrop" style={{ backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }} aria-hidden="true" onClick={() => setMenuOpen(false)} />}
     <main key={section} className="site-main page-enter"><BackButton language={language} />
       <section className="language-panel" aria-label={t[10]}><div className="language-label"><span>◎</span><div><strong>{t[10]}</strong><small>{t[11]}</small></div></div><div className="language-row">{languages.map(l=><button lang={l.code} key={l.code} onClick={()=>choose(l.code)} aria-pressed={language===l.code} className={language===l.code?'selected':''}><Image src={'/flags/' + languageFlags[l.code] + '.svg'} alt="" width={24} height={16} unoptimized /><span>{l.name}</span></button>)}</div></section>
-      <div className="home-quick-links"><Link href="/services" target="_blank" rel="noopener noreferrer">{quickLinkLabels[language][0]}</Link><Link href="/chat">{quickLinkLabels[language][1]}</Link></div>
+      <div className="home-quick-links"><Link href="/services" target="_blank" rel="noopener noreferrer">{quickLinkLabels[language][0]}</Link><Link href="/chat">{quickLinkLabels[language][1]}</Link><InstallApp lang={language} quick /></div>
       {section === 'korea' && <KoreaSection language={language} />}
       {section === 'advertising' && (
 <section id="advertising" className="advertising"><div><div className="eyebrow">{t[3]}</div><h1 style={{ fontSize: 'clamp(30px, 3.3vw, 43px)', lineHeight: 1.1 }}>{t[26]}</h1><p>{t[27]}</p><a href="/contact" className="button light">{t[31]} ↗</a></div><div className="ad-formats"><small>{t[45]}</small>{[28,29,30].map((n,i)=><div key={n}><span>0{i+1}</span><h3>{t[n]}</h3><span>↗</span></div>)}</div></section>

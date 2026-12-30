@@ -162,3 +162,4 @@
   display:block;width:21px;height:14px;flex:none;border-radius:3px;
   background:#fff;object-fit:cover;box-shadow:0 0 0 1px #ffffff35;
 }
+.mh-actions > a.esx-install{grid-column:1/-1;justify-content:center;min-height:50px;text-decoration:none;color:inherit}

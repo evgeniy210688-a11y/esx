@@ -440,3 +440,11 @@
  }
  .services-directory .services-glass-header[data-compact=false] .services-interface-language{margin-left:0}
 }
+.services-directory .insurance-guide-link:has(+ .esx-install){margin-bottom:12px}
+.services-directory .insurance-guide-link + .esx-install{margin-top:0}
+.services-directory .esx-install.insurance-guide-link::after{
+ content:"↓";display:grid;place-items:center;flex:0 0 38px;height:38px;
+ margin:7px;background:linear-gradient(145deg,#349afa,#6538de);
+ color:white;border-radius:12px;font:600 25px/1 Arial;transform:none;
+}
+@media(max-width:540px){.services-directory .esx-install.insurance-guide-link::after{margin:3px}}
