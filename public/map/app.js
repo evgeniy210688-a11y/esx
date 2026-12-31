@@ -36,6 +36,7 @@ function render(key,items=groups[key],empty=tr('Нажмите на здание
  for(const p of items){
   const row=el('button','','row'),label=el('span',tr(p.name))
   if(p.sub)label.append(el('small',subText(p.sub)+(p.xy?'':' · '+tr('без метки'))));if(p.store)row.classList.add('red')
+  addDistance(label,p)
   row.append(el('i',key==='saved'?'★':key==='places'?'◆':p.name[0]),label)
   row.onclick=()=>{document.querySelectorAll('.row').forEach(b=>b.classList.remove('selected'));row.classList.add('selected');if(!p.xy){document.querySelector('.info')?.remove();const box=el('div','','info');details(p,box);sharePlace(p,box);row.after(box);box.scrollIntoView({block:'nearest'});return}go(p)}
   $('rows').append(row)
@@ -48,7 +49,7 @@ function select(p){collapseMap();
  function sync(){save.textContent=idx()<0?tr('☆  В избранное'):tr('★  Убрать из избранного')}
  sync()
  save.onclick=()=>{if(idx()<0)groups.saved.unshift({...p,zoom:Math.max(16,p.zoom)});else groups.saved.splice(idx(),1);localStorage.setItem('esx-map-saved',JSON.stringify(groups.saved));sync();if(tab==='saved')render(tab)}
- body.append(el('b',tr(p.name)));if(p.transit&&p.sub)body.append(el('small',p.sub));if(p.address)details(p,body);else body.append(el('small',p.xy.slice().reverse().map(x=>x.toFixed(5)).join(', ')));if(p.buildingInfo)buildingCompanies(p,body);sharePlace(p,body);body.append(save)
+ body.append(el('b',tr(p.name)));addDistance(body,p);if(p.transit&&p.sub)body.append(el('small',p.sub));if(p.address)details(p,body);else body.append(el('small',p.xy.slice().reverse().map(x=>x.toFixed(5)).join(', ')));if(p.buildingInfo)buildingCompanies(p,body);sharePlace(p,body);body.append(save)
  popup=new maplibregl.Popup({offset:40,maxWidth:'280px',closeOnClick:false,focusAfterOpen:false}).setLngLat(p.xy).setDOMContent(body).addTo(map)
  popup.on('close',()=>{marker?.remove();queueMicrotask(()=>{if(activeHouse&&(!popup?.isOpen()||popup.getLngLat().distanceTo(maplibregl.LngLat.convert(activeHouse.xy))>0.1))clearHouse()})})
 }

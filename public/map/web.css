@@ -82,3 +82,7 @@ aside header a:has(> img[alt="ESX"])::after{
  mask:url(logo.png) center/100% 100% no-repeat;
  clip-path:polygon(0 0,47% 0,66% 50%,49% 100%,0 100%);
 }
+
+.row small.esx-distance,.maplibregl-popup-content small.esx-distance{font-size:12px;font-weight:600;color:#224bb9;margin-top:5px}
+.esx-distance[hidden]{display:none!important}
+.row small.esx-distance{color:#a0efff}

@@ -54,7 +54,8 @@ let me
 $('locate').onclick=async()=>{
  const b=$('locate'),s=$('status')
  b.disabled=true;s.hidden=false;s.textContent=tr('Определяем местоположение…')
- const p=await atlas.locate().catch(()=>null)
+ const p=await getPositionOnce()
+ setDistanceOrigin(p)
  b.disabled=false
  if(!p||p.xy[0]<119||p.xy[0]>136||p.xy[1]<28||p.xy[1]>43){
  s.textContent=tr('Моё местоположение')+' — '+({ru:'Проверьте доступ к геолокации',ko:'위치 권한을 확인하세요',zh:'请检查定位权限',vi:'Kiểm tra quyền vị trí',en:'Check location permissions'})[lang]
@@ -389,3 +390,53 @@ setInterval(syncCompanies,60000)
 window.addEventListener('online',syncCompanies)
 document.addEventListener('visibilitychange',syncCompanies)
 window.addEventListener('focus',syncCompanies)
+
+// Keep the user's position in memory only. All distances are calculated locally.
+let distanceOrigin=null, distanceRequest=null, nextDistanceCheck=0
+const distanceWords={
+ ru:['по прямой','км','м'],ko:['직선거리','km','m'],en:['straight line','km','m'],
+ zh:['直线距离','公里','米'],vi:['đường chim bay','km','m']
+}[lang]
+function drawDistance(node){
+ node.hidden=!distanceOrigin
+ if(!distanceOrigin){node.textContent='';return}
+ const meters=distanceOrigin.distanceTo(maplibregl.LngLat.convert(node.destination))
+ const [caption,km,m]=distanceWords
+ const value=meters<1000?Math.round(meters):meters/1000
+ node.textContent='≈ '+value.toLocaleString(lang,{maximumFractionDigits:1})+' '+(meters<1000?m:km)+' · '+caption
+}
+function setDistanceOrigin(position){
+ distanceOrigin=position?.xy?.every(Number.isFinite)?maplibregl.LngLat.convert(position.xy):null
+ nextDistanceCheck=Date.now()+(distanceOrigin?60000:15000)
+ document.querySelectorAll('.esx-distance').forEach(drawDistance)
+}
+function getPositionOnce(){
+ if(!distanceRequest)distanceRequest=atlas.locate().catch(()=>null).finally(()=>{distanceRequest=null})
+ return distanceRequest
+}
+async function refreshDistance(){
+ if(document.hidden||Date.now()<nextDistanceCheck||!document.querySelector('section:not([hidden]) .esx-distance,.maplibregl-popup .esx-distance'))return
+ nextDistanceCheck=Date.now()+15000
+ if(location.protocol!=='file:'){
+  const access=await navigator.permissions?.query({name:'geolocation'}).catch(()=>null)
+  if(access?.state!=='granted'){
+   if(access?.state==='denied')setDistanceOrigin(null)
+   return
+  }
+  access.onchange=()=>{if(access.state!=='granted')setDistanceOrigin(null)}
+ }
+ setDistanceOrigin(await getPositionOnce())
+}
+function addDistance(parent,p){
+ if(!p.xy||!(p.categories||p.store||p.url))return
+ const node=el('small','','esx-distance')
+ node.destination=p.xy
+ parent.append(node)
+ drawDistance(node)
+ if(Date.now()>=nextDistanceCheck&&!distanceQueued){
+  distanceQueued=true
+  queueMicrotask(()=>{distanceQueued=false;refreshDistance()})
+ }
+}
+let distanceQueued=false
+document.addEventListener('visibilitychange',refreshDistance)
