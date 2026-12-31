@@ -19,6 +19,7 @@
     & > a > :is(img,b){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;border-radius:0;display:grid;place-items:center;font-size:80px;color:white;background:linear-gradient(130deg,#2752be,#6133bd)}
     & > a > div{position:relative;width:100%;padding:78px 19px 23px;background:linear-gradient(transparent,#070b1de8 76%);color:#fff;text-align:left}
     & > a :is(h2,h3){font:700 24px/1.1 Arial,sans-serif;color:white;letter-spacing:-.035em;margin:5px 0;white-space:normal}
+    & > a > div > p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
     & > a p,& > a small,& .mh-meta{color:#eef1ff;font:14px/1.4 Arial,sans-serif;margin:0}
     & > button{position:absolute;top:14px;right:14px;background:#121834ad;color:white;width:40px;height:40px;border:0;border-radius:50%;display:grid;place-items:center}
     & > button[aria-pressed=true]{background:#4f44ed}

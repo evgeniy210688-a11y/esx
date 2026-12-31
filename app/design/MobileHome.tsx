@@ -20,7 +20,7 @@ import ShowSpecialists from '../design/ShowSpecialists';
 import SpecialistView from './SpecialistView';
 import LanguageGrid from './LanguageGrid';
 import './mobile-home.css';
-const flags = {mn:'mn',th:'th',uz:'uz',ru:'ru',ko:'kr',en:'gb',zh:'cn',tr:'tr',vi:'vn',km:'kh',kk:'kz'} as const;
+const flags = {mn:'mn',ne:'np',hi:'in',ur:'pk',bn:'bd',th:'th',uz:'uz',ru:'ru',ko:'kr',en:'gb',zh:'cn',tr:'tr',vi:'vn',km:'kh',kk:'kz'} as const;
 
 import MobileNavigation, { Icon, words } from './MobileNavigation';
 const quick = ['Медицина и клиники','Юридические услуги','Авто и мототехника','Недвижимость','Красота и уход',''];

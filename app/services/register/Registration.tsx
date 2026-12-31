@@ -22,7 +22,7 @@ import '../services-soft.css';
 import './registration.css';
 
 type Application = { id: string; name: string; status: string };
-const flags: Record<string,string> = {ru:'ru',uz:'uz',zh:'cn',vi:'vn',en:'gb',ko:'kr',tr:'tr',th:'th',mn:'mn',kk:'kz',km:'kh'};
+const flags: Record<string,string> = {ru:'ru',uz:'uz',zh:'cn',vi:'vn',en:'gb',ko:'kr',tr:'tr',th:'th',mn:'mn',kk:'kz',ne:'np',hi:'in',ur:'pk',bn:'bd',km:'kh'};
 const statusLabels: Record<string, string> = { pending: 'На проверке', published: 'Опубликовано', archived: 'Не опубликовано', draft: 'На рассмотрении' };
 
 export default function Registration() {

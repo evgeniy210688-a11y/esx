@@ -2,7 +2,7 @@ import type { BusinessHours } from './service-hours';
 import type { CompanyPhone } from './service-media';
 import type { SocialLink } from './service-socials';
 export const serviceLanguages = { ru: 'Русский', uz: 'Узбекский', zh: 'Китайский', vi: 'Вьетнамский', en: 'Английский', ko: 'Корейский' } as const;
-export const interpreterLanguageOptions = { ...serviceLanguages, th: 'Тайский', mn: 'Монгольский', kk: 'Казахский', tr: 'Турецкий' } as const;
+export const interpreterLanguageOptions = { ...serviceLanguages, th: 'Тайский', mn: 'Монгольский', kk: 'Казахский', tr: 'Турецкий', ne: 'Непальский', hi: 'Хинди', ur: 'Урду', bn: 'Бенгальский' } as const;
 export type ServiceLanguage = keyof typeof interpreterLanguageOptions;
 export type ServiceBranch = { id: string; name: string; city: string; address: string; phone: string };
 export function validServiceBranches(branches: ServiceBranch[]) {

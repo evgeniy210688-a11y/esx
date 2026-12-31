@@ -18,7 +18,7 @@ const cities:Record<string,string[]> = {
  'Чонджу':['청주','Cheongju','清州'],'Сеул':['서울','Seoul','首尔'],'Инчхон':['인천','Incheon','仁川'],'Тэджон':['대전','Daejeon','大田']
 };
 const filters={ru:['Все города','Все языки','Сбросить фильтры'],ko:['모든 지역','모든 언어','필터 초기화'],en:['All cities','All languages','Clear filters'],zh:['全部城市','全部语言','清除筛选']};
-const flags:Record<string,string>={ru:'ru',en:'gb',ko:'kr',zh:'cn',uz:'uz',tr:'tr',kk:'kz',vi:'vn',th:'th',mn:'mn'};
+const flags:Record<string,string>={ru:'ru',en:'gb',ko:'kr',zh:'cn',uz:'uz',tr:'tr',kk:'kz',vi:'vn',th:'th',mn:'mn',ne:'np',hi:'in',ur:'pk',bn:'bd'};
 type Person={id:string;role:string;name:string;city:string;langs:string[];href:string;photo:string};
 export default function Advisors({people,lang}:{people:Person[];lang:Lang}){
  const {saved,bookmark}=useSavedServices();

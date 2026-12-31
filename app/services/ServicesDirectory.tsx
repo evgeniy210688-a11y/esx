@@ -91,7 +91,7 @@ const translationLabels: Record<InterfaceLanguage,[string,string]> = { kk:["Ау
 type CardTranslation = {description:string;city:string;category:string};
 const managerLabels: Record<InterfaceLanguage,string> = { kk:"Менеджер бар", km:"មានអ្នកគ្រប់គ្រង", ru:"Есть менеджер",en:"Manager available",ko:"매니저 있음",uz:"Menejer bor",zh:"有经理",vi:"Có quản lý",tr:"Yönetici mevcut"};
 const directoryGroupLabels: Record<InterfaceLanguage, [string, string]> = { kk:["Мамандар","Компаниялар"], km:["អ្នកជំនាញ","ក្រុមហ៊ុន"],  ru: ['Специалисты', 'Компании'], en: ['Specialists', 'Companies'], ko: ['전문가', '업체'], uz: ['Mutaxassislar', 'Kompaniyalar'], zh: ['专业人士', '公司'], vi: ['Chuyên gia', 'Công ty'], tr: ['Uzmanlar', 'Şirketler'] };
-const flags = { ru: 'ru', uz: 'uz', zh: 'cn', vi: 'vn', en: 'gb', ko: 'kr', tr: 'tr', th: 'th', mn: 'mn', kk: 'kz' } as const;
+const flags = { ru: 'ru', uz: 'uz', zh: 'cn', vi: 'vn', en: 'gb', ko: 'kr', tr: 'tr', th: 'th', mn: 'mn', kk: 'kz', ne: 'np', hi: 'in', ur: 'pk', bn: 'bd' } as const;
 const searchLabels: Record<InterfaceLanguage, string> = { kk:"Не іздейсіз?", km:"តើអ្នកចង់រកអ្វី?",  ru: 'Что вам найти?', en: 'Search', ko: '검색', uz: 'Qidirish', zh: '搜索', vi: 'Tìm kiếm', tr: 'Ara' };
 function isShoppingCategory(category: string): boolean {
   return /магазин|продукт|shop|grocer/i.test(category);
