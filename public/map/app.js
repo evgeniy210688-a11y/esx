@@ -103,6 +103,16 @@ async function init(){
  }
  if(l.type==='symbol'&&p['text-halo-color'])p['text-halo-color']='rgba(239,244,246,0.85)'
  }
+ // Local connector south of SABINA, from route 82 to 발안천길.
+ const roadIndex=style.layers.findIndex(l=>l.id===(localMode?'streets':'road_minor'))
+ if(roadIndex>=0){
+  const base=style.layers[roadIndex]
+  style.sources['balan-access']={type:'geojson',data:{type:'Feature',properties:{kind:'residential'},geometry:{
+   type:'LineString',coordinates:[[126.906169,37.130475],[126.90631,37.130435],[126.90656,37.130353],[126.906798,37.130255]]
+  }}}
+  style.layers.splice(roadIndex,0,{id:'balan-access',source:'balan-access',type:'line',minzoom:14,
+   layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#edf0f3','line-width':base.paint['line-width']}})
+ }
  const building=style.layers.find(l=>l.id==='building-3d')
  const height=localMode?7:['to-number',['get','render_height'],5]
  building.paint['fill-extrusion-height']=['interpolate',['linear'],['zoom'],14,0,15.7,height]
