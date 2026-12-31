@@ -15,10 +15,18 @@ function details(p,body){
 }
 function companiesLayer(layer,points){
  const shops=layer==="shops"
- const pts=points.filter(p=>p.xy)
+ let pts=points.filter(p=>p.xy)
  const source={type:'geojson',cluster:true,clusterRadius:36,clusterMaxZoom:17,data:{type:'FeatureCollection',features:pts.map((p,i)=>({type:'Feature',properties:{i,name:p.name},geometry:{type:'Point',coordinates:p.xy}}))}}
  map.addSource(layer,source)
- if(!shops){updatePins=()=>map.getSource('esx').setData({...source.data,features:source.data.features.filter(f=>matchesCategory(pts[f.properties.i]))});if(category)updatePins()}
+ if(!shops){
+  updatePins=()=>{
+   pts=window.companies.filter(p=>p.xy&&matchesCategory(p))
+   map.getSource('esx').setData({type:'FeatureCollection',features:pts.map((p,i)=>({
+    type:'Feature',properties:{i,name:p.name},geometry:{type:'Point',coordinates:p.xy}
+   }))})
+  }
+  if(category)updatePins()
+ }
  map.addLayer({id:layer+'-dots',source:layer,type:'circle',paint:{'circle-color':['case',['has','point_count'],shops?'#bd1533':'#5836da',shops?'#ed213b':'#1557df'],'circle-radius':['case',['has','point_count'],17,9],'circle-stroke-width':2.5,'circle-stroke-color':'white'}})
  map.addLayer({id:layer+'-count',source:layer,type:'symbol',filter:['has','point_count'],layout:{'text-field':['to-string',['get','point_count']],'text-font':['Noto Sans Regular'],'text-size':14,'text-allow-overlap':true},paint:{'text-color':'white'}})
  map.addLayer({id:layer+'-name',source:layer,type:'symbol',minzoom:14,filter:['!', ['has','point_count']],layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':13,'text-anchor':'top','text-offset':[0,1.1]},paint:{'text-color':shops?'#bd1533':'#1733a2','text-halo-color':'white','text-halo-width':2}})
@@ -209,6 +217,9 @@ function filterCategory(value){
 $('clearCategory').onclick=()=>{filterCategory('');$('org').click()}
 $('org').onclick=()=>{
  menu(false);request++;input.value=''
+ drawCategories()
+}
+function drawCategories(){
  render('categories',[])
  const rows=$('rows')
  rows.replaceChildren();$('org').classList.add('active')
@@ -327,3 +338,53 @@ async function findBuildings({key,street,number,codes}){
   return [{...record,zoom:18}]
  })
 }
+
+// Keep category lists, local search and the clustered layer on the same snapshot.
+const companySnapshotKey='esx-map-companies-v1'
+const bundledCompanies=window.companies
+function applyDirectory(rows){
+ const places=new Map(bundledCompanies.filter(p=>p.xy).map(p=>[p.address,p.xy]))
+ const current=rows.map(row=>{
+  const address=row.address?.trim()||''
+  if(!/^\/services\//.test(row.path)||!Array.isArray(row.categories))throw Error('Bad listing')
+  return {name:row.name,sub:[row.city,row.categories[0]].filter(Boolean).join(' · '),
+   categories:row.categories,address:/[0-9]/.test(address)?address:'Адрес уточняйте у компании',
+   phone:row.phone,url:'https://www.88esx.com'+row.path,xy:places.get(address)||null,zoom:17}
+ })
+ window.companies=current
+ groups.org=current.filter(matchesCategory)
+ updatePins()
+ const top=$('rows').scrollTop
+ if(tab==='categories')drawCategories()
+ else if(tab==='org')render('org')
+ else if(tab==='results'&&input.value&&document.activeElement===input)input.oninput()
+ $('rows').scrollTop=top
+}
+let lastSnapshot='',syncing=false,lastSync=0
+function loadSnapshot(raw){
+ if(!raw||raw===lastSnapshot)return
+ const rows=JSON.parse(raw)
+ if(!Array.isArray(rows))return
+ applyDirectory(rows)
+ lastSnapshot=raw
+}
+async function syncCompanies(){
+ if(syncing||!navigator.onLine||document.hidden||Date.now()-lastSync<10000)return
+ syncing=true
+ try{
+  const url=location.protocol==='file:'?'https://www.88esx.com/api/services/map':'/api/services/map'
+  const res=await fetch(url,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(15000)})
+  if(!res.ok)return
+  const raw=await res.text()
+  loadSnapshot(raw)
+  lastSync=Date.now()
+  localStorage.setItem(companySnapshotKey,raw)
+ }catch(error){console.warn('ESX directory sync',error)}
+ finally{syncing=false}
+}
+try{loadSnapshot(localStorage.getItem(companySnapshotKey))}catch{}
+syncCompanies()
+setInterval(syncCompanies,60000)
+window.addEventListener('online',syncCompanies)
+document.addEventListener('visibilitychange',syncCompanies)
+window.addEventListener('focus',syncCompanies)
