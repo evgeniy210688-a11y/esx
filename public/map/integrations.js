@@ -386,7 +386,24 @@ async function syncCompanies(){
  finally{syncing=false}
 }
 try{loadSnapshot(localStorage.getItem(companySnapshotKey))}catch{}
-syncCompanies()
+const initialDirectory = syncCompanies()
+async function openDirectoryPlace(){
+ const path=new URLSearchParams(location.search).get('place')
+ if(!path)return
+ const initialRequest=request
+ await initialDirectory
+ if(request!==initialRequest||popup||map.isMoving())return
+ const place=window.companies.find(p=>p.url==='https://www.88esx.com'+path)
+ if(!place){render('results',[],tr('Ничего не найдено. Попробуйте корейское название или адрес с номером дома.'));return}
+ if(place.xy){
+  input.value=place.name
+  render('results',[place])
+  go(place)
+ }else{
+  input.value=place.address&&/[0-9]/.test(place.address)?place.address:place.name
+  document.querySelector('form').requestSubmit()
+ }
+}
 setInterval(syncCompanies,60000)
 window.addEventListener('online',syncCompanies)
 document.addEventListener('visibilitychange',syncCompanies)

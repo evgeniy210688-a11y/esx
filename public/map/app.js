@@ -128,7 +128,7 @@ async function init(){
  credits.classList.remove('maplibregl-compact-show')
  map.addControl(new maplibregl.ScaleControl(),'bottom-left')
  map.on('error',e=>{console.warn(e.error?.message);if(!map.isSourceLoaded('openmaptiles'))hint(tr('Не удалось загрузить карту. Проверьте интернет и нажмите F5.'))})
- map.on('load',()=>{if(!auto){map.setLayoutProperty('building-3d','visibility','none');map.setLayerZoomRange('building',13,22);map.dragRotate.disable()}if(!localMode){localBuildings();enhance().catch(console.warn)}companiesLayer('esx',window.companies);companiesLayer('shops',groups.daiso);addTransit();addInstitutions();hint(tr('Колесо — масштаб   ·   Правая кнопка мыши — наклон и поворот'));setTimeout(()=>$('tip').hidden=true,8500)})
+ map.on('load',()=>{openDirectoryPlace();if(!auto){map.setLayoutProperty('building-3d','visibility','none');map.setLayerZoomRange('building',13,22);map.dragRotate.disable()}if(!localMode){localBuildings();enhance().catch(console.warn)}companiesLayer('esx',window.companies);companiesLayer('shops',groups.daiso);addTransit();addInstitutions();hint(tr('Колесо — масштаб   ·   Правая кнопка мыши — наклон и поворот'));setTimeout(()=>$('tip').hidden=true,8500)})
  map.on('rotate',()=>$('north').firstElementChild.style.transform='rotate('+(-map.getBearing())+'deg)')
  map.on('pitchstart',e=>{if(e.originalEvent)manual=true})
  map.on('zoomend',()=>{if(auto&&!manual&&Math.abs(map.getPitch()-pitch(map.getZoom()))>1)map.easeTo({pitch:pitch(map.getZoom()),duration:380})})

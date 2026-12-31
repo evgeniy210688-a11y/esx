@@ -1,0 +1,8 @@
+a.banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px auto;padding:18px clamp(16px,3vw,34px);border-radius:22px;background:linear-gradient(115deg,#102850,#244fa5 65%,#5853be);color:white;text-decoration:none;font:15px/1.45 system-ui,sans-serif;text-align:left}
+.banner small,.banner strong{display:block;color:white}
+.banner small{font-size:13px;font-weight:650;letter-spacing:.04em}
+.banner strong{font-size:clamp(21px,3vw,28px);line-height:1.2;margin:5px 0}
+.banner svg{width:clamp(80px,23vw,148px);flex:none}
+.banner:hover small{text-decoration:underline}
+.banner:focus-visible{outline:3px solid #478aff;outline-offset:3px}
+@media(max-width:520px){a.banner{font-size:13px;padding:15px;gap:6px}}

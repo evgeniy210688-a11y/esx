@@ -1,3 +1,4 @@
+import MapIntro from '../../MapIntro';
 import ShareListing from '../../ShareListing';
 import Guide,{insuranceMetadata} from '../../insurance/Guide';
 import Link from 'next/link';
@@ -52,6 +53,7 @@ export default async function TopicPage({ params }: Props) {
           {item.city || 'Вся Корея'}
         </Link>)}
     </nav>}
+    {groceries && <MapIntro language="ru" />}
     {topic.city && <nav aria-label="Адреса магазинов" style={{display:'grid',gap:10}}>
       {listings.filter(row=>row.address).map(row=><a key={row.id} href={'#place-'+row.id}
         style={{display:'flex',flexWrap:'wrap',justifyContent:'space-between',gap:8,padding:'14px 18px',borderRadius:14,background:'#f0f4ff',color:'#174393'}}>
@@ -64,7 +66,8 @@ export default async function TopicPage({ params }: Props) {
         <p>{topic.city || listing.city || 'Город уточняйте у специалиста'} · {listing.category}</p>
         <p style={{ lineHeight: 1.6, margin: '12px 0', whiteSpace: 'pre-line' }}>{listing.description.replace(/\*\*/g, '').slice(0, 350)}{listing.description.length > 350 ? '…' : ''}</p>
         {listing.address && <p style={{ overflowWrap: 'anywhere' }}>{listing.address}
-          {(topic.city || slug==='russian-groceries') && <a href={'https://map.naver.com/p/search/' + encodeURIComponent(listing.address)} target="_blank" rel="noopener noreferrer" style={{display:'block',marginTop:12,color:'#154bb5',textDecoration:'underline'}}>Показать на карте Naver</a>}</p>}
+          {groceries && <a href={'/map/index.html?lang=ru&place='+encodeURIComponent(serviceProfilePath(listing.id))} target="_blank" rel="noopener" style={{display:'block',marginTop:14,color:'#174393',fontWeight:600}}>Открыть в ESX Korea Map ↗</a>}
+          {groceries && <a href={'https://map.naver.com/p/search/' + encodeURIComponent(listing.address)} target="_blank" rel="noopener noreferrer" style={{display:'block',marginTop:12,color:'#154bb5',textDecoration:'underline'}}>Показать на карте Naver</a>}</p>}
         <ShareListing data={{id:listing.id,name:listing.name}} language="ru"/> <Link href={serviceProfilePath(listing.id)} style={{ display: 'inline-block', marginTop: 16, textDecoration: 'underline' }}>{groceries ? "Контакты магазина "+listing.name : "Услуги и контакты"} →</Link>
       </li>)}
     </ul>
