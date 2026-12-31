@@ -49,7 +49,7 @@ function select(p){collapseMap();
  function sync(){save.textContent=idx()<0?tr('☆  В избранное'):tr('★  Убрать из избранного')}
  sync()
  save.onclick=()=>{if(idx()<0)groups.saved.unshift({...p,zoom:Math.max(16,p.zoom)});else groups.saved.splice(idx(),1);localStorage.setItem('esx-map-saved',JSON.stringify(groups.saved));sync();if(tab==='saved')render(tab)}
- body.append(el('b',tr(p.name)));addDistance(body,p);if(p.transit&&p.sub)body.append(el('small',p.sub));if(p.address)details(p,body);else body.append(el('small',p.xy.slice().reverse().map(x=>x.toFixed(5)).join(', ')));if(p.buildingInfo)buildingCompanies(p,body);sharePlace(p,body);body.append(save)
+ body.append(el('b',tr(p.name)));addDistance(body,p);if((p.transit||p.institution)&&p.sub&&!p.address)body.append(el('small',p.sub));if(p.address)details(p,body);else body.append(el('small',p.xy.slice().reverse().map(x=>x.toFixed(5)).join(', ')));if(p.buildingInfo)buildingCompanies(p,body);sharePlace(p,body);body.append(save)
  popup=new maplibregl.Popup({offset:40,maxWidth:'280px',closeOnClick:false,focusAfterOpen:false}).setLngLat(p.xy).setDOMContent(body).addTo(map)
  popup.on('close',()=>{marker?.remove();queueMicrotask(()=>{if(activeHouse&&(!popup?.isOpen()||popup.getLngLat().distanceTo(maplibregl.LngLat.convert(activeHouse.xy))>0.1))clearHouse()})})
 }
@@ -61,7 +61,7 @@ function go(p){if(p.transit&&!metroVisible)metroButton.click();
 }
 for(const key of Object.keys(groups))$(key).onclick=()=>{request++;input.value='';if(key==='daiso'&&category)filterCategory('');render(key)}
 $('fold').onclick=()=>{panel.hidden=!panel.hidden;$('fold').textContent=panel.hidden?'+':'−'}
-input.oninput=()=>{request++;if(!input.value)$('org').click();else{const a=findCompanies(input.value).concat(findTransit(input.value));if(a.length)render('results',a);else render('results',[],tr('Нажмите Enter для поиска адреса'))}}
+input.oninput=()=>{request++;if(!input.value)$('org').click();else{const a=findCompanies(input.value).concat(findTransit(input.value),findInstitutions(input.value));if(a.length)render('results',a);else render('results',[],tr('Нажмите Enter для поиска адреса'))}}
 document.querySelector('form').onsubmit=async e=>{
  e.preventDefault()
  const q=input.value.trim(),id=++request
@@ -80,7 +80,7 @@ document.querySelector('form').onsubmit=async e=>{
    return
   }
  }
- const local=[...groups.cities,...groups.places].filter(p=>tr(p.name).toLowerCase()===q.toLowerCase()||p.name.toLowerCase()===q.toLowerCase()||p.sub.split(' ·')[0]===q).concat(findCompanies(q),findTransit(q))
+ const local=[...groups.cities,...groups.places].filter(p=>tr(p.name).toLowerCase()===q.toLowerCase()||p.name.toLowerCase()===q.toLowerCase()||p.sub.split(' ·')[0]===q).concat(findCompanies(q),findTransit(q),findInstitutions(q))
  if(local.length){render('results',local);if(local[0].xy)go(local[0]);return}
  render('results',[],tr('Ищем в Южной Корее…'))
  try{
@@ -118,7 +118,7 @@ async function init(){
  credits.classList.remove('maplibregl-compact-show')
  map.addControl(new maplibregl.ScaleControl(),'bottom-left')
  map.on('error',e=>{console.warn(e.error?.message);if(!map.isSourceLoaded('openmaptiles'))hint(tr('Не удалось загрузить карту. Проверьте интернет и нажмите F5.'))})
- map.on('load',()=>{if(!auto){map.setLayoutProperty('building-3d','visibility','none');map.setLayerZoomRange('building',13,22);map.dragRotate.disable()}if(!localMode){localBuildings();enhance().catch(console.warn)}companiesLayer('esx',window.companies);companiesLayer('shops',groups.daiso);addTransit();hint(tr('Колесо — масштаб   ·   Правая кнопка мыши — наклон и поворот'));setTimeout(()=>$('tip').hidden=true,8500)})
+ map.on('load',()=>{if(!auto){map.setLayoutProperty('building-3d','visibility','none');map.setLayerZoomRange('building',13,22);map.dragRotate.disable()}if(!localMode){localBuildings();enhance().catch(console.warn)}companiesLayer('esx',window.companies);companiesLayer('shops',groups.daiso);addTransit();addInstitutions();hint(tr('Колесо — масштаб   ·   Правая кнопка мыши — наклон и поворот'));setTimeout(()=>$('tip').hidden=true,8500)})
  map.on('rotate',()=>$('north').firstElementChild.style.transform='rotate('+(-map.getBearing())+'deg)')
  map.on('pitchstart',e=>{if(e.originalEvent)manual=true})
  map.on('zoomend',()=>{if(auto&&!manual&&Math.abs(map.getPitch()-pitch(map.getZoom()))>1)map.easeTo({pitch:pitch(map.getZoom()),duration:380})})
@@ -131,7 +131,8 @@ async function init(){
    if(shop){go(shop);return}
   }
   if(house){pickHouse(house,e.lngLat.toArray());showAddress(house.properties,e.lngLat.toArray());return}
-  const picked=hits.find(f=>['building','building-3d','kr-volume','kr-base'].includes(f.layer.id));if(picked){pickHouse(picked,e.lngLat.toArray());if(!localMode){lookupAddress(e.lngLat.toArray());return}const b=hits.find(f=>f.sourceLayer==="buildings");select({buildingInfo:true,name:b?.properties.name||b?.properties.housename||tr("Адрес здания не указан"),xy:e.lngLat.toArray(),zoom:map.getZoom()});return}
+  const picked=hits.find(f=>['building','building-3d','kr-volume','kr-base'].includes(f.layer.id));if(picked){pickHouse(picked,e.lngLat.toArray());if(!localMode){lookupAddress(e.lngLat.toArray());return}const b=hits.find(f=>f.sourceLayer==="buildings");const inst=institutionAt({},picked.geometry);if(inst){select(institutionPoint(institutions.indexOf(inst)));return}select({buildingInfo:true,name:b?.properties.name||b?.properties.housename||tr("Адрес здания не указан"),xy:e.lngLat.toArray(),zoom:map.getZoom()});return}
+  const civic=hits.find(f=>f.source==='esx-civic');if(civic){select(institutionPoint(civic.properties.i));return}
   const f=hits.find(f=>f.properties.name)
   const xy=e.lngLat.toArray()
   select({name:f?.properties['name:'+lang]||f?.properties['name_'+lang]||f?.properties.name||tr('Точка ')+xy[1].toFixed(4)+', '+xy[0].toFixed(4),xy,zoom:map.getZoom()})

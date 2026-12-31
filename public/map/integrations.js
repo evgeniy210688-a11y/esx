@@ -156,10 +156,11 @@ function localBuildings(){
  $('mode').addEventListener('click',()=>show(official))
  update()
 }
-function buildingRecord(a,xy){
+function buildingRecord(a,xy,geometry=activeHouse?.geometry){
+ const inst=institutionAt(a,geometry)
  const prefix=districts[a.sig_cd+a.emd_cd]||districts[a.sig_cd]
  const address=a.street_name&&a.house_number?[prefix,a.street_name,a.house_number].filter(Boolean).join(' '):null
- return {buildingInfo:true,name:a.building_name||(address?tr('Адрес здания'):tr('Адрес здания не указан')),address,sub:[a.bsi_zon_no?tr('Индекс ')+a.bsi_zon_no:'',a.gro_flo_co>0?tr('Этажей — ')+a.gro_flo_co:''].filter(Boolean).join(' · '),xy,zoom:Math.max(17,map.getZoom())}
+ return {buildingInfo:true,name:inst?.[0]||a.building_name||(address?tr('Адрес здания'):tr('Адрес здания не указан')),address,sub:[inst?institutionTypes[inst[1]]:null,a.bsi_zon_no?tr('Индекс ')+a.bsi_zon_no:'',a.gro_flo_co>0?tr('Этажей — ')+a.gro_flo_co:''].filter(Boolean).join(' · '),xy,zoom:Math.max(17,map.getZoom())}
 }
 function showAddress(a,xy){
  const record=buildingRecord(a,xy)
@@ -334,7 +335,7 @@ async function findBuildings({key,street,number,codes}){
   for(const point of ring)bounds.extend(point)
   const center=bounds.getCenter().toArray()
   const xy=houseContains(geometry,center)?center:ring[0]
-  const record=buildingRecord(properties,xy)
+  const record=buildingRecord(properties,xy,geometry)
   if(!record.address||addressKey(record.address)!==key)return []
   return [{...record,zoom:18}]
  })
