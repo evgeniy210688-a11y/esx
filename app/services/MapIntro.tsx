@@ -22,7 +22,7 @@ export default function MapIntro({language}: {language:string}) {
           <Image unoptimized src="/esx-wordmark-color.png" alt="ESX" width={140} height={56} />
           <Image unoptimized src="/esx-wordmark-color.png" alt="" width={140} height={56} />
         </span>
-        map
+        <span className={styles.mapText}>map</span>
       </strong>
       <span className={styles.description}>{description}</span>
       <span className={styles.action}>{action} <span aria-hidden="true">↗</span></span>

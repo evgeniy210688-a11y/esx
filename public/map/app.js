@@ -56,7 +56,7 @@ function select(p){collapseMap();
 function go(p){if(p.transit&&!metroVisible)metroButton.click();
  if(!map||!p.xy)return;if(p.store&&!$('showStores').checked)$('showStores').click()
  manual=false;popup?.remove()
- map.flyTo({center:p.xy,zoom:p.zoom,pitch:auto?pitch(p.zoom):0,bearing:auto&&p.zoom>=15?-22:0,offset:compactMap.matches?[0,80]:[135,40],duration:1500})
+ map.flyTo({center:p.xy,zoom:p.zoom,pitch:auto?pitch(p.zoom):0,bearing:auto&&p.zoom>=15?-22:0,offset:compactMap.matches?[0,p.phone?Math.min(155,innerHeight*.2):80]:[135,40],duration:1500})
  select(p)
 }
 for(const key of Object.keys(groups))$(key).onclick=()=>{request++;input.value='';if(key==='daiso'&&category)filterCategory('');render(key)}

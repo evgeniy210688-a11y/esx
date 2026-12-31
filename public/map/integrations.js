@@ -8,7 +8,19 @@ function details(p,body){
   copy.onclick=async()=>{try{await navigator.clipboard.writeText(p.address);copy.textContent=tr('Адрес скопирован')}catch{copy.textContent=tr('Выделите адрес вручную')}}
   body.append(copy)
  }
- if(p.phone)body.append(el('strong',p.phone))
+ if(p.phone){
+  const phone=String(p.phone).trim()
+  const number=phone.replace(/[\s().–—-]/g,'')
+  const row=el('div','','placePhone')
+  row.append(el('strong',phone))
+  if(/^\+?\d{7,15}$/.test(number)){
+   const call=el('a',tr('Позвонить'),'placeCall')
+   call.href='tel:'+number
+   if(location.protocol==='file:'){call.target='_blank';call.rel='noopener'}
+   row.append(call)
+  }
+  body.append(row)
+ }
  function link(label,url){const a=el('a',label);a.href=url;a.target='_blank';a.rel='noopener';body.append(a)}
  if(!localMode&&p.url)link(tr('Карточка в ESX ↗'),p.url)
  if(!localMode&&/[가-힣]/.test(p.address))link(tr('Адрес в Naver Map ↗'),'https://map.naver.com/p/search/'+encodeURIComponent(p.address.split(',')[0]))

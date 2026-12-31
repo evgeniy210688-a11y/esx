@@ -44,6 +44,7 @@ Windows не определила местоположение.|Windows에서 �
 Этажей —|층수 —|Floors —|楼层数 —|Số tầng —
 Ищем адрес…|주소 검색 중…|Finding address…|正在查询地址…|Đang tìm địa chỉ…
 Не удалось загрузить адрес|주소를 불러올 수 없습니다|Could not load address|无法加载地址|Không thể tải địa chỉ
+Позвонить|전화하기|Call|拨打电话|Gọi điện
 Поделиться|공유|Share|分享|Chia sẻ
 Ссылка скопирована|링크 복사 완료|Link copied|链接已复制|Đã sao chép liên kết
 Сбросить фильтр|필터 초기화|Clear filter|清除筛选|Xóa bộ lọc

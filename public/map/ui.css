@@ -60,3 +60,8 @@ html[lang=ko] #actionsList,html[lang=vi] #actionsList{font-family:"Segoe UI","Ma
 .langChoices:not([hidden]){display:grid;grid-template-columns:1fr 1fr;width:100%;gap:3px}
 #actionsList .langChoices button[aria-pressed=true]{background:#e5edff;color:#164ade}
 
+
+.placePhone{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:9px 0}
+.placePhone strong{user-select:text}
+.placePhone a.placeCall{display:inline-flex;align-items:center;justify-content:center;min-height:40px;box-sizing:border-box;margin:0;padding:0 12px;border-radius:12px;background:#08754e;color:white;text-decoration:none;font:600 13px "Segoe UI",sans-serif}
+.placePhone a.placeCall:hover{background:#065d40}
