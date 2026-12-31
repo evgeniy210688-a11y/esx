@@ -354,10 +354,11 @@ function applyDirectory(rows){
  window.companies=current
  groups.org=current.filter(matchesCategory)
  updatePins()
- const top=$('rows').scrollTop
+ const top=$('rows').scrollTop, folded=panel.hidden
  if(tab==='categories')drawCategories()
  else if(tab==='org')render('org')
  else if(tab==='results'&&input.value&&document.activeElement===input)input.oninput()
+ if(folded&&!panel.hidden)$('fold').click()
  $('rows').scrollTop=top
 }
 let lastSnapshot='',syncing=false,lastSync=0
