@@ -17,10 +17,50 @@ export const directoryTopics = [
     categories: ['Магазины и продукты'],
     city: 'Сеул',
   },
+  {
+    slug: 'russian-groceries-ansan', city: 'Ансан',
+    title: 'Русские магазины в Ансане — адреса и контакты по районам',
+    description: 'Где купить продукты из России и стран СНГ в Ансане. Филиалы MELNITSA и GRAND FOOD в Танвоне и Санноке, адреса на корейском и ссылки на Naver Map.',
+    intro: 'В Ансане у MELNITSA и GRAND FOOD есть магазины в разных частях города. Если вы рядом с Вонгок-доном (원곡동), ищите в адресе 단원구. Для Садона (사동) выбирайте 상록구.',
+    advice: 'В районе Вонгок-дон можно сравнить DELICATESSO и MELNITSA. В Садоне у GRAND FOOD и MELNITSA разные номера участков. При заказе назовите продавцу район и номер из карточки.',
+    categories: ['Магазины и продукты'],
+  },
+  {
+    slug: 'russian-groceries-incheon', city: 'Инчхон',
+    title: 'Русские магазины в Инчхоне — продукты и адреса в Ёнсу',
+    description: 'Магазины продуктов из стран СНГ в Инчхоне. Найдите GRAND FOOD, Vash Myasnoy, RADUGA и MELNITSA в районе Ёнсу на карте Naver.',
+    intro: 'В районе Ёнсу (연수구) несколько магазинов находятся на одной улице. На Хамбак-ро (함박로) ищите GRAND FOOD в доме 47, ASSORTY GROUP COMPANY в доме 54 и Vash Myasnoy в доме 65.',
+    advice: 'Если хотите зайти в несколько магазинов за одну поездку, сравните адреса на Хамбак-ро. Для поиска RADUGA на Сэмаль-ро введите в Naver Map «인천 연수구 새말로 55».',
+    categories: ['Магазины и продукты'],
+  },
+  {
+    slug: 'russian-groceries-cheongju', city: 'Чхонджу',
+    title: 'Русские магазины в Чхонджу — адреса MELNITSA на карте',
+    description: 'Как найти нужный филиал MELNITSA в Чхонджу. Адреса магазинов в районах Совон и Хындок на корейском, контакты и карта.',
+    intro: 'В Чхонджу магазины MELNITSA есть в районах Совон (서원구) и Хындок (흥덕구). Для поиска рядом с Поктэ-доном (복대동) посмотрите адрес на 월명로13번길.',
+    advice: 'В Совоне легко перепутать два адреса. 1순환로 627 — дом на основной дороге, а 1순환로633번길 10 — дом на боковой улице. Откройте карту из карточки нужного филиала.',
+    categories: ['Магазины и продукты'],
+  },
   { slug: 'russian-groceries', title: 'Русские магазины в Корее — продукты и адреса по городам', description: 'Русские продукты и продукты из стран СНГ в Южной Корее: магазины, адреса, телефоны и информация о доставке в справочнике ESX.', intro: 'Ищете, где купить русские продукты и продукты из стран СНГ в Корее? Здесь собраны продуктовые магазины и продавцы с адресами, контактами и описанием ассортимента.', advice: 'Уточните наличие нужных продуктов, актуальные цены и условия доставки. При выборе филиала проверьте его адрес: у одной сети может быть несколько магазинов.', categories: ['Магазины и продукты'] },
 ];
 
+const groceryCities = [
+  ['Сеул', /^서울(?:특별시|시)?\s/],
+  ['Инчхон', /^인천(?:광역시|시)?\s/],
+  ['Ансан', /(?:^|\s)안산시\s/],
+  ['Чхонджу', /(?:^|\s)청주시\s/],
+] as const;
+
+export function groceryCity(row: ServiceListing) {
+  const address = row.address?.trim();
+  // A locality label can group several towns, so prefer the branch address.
+  if (address && /[가-힣]/.test(address)) {
+    return groceryCities.find(([, pattern]) => pattern.test(address))?.[0];
+  }
+  return row.city.trim();
+}
+
 export function topicListings(topic: typeof directoryTopics[number], publishedServices: ServiceListing[]) {
-  return publishedServices.filter(row => (!topic.city || row.city.trim() === topic.city) && [row.category, ...(row.categories ?? [])].some(category => topic.categories.includes(category)))
+  return publishedServices.filter(row => (!topic.city || groceryCity(row) === topic.city) && [row.category, ...(row.categories ?? [])].some(category => topic.categories.includes(category)))
     .sort((a, b) => a.name.localeCompare(b.name, 'ru') || a.id.localeCompare(b.id));
 }
