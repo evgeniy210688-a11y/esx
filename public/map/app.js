@@ -65,6 +65,20 @@ document.querySelector('form').onsubmit=async e=>{
  e.preventDefault()
  const q=input.value.trim(),id=++request
  if(!q)return
+ const known=recentBuildings.get(addressKey(q))
+ if(known){render('results',[known]);input.blur();go(known);return}
+ const road=parseRoad(q)
+ if(road){
+  render('results',[],tr('Ищем в Южной Корее…'))
+  const buildings=await findBuildings(road).catch(()=>[])
+  if(id!==request)return
+  if(buildings.length){
+   render('results',buildings)
+   input.blur()
+   if(buildings.length===1)go(buildings[0])
+   return
+  }
+ }
  const local=[...groups.cities,...groups.places].filter(p=>tr(p.name).toLowerCase()===q.toLowerCase()||p.name.toLowerCase()===q.toLowerCase()||p.sub.split(' ·')[0]===q).concat(findCompanies(q),findTransit(q))
  if(local.length){render('results',local);if(local[0].xy)go(local[0]);return}
  render('results',[],tr('Ищем в Южной Корее…'))

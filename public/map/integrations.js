@@ -147,10 +147,15 @@ function localBuildings(){
  $('mode').addEventListener('click',()=>show(official))
  update()
 }
-function showAddress(a,xy){
+function buildingRecord(a,xy){
  const prefix=districts[a.sig_cd+a.emd_cd]||districts[a.sig_cd]
  const address=a.street_name&&a.house_number?[prefix,a.street_name,a.house_number].filter(Boolean).join(' '):null
- select({buildingInfo:true,name:a.building_name||(address?tr('Адрес здания'):tr('Адрес здания не указан')),address,sub:[a.bsi_zon_no?tr('Индекс ')+a.bsi_zon_no:'',a.gro_flo_co>0?tr('Этажей — ')+a.gro_flo_co:''].filter(Boolean).join(' · '),xy,zoom:Math.max(17,map.getZoom())})
+ return {buildingInfo:true,name:a.building_name||(address?tr('Адрес здания'):tr('Адрес здания не указан')),address,sub:[a.bsi_zon_no?tr('Индекс ')+a.bsi_zon_no:'',a.gro_flo_co>0?tr('Этажей — ')+a.gro_flo_co:''].filter(Boolean).join(' · '),xy,zoom:Math.max(17,map.getZoom())}
+}
+function showAddress(a,xy){
+ const record=buildingRecord(a,xy)
+ if(record.address) rememberBuilding(record)
+ select(record)
 }
 async function lookupAddress(xy){
  select({name:tr('Ищем адрес…'),xy,zoom:map.getZoom()})
@@ -284,3 +289,41 @@ function buildingCompanies(p,body){
 if(location.hash!=='#daiso')$('org').click()
 
 collapseMap()
+
+const recentBuildings=new Map()
+function addressKey(value){
+ return value.normalize('NFKC').trim().replace(/[–—−]/g,'-').replace(/\s*-\s*/g,'-').replace(/[\s,]+/g,' ')
+}
+function rememberBuilding(record){
+ const key=addressKey(record.address)
+ recentBuildings.delete(key)
+ recentBuildings.set(key,record)
+ if(recentBuildings.size>50)recentBuildings.delete(recentBuildings.keys().next().value)
+}
+function parseRoad(value){
+ const key=addressKey(value)
+ const prefix=Object.values(districts).filter(v=>key.startsWith(v+' ')).sort((a,b)=>b.length-a.length)[0]
+ if(!prefix)return null
+ const match=key.slice(prefix.length+1).match(/^([가-힣0-9A-Za-z.· -]+(?:로|길))\s+(\d+(?:-\d+)?)$/)
+ if(!match)return null
+ const codes=Object.keys(districts).filter(k=>districts[k]===prefix&&/^\d+$/.test(k))
+ if(!codes.length)return null
+ return {key,street:match[1],number:match[2],codes:[...new Set(codes.map(k=>k.slice(0,5)))]}
+}
+async function findBuildings({key,street,number,codes}){
+ const where="sig_cd IN ('"+codes.join("','")+"') AND street_name='"+street+"' AND house_number='"+number+"'"
+ const params=new URLSearchParams({where,outFields:'sig_cd,emd_cd,bsi_zon_no,objectid,street_name,house_number,gro_flo_co,building_name',outSR:4326,f:'geojson'})
+ const response=await fetch('https://portal.esrikr.com/arcgis/rest/services/MOIS_KR_Buildings_v2/FeatureServer/0/query?'+params,{signal:AbortSignal.timeout(6000)})
+ const data=await response.json()
+ return data.features.flatMap(({geometry,properties})=>{
+  if(!geometry)return []
+  const ring=geometry.type==='Polygon'?geometry.coordinates[0]:geometry.coordinates[0][0]
+  const bounds=new maplibregl.LngLatBounds()
+  for(const point of ring)bounds.extend(point)
+  const center=bounds.getCenter().toArray()
+  const xy=houseContains(geometry,center)?center:ring[0]
+  const record=buildingRecord(properties,xy)
+  if(!record.address||addressKey(record.address)!==key)return []
+  return [{...record,zoom:18}]
+ })
+}
