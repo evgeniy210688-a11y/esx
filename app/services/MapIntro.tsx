@@ -17,7 +17,13 @@ export default function MapIntro({language}: {language:string}) {
   const [action, description] = copy[language] ?? copy.en;
   return <a className={styles.banner} href={'/map/index.html?lang='+language} target="_blank" rel="noopener">
     <span className={styles.content}>
-      <strong><Image unoptimized src="/map/esx-map.svg" alt="ESX map" width={280} height={62} /></strong>
+      <strong>
+        <span className={styles.brand}>
+          <Image unoptimized src="/esx-wordmark-color.png" alt="ESX" width={140} height={56} />
+          <Image unoptimized src="/esx-wordmark-color.png" alt="" width={140} height={56} />
+        </span>
+        map
+      </strong>
       <span className={styles.description}>{description}</span>
       <span className={styles.action}>{action} <span aria-hidden="true">↗</span></span>
     </span>
