@@ -1,0 +1,9 @@
+.block{min-width:0;margin-block:12px}
+.row,.links{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.block .address{display:inline-flex;align-items:flex-start;gap:6px;min-width:0;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px;color:inherit;line-height:1.6}
+.address svg,.copy svg{flex:none}
+.block button.copy{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;max-width:100%;min-height:38px;padding:8px 12px;border-radius:12px;border:1px solid #759bdf55;background:#e9efff;color:#174393;font:600 13px/1.4 system-ui;cursor:pointer}
+.block button.copy:hover{background:#d5e3ff}
+.links{margin-top:10px}
+.links a{border-radius:16px;padding:9px 12px;border:1px solid #8198c769;font-size:13px}
+.status:not(:empty){margin-top:6px;font-size:13px}

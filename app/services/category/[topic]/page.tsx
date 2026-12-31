@@ -1,3 +1,4 @@
+import MapAddress from '../../MapAddress';
 import MapIntro from '../../MapIntro';
 import ShareListing from '../../ShareListing';
 import Guide,{insuranceMetadata} from '../../insurance/Guide';
@@ -65,16 +66,14 @@ export default async function TopicPage({ params }: Props) {
         <h3 style={{ fontSize: 22, fontWeight: 600 }}><Link href={serviceProfilePath(listing.id)}>{listing.name}</Link></h3>
         <p>{topic.city || listing.city || 'Город уточняйте у специалиста'} · {listing.category}</p>
         <p style={{ lineHeight: 1.6, margin: '12px 0', whiteSpace: 'pre-line' }}>{listing.description.replace(/\*\*/g, '').slice(0, 350)}{listing.description.length > 350 ? '…' : ''}</p>
-        {listing.address && <p style={{ overflowWrap: 'anywhere' }}>{listing.address}
-          {groceries && <a href={'/map/index.html?lang=ru&place='+encodeURIComponent(serviceProfilePath(listing.id))} target="_blank" rel="noopener" style={{display:'block',marginTop:14,color:'#174393',fontWeight:600}}>Открыть в ESX Korea Map ↗</a>}
-          {groceries && <a href={'https://map.naver.com/p/search/' + encodeURIComponent(listing.address)} target="_blank" rel="noopener noreferrer" style={{display:'block',marginTop:12,color:'#154bb5',textDecoration:'underline'}}>Показать на карте Naver</a>}</p>}
+        {listing.address && <MapAddress language="ru" address={listing.address} id={listing.id} />}
         <ShareListing data={{id:listing.id,name:listing.name}} language="ru"/> <Link href={serviceProfilePath(listing.id)} style={{ display: 'inline-block', marginTop: 16, textDecoration: 'underline' }}>{groceries ? "Контакты магазина "+listing.name : "Услуги и контакты"} →</Link>
       </li>)}
     </ul>
     {slug === 'russian-groceries' && <Link href="/services/category/russian-groceries-seoul" style={{display:'inline-block',paddingBlock:22,textDecoration:'underline'}}>Русские магазины в Сеуле на карте и их ассортимент →</Link>}
     {slug === 'russian-groceries-seoul' && <section style={{marginBlock:32,lineHeight:1.7}}>
       <h2 style={{fontSize:22,fontWeight:600}}>Как найти магазин на карте Сеула?</h2>
-      <p>Нажмите «Показать на карте Naver» в карточке магазина. Если ищете вручную, скопируйте корейский адрес целиком. На улице 마른내로 несколько магазинов, поэтому сверяйте номер дома. Обозначение 1층 означает первый этаж.</p>
+      <p>Нажмите на адрес, чтобы открыть ESX Korea Map. Для других карт выберите Kakao Map или Naver Map в карточке магазина. Если ищете вручную, скопируйте корейский адрес целиком. На улице 마른내로 несколько магазинов, поэтому сверяйте номер дома. Обозначение 1층 означает первый этаж.</p>
       <p>Чтобы уточнить наличие товара, отправьте продавцу фото и вопрос <span lang="ko">오늘 이 제품 있나요?</span> («Этот товар сегодня есть?»).</p>
       <Link href="/services/category/russian-groceries" style={{textDecoration:'underline'}}>Русские магазины в других городах Кореи →</Link>
     </section>}

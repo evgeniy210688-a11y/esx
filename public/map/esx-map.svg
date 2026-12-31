@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1110 244" fill="#fff">
+<title>ESX map</title>
+<defs><linearGradient id="ice" x2="0.85" y2="1"><stop stop-color="#00f4ff"/><stop offset=".43" stop-color="#46baff"/><stop offset=".65" stop-color="#956aff"/><stop offset="1" stop-color="#fa64ff"/></linearGradient></defs>
+<g transform="translate(-38 -193)">
+<path d="M198 222H88C60 222 39 245 39 273V322C39 352 58 370 88 370H175L195 340H96C84 340 78 334 78 323V309H153L172 280H78V272C78 259 84 252 97 252H176Z"/>
+<path d="M331 222H247C219 222 197 241 197 269C197 294 214 310 241 310H310C320 310 326 316 326 325C326 334 320 340 310 340H215L194 370H309C340 370 363 350 363 322C363 296 345 280 318 280H249C239 280 234 275 234 267C234 258 241 252 251 252H358Z"/>
+<path fill="url(#ice)" d="M344 212L396 210C416 210 428 217 440 231L475 270L514 230C524 219 535 214 552 214L588 213L521 281C512 291 503 296 494 298L584 384H536C517 384 508 379 495 365L466 336L434 370C424 381 414 386 397 386H342L421 309C429 301 435 298 443 296Z"/>
+</g>
+<text x="596" y="178" font-family="Arial, Helvetica, sans-serif" font-size="264" font-weight="400" fill="white" textLength="505" lengthAdjust="spacingAndGlyphs">map</text>
+</svg>

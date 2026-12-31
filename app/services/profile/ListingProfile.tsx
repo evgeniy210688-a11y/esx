@@ -20,6 +20,7 @@ import { specialistDisplayRole, specialistFieldLabels } from '@/lib/specialist-r
 import ViktoriaProfile from './ViktoriaProfile';
 import AnimatedPanel from './AnimatedPanel';
 import useDismissOutside from '../tkhay-alina/useDismissOutside';
+import MapAddress from '../MapAddress';
 import ContactIcon from '../ContactIcon';
 import SocialIcon from '../tkhay-alina/SocialIcon';
 import './listing-profile.css';
@@ -100,7 +101,7 @@ export default function ListingProfile({ data }: { data: ServiceListing }) {
           {contacts}
         </AnimatedPanel>
         {showAddress && <AnimatedPanel index={2} open={active === 2}>
-          {addresses.map(item => <div key={item.id}>{item.name && <h2>{item.name}</h2>}<p style={{ overflowWrap: 'anywhere' }}><ContactIcon kind="address" />{item.address}</p>{!personal && <div className="services-map-links"><a href={'https://map.kakao.com/link/search/' + encodeURIComponent(item.address)} target="_blank" rel="noopener noreferrer">Kakao Map ↗</a><a href={'https://map.naver.com/p/search/' + encodeURIComponent(item.address)} target="_blank" rel="noopener noreferrer">Naver Map ↗</a></div>}</div>)}
+          {addresses.map(item => <div key={item.id}>{item.name && <h2>{item.name}</h2>}<MapAddress language={language} address={item.address!} id={item.id===data.id?data.id:undefined} /></div>)}
         </AnimatedPanel>}</div>
         </>}
       <ContactSave data={data} language={language} />
