@@ -34,7 +34,7 @@ export default function MapAddress({address, language, id}: {address:string; lan
   }
   return <div className={styles.block}>
     <div className={styles.row}>
-      <a className={styles.address} href={'/map/index.html?lang='+language+place+'&address='+query} target="_blank" rel="noopener" title="ESX Korea Map">
+      <a className={styles.address} href={'/map/index.html?lang='+language+place+'&address='+query} target="esxKoreaMap" title="ESX Korea Map">
         <ContactIcon kind="address" /><span>{address} ↗</span>
       </a>
       <button type="button" onClick={copy} className={styles.copy}>

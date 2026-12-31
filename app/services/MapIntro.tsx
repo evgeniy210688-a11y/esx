@@ -15,7 +15,7 @@ const copy: Record<string, [string,string]> = {
 
 export default function MapIntro({language}: {language:string}) {
   const [action, description] = copy[language] ?? copy.en;
-  return <a className={styles.banner} href={'/map/index.html?lang='+language} target="_blank" rel="noopener">
+  return <a className={styles.banner} href={'/map/index.html?lang='+language} target="esxKoreaMap">
     <span className={styles.content}>
       <strong>
         <span className={styles.brand}>
