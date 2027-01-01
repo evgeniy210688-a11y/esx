@@ -31,7 +31,7 @@ import '../services-light.css';
 import '../services-soft.css';
 import '../tkhay-alina/profile.css';
 
-export default function ListingProfile({ data }: { data: ServiceListing }) {
+export default function ListingProfile({ data, cityGuide }: { data: ServiceListing; cityGuide?: {slug:string; title:string} }) {
   const [language, setLanguage] = useState<InterfaceLanguage>('ru');
   const [languageReady, setLanguageReady] = useState(false);
   const [translation, setTranslation] = useState<{ key: string; value?: ServiceTranslation; failed?: boolean }>({ key: '' });
@@ -64,6 +64,7 @@ export default function ListingProfile({ data }: { data: ServiceListing }) {
   const t = (text: string) => profileLabel(language, text);
   const translated = displayTranslation(language, prepared ?? (translation.key === key ? translation.value : undefined));
   const translationFailed = translation.key === key && translation.failed;
+
   const personal = isPersonalListing(data);
   const roleContent = specialistRole(data.description, translated?.description);
   const content = cardContent(personal ? roleContent.description : translated?.description ?? data.description);
@@ -107,6 +108,10 @@ export default function ListingProfile({ data }: { data: ServiceListing }) {
         </>}
       <ContactSave data={data} language={language} />
       <ListingActions language={language} listing={data} personal={personal} /></article>
+      {language === 'ru' && cityGuide && <Link href={'/services/category/' + cityGuide.slug}
+        style={{display:'inline-block',paddingBlock:16,textDecoration:'underline'}}>
+        {cityGuide.title} →
+      </Link>}
     </main>
   </div>;
 }

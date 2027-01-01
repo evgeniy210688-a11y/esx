@@ -3,7 +3,7 @@ import { getServiceProfile } from '@/lib/service-profile-data';
 import { serviceProfileId } from '@/lib/service-profile-path';
 import { serviceProfileMetadata } from '@/lib/service-profile-metadata';
 import type { ServiceListing } from '@/lib/service-directory';
-import ListingProfile from '../profile/ListingProfile';
+import PublicProfile from '../profile/PublicProfile';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,5 +22,5 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const data = await profile((await params).slug);
-  return <ListingProfile data={data as ServiceListing} />;
+  return <PublicProfile data={data as ServiceListing} />;
 }

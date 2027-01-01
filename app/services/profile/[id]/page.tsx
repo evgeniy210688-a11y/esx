@@ -2,7 +2,7 @@ import { getServiceProfile } from '@/lib/service-profile-data';
 import { notFound, permanentRedirect } from 'next/navigation';
 import type { ServiceListing } from '@/lib/service-directory';
 import { serviceProfilePath } from '@/lib/service-profile-path';
-import ListingProfile from '../ListingProfile';
+import PublicProfile from '../PublicProfile';
 import { serviceProfileMetadata } from '@/lib/service-profile-metadata';
 
 export const dynamic = 'force-dynamic';
@@ -20,5 +20,5 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!data) notFound();
   const path = serviceProfilePath(id);
   if (!path.startsWith('/services/profile/')) permanentRedirect(path);
-  return <ListingProfile data={data as ServiceListing} />;
+  return <PublicProfile data={data as ServiceListing} />;
 }

@@ -45,7 +45,10 @@ test('every published profile has one canonical URL in the sitemap and unique me
   const { serviceProfilePath } = load('lib/service-profile-path.ts');
   const { serviceProfileMetadata } = load('lib/service-profile-metadata.ts');
   const urls = sitemap.map(entry => entry.url);
-  assert.equal(urls.length, rows.length + 11 + load('lib/directory-topics.ts').directoryTopics.length);
+  const { topics, languages } = load('app/services/insurance/content.ts');
+  const categories = load('lib/directory-topics.ts').directoryTopics.filter(t => t.slug !== 'insurance');
+  assert.equal(urls.length, rows.length + 12 + categories.length + topics.length * languages.length);
+  assert.ok(urls.includes('https://www.88esx.com/map/index.html'));
   assert.ok(urls.includes('https://www.88esx.com/zh/services'));
   assert.equal(new Set(urls).size, urls.length);
   for (const row of rows) {
@@ -77,4 +80,28 @@ test('topic pages contain distinct relevant listings and appear in the sitemap',
   assert.equal(signatures.size, directoryTopics.length);
   assert.ok(topicListings(directoryTopics.find(t => t.slug === 'medicine')).some(r => /психолог/i.test(r.description)));
   assert.ok(topicListings(directoryTopics.find(t => t.slug === 'auto-moto')).some(r => /мотодилер/i.test(r.description)));
+});
+
+test('city guides distinguish Asan and Ansan and match the street address', () => {
+  const { directoryTopics, topicListings } = load('lib/directory-topics.ts');
+  const topic = directoryTopics.find(t => t.slug === 'restaurants-ansan');
+  const row = {category:'Рестораны и кафе', city:'Ансан', name:'Example'};
+  const result = topicListings(topic, [
+    {...row, id:'1', address:'충청남도 아산시 신창면 순천향로 35'},
+    {...row, id:'2', address:'경기도 안산시 단원구 화랑로 26'},
+  ]);
+  assert.equal(result.length, 1);
+  assert.equal(result[0].id, '2');
+});
+
+test('profile markup distinguishes people and organizations and omits personal contacts', () => {
+  const { profileSchema } = load('lib/service-profile-metadata.ts');
+  for (const row of load('lib/service-listings.snapshot.json')) {
+    const entity = profileSchema(row).mainEntity;
+    assert.equal(entity.name, row.name);
+    if (['manager','interpreter'].includes(row.listing_kind)) {
+      assert.equal(entity['@type'], 'Person');
+      assert.ok(!entity.telephone && !entity.address);
+    } else assert.equal(entity['@type'], row.address?.trim() ? 'LocalBusiness' : 'Organization');
+  }
 });

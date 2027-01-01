@@ -9,7 +9,7 @@ import { serviceProfilePath } from '@/lib/service-profile-path';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
   const publishedServices = await getPublishedServices();
-  const pages = ['/', '/services', '/ru/services', '/ko/services', '/en/services', '/zh/services', '/about', '/contact', '/advertising', '/korea', '/legal'];
+  const pages = ['/', '/services', '/ru/services', '/ko/services', '/en/services', '/zh/services', '/about', '/contact', '/advertising', '/korea', '/legal', '/map/index.html'];
   return [
     ...pages.map(path => ({ url: siteOrigin + path })),
     ...topics.flatMap(topic=>languages.map(lang=>({
