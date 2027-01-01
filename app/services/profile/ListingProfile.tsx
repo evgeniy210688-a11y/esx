@@ -1,5 +1,6 @@
 'use client';
 
+import ListingView from '../ListingView';
 import { cardCity } from '@/lib/card-localization';
 import ContactSave from '../ContactSave';
 import ListingActions from '../ListingActions';
@@ -78,7 +79,7 @@ export default function ListingProfile({ data }: { data: ServiceListing }) {
   const custom = data.id === '07050ae6-3232-4ebe-9e89-44048e1a4f3d';
   return <div lang={language} className="services-page services-directory specialist-profile">
     <ServicesHeader showDirectory language={language} chooseLanguage={chooseLanguage} />
-    <main className="services-main"><Link className="profile-back" href="/services">← {t('Назад')}</Link>
+    <main className="services-main"><ListingView id={data.id} /><Link className="profile-back" href="/services">← {t('Назад')}</Link>
       <article className={custom ? undefined : "services-card"}>
         {languageReady && !translated && <p role="status">{t(translationFailed ? 'Перевод недоступен. Показан исходный текст.' : 'Переводим страницу…')}{translationFailed && <button type="button" onClick={() => { setTranslation({ key: '' }); setRetry(value => value + 1); }}>{t('Повторить')}</button>}</p>}
         {custom ? <ViktoriaProfile
@@ -101,7 +102,7 @@ export default function ListingProfile({ data }: { data: ServiceListing }) {
           {contacts}
         </AnimatedPanel>
         {showAddress && <AnimatedPanel index={2} open={active === 2}>
-          {addresses.map(item => <div key={item.id}>{item.name && <h2>{item.name}</h2>}<MapAddress language={language} address={item.address!} id={item.id===data.id?data.id:undefined} /></div>)}
+          {addresses.map(item => <div key={item.id}>{item.name && <h2>{item.name}</h2>}<MapAddress listingId={data.id} language={language} address={item.address!} id={item.id===data.id?data.id:undefined} /></div>)}
         </AnimatedPanel>}</div>
         </>}
       <ContactSave data={data} language={language} />

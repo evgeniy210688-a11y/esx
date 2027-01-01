@@ -6,7 +6,7 @@ import { useProfileLanguage } from './ProfileLanguage';
 
 const incheonAddress = '인천 연수구 청학동 498, 우림빌딩 402호';
 
-export default function ProfileAddresses({ paranAddress }: { paranAddress: string }) {
+export default function ProfileAddresses({ paranAddress, listingId }: { listingId:string; paranAddress: string }) {
   const {t,language} = useProfileLanguage();
   const [selected, setSelected] = useState<'paran' | 'incheon'>('paran');
   const address = selected === 'paran' ? paranAddress.trim() : incheonAddress;
@@ -16,7 +16,7 @@ export default function ProfileAddresses({ paranAddress }: { paranAddress: strin
       <button type="button" aria-pressed={selected === 'incheon'} aria-controls="profile-office-address" onClick={() => setSelected('incheon')}>{t('Инчхон')}</button>
     </div>
     <div id="profile-office-address" aria-live="polite" aria-atomic="true">
-      {address ? <MapAddress address={address} language={language} /> : <p>{t('Адрес пока не указан. Уточните его у специалиста.')}</p>}
+      {address ? <MapAddress listingId={listingId} address={address} language={language} /> : <p>{t('Адрес пока не указан. Уточните его у специалиста.')}</p>}
     </div>
   </div>;
 }

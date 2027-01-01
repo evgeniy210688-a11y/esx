@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { InterfaceLanguage } from './serviceLabels';
 import ContactIcon from './ContactIcon';
 import { serviceProfilePath } from '@/lib/service-profile-path';
+import {trackDirectoryEvent} from '../directory-events';
 import styles from './MapAddress.module.css';
 
 const copyLabels: Record<InterfaceLanguage, [string, string]> = { kk:["Мекенжай көшірілді","Мекенжайды қолмен көшіріңіз"], km:["បានចម្លងអាសយដ្ឋាន","សូមចម្លងអាសយដ្ឋានដោយដៃ"],
@@ -20,7 +21,7 @@ const actions: Record<InterfaceLanguage,string> = {
   kk:'Мекенжайды көшіру', km:'ចម្លងអាសយដ្ឋាន'
 };
 
-export default function MapAddress({address, language, id}: {address:string; language:InterfaceLanguage; id?:string}) {
+export default function MapAddress({address, language, id, listingId=id}: {address:string; language:InterfaceLanguage; id?:string; listingId?:string}) {
   const [feedback,setFeedback] = useState<{address:string; ok:boolean}>();
   const query = encodeURIComponent(address.trim());
   const place = id ? '&place='+encodeURIComponent(serviceProfilePath(id)) : '';
@@ -30,11 +31,13 @@ export default function MapAddress({address, language, id}: {address:string; lan
       setFeedback({address,ok:true});
     } catch {
       setFeedback({address,ok:false});
+      return;
     }
+    if (listingId) trackDirectoryEvent('address_copy',listingId);
   }
   return <div className={styles.block}>
     <div className={styles.row}>
-      <a className={styles.address} href={'/map/index.html?lang='+language+place+'&address='+query} target="esxKoreaMap" title="ESX Korea Map">
+      <a className={styles.address} href={'/map/index.html?lang='+language+place+'&address='+query} target="esxKoreaMap" data-map-listing={listingId} title="ESX Korea Map">
         <ContactIcon kind="address" /><span>{address} ↗</span>
       </a>
       <button type="button" onClick={copy} className={styles.copy}>
