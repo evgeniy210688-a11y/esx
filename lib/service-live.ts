@@ -19,6 +19,9 @@ export async function serviceRead<T>(path: string): Promise<T> {
 }
 
 function publicListing(row: PublicService): PublicService {
+  if (row.id === '98108d56-5147-4958-9e93-2d96191f829e' && row.address?.trim() === '경기도 화성시 향남읍 1길 11-5') {
+    return { ...row, address: '경기도 화성시 만세구 향남읍 평1길 11-5' };
+  }
   if (row.id === '90ded039-a9b8-4014-ad3f-c1f75d08fb1b' && row.address?.trim() === '서울특별시 강남구 사평대로 368, 듀오신논현 9층') {
     return { ...row, address: '서울특별시 서초구 사평대로 368, 듀오신논현 7층, 9층' };
   }
