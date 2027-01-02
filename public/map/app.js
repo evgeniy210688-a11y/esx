@@ -53,7 +53,7 @@ function select(p,cardPosition={}){collapseMap();
  save.onclick=()=>{if(idx()<0)groups.saved.unshift({...p,zoom:Math.max(16,p.zoom)});else groups.saved.splice(idx(),1);localStorage.setItem('esx-map-saved',JSON.stringify(groups.saved));sync();if(tab==='saved')render(tab)}
  body.append(el('b',tr(p.name)));addDistance(body,p);if((p.transit||p.institution)&&p.sub&&!p.address)body.append(el('small',p.sub));if(p.address)details(p,body);else body.append(el('small',p.xy.slice().reverse().map(x=>x.toFixed(5)).join(', ')));if(p.buildingInfo)buildingCompanies(p,body);sharePlace(p,body);body.append(save)
  popup=new maplibregl.Popup({offset:40,...cardPosition,maxWidth:'280px',closeOnClick:false,focusAfterOpen:false}).setLngLat(p.xy).setDOMContent(body).addTo(map)
- if(p.chain||p.guide||p.institution||groups.places.includes(p))highlightPlace(p, popup)
+ if(p.buildingInfo||p.address||p.chain||p.guide||p.institution||groups.places.includes(p))highlightPlace(p, popup)
  popup.on('close',()=>{marker?.remove();queueMicrotask(()=>{if(activeHouse&&(!popup?.isOpen()||popup.getLngLat().distanceTo(maplibregl.LngLat.convert(activeHouse.xy))>0.1))clearHouse()})})
 }
 function go(p){if(p.transit&&!metroVisible)metroButton.click();

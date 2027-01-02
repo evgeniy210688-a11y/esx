@@ -367,7 +367,7 @@ function rememberBuilding(record){
  if(recentBuildings.size>50)recentBuildings.delete(recentBuildings.keys().next().value)
 }
 function parseRoad(value){
- const key=addressKey(value)
+ const key=addressKey(buildingAddress(value))
  const prefix=Object.values(districts).filter(v=>key.startsWith(v+' ')).sort((a,b)=>b.length-a.length)[0]
  if(!prefix)return null
  const match=key.slice(prefix.length+1).match(/^([가-힣0-9A-Za-z.· -]+(?:로|길))\s+(\d+(?:-\d+)?)$/)
@@ -399,12 +399,43 @@ const companySnapshotKey='esx-map-companies-v1'
 const bundledCompanies=window.companies
 function applyDirectory(rows){
  const places=new Map(bundledCompanies.filter(p=>p.xy).map(p=>[p.address,p.xy]))
+ // Interior points verified against MOIS footprints. Comments give object IDs.
+ for(const [address,xy] of [
+  ["경기도 화성시 만세구 향남읍 삼천병마로 207, 2층",[126.9100964,37.131651]], // 1708482
+  ["경기도 안산시 단원구 고잔로 108, 대동조이월드 4층 405호",[126.838036,37.318553]], // 978704
+  ["서울시 영등포구 도림로 127-4, 백산빌딩 2, 3층",[126.8962916,37.4930825]], // 6182413
+  ["충청남도 아산시 온천대로 834",[126.9349167,36.777012]], // 9469406
+  ["서울특별시 중구 마른내로 159-8",[127.0059065,37.5649747]], // 5761839
+  ["경기도 화성시 향남읍 발안남로 55 번길 4-9",[126.9046875,37.1310458]], // 1733663
+  ["충남 아산시 신창면 읍내리 479",[126.9344327,36.775968]], // 9468395
+  ["서울특별시 중구 남대문로 120, 그레이츠청계 4층",[126.9830496,37.5679258]], // 5775861
+  ["인천광역시 연수구 연수동 565-3",[126.6767653,37.4202689]], // 6609902
+  ["충청북도 청주시 흥덕구 봉명로 149번길 26, 1층",[127.4579858,36.6406797]], // 10170727
+  ["충북 청주시 서원구 1순환로 627 치하 101호",[127.4598238,36.6375653]], // 10121208
+  ["충청북도 청주시 흥덕구 월명로 13번길 10-1, 1층(복대동)",[127.4524935,36.6359554]], // 10180101
+  ["경상북도 경주시 한빛길 10번길 26, 1층",[129.2059297,35.8528362]], // 3658906
+  ["인천광역시 연수구 연수동 493-6, 1층",[126.6810117,37.4249986]], // 6612378
+  ["경기도 안산시 단원구 화랑로122, 상가2동 109호",[126.8019047,37.3255083]], // 978671
+  ["경기 안산시 상록구 용신로 240",[126.8488741,37.3031093]], // 937711
+  ["충청남도 아산시 둔포면 둔포리 399",[127.0391047,36.9273998]], // 9471725
+  ["충청남도 아산시 둔포면 둔포로 46",[127.0399878,36.9274313]], // 9471731
+  ["경기도 화성시 만세구 장안면 기아자동차로 788",[126.8152858,37.0755128]], // 1716156
+  ["구지읍 응암리1179-2 RE:BORN, Daegu, South Korea",[128.414304,35.6529159]], // 5173249
+  ["경기도 고양시 일산동구 무궁화로 43-50, 우인아크리움빌 335호",[126.7670314,37.6650739]], // 1040731
+  ["경기도 안산시 상록구 성안2길 25",[126.8397279,37.3023702]], // 941277
+ ])places.set(address,xy)
+ const byBuilding=new Map()
+ for(const [address,xy] of places){
+  const key=buildingAddress(address)
+  if(!byBuilding.has(key))byBuilding.set(key,xy)
+  else if(String(byBuilding.get(key))!==String(xy))byBuilding.set(key,null)
+ }
  const current=rows.map(row=>{
   const address=row.address?.trim()||''
   if(!/^\/services\//.test(row.path)||!Array.isArray(row.categories))throw Error('Bad listing')
   return {name:row.name,sub:[row.city,row.categories[0]].filter(Boolean).join(' · '),
    categories:row.categories,address:/[0-9]/.test(address)?address:'Адрес уточняйте у компании',
-   phone:row.phone,url:'https://www.88esx.com'+row.path,xy:places.get(address)||null,zoom:17}
+   phone:row.phone,url:'https://www.88esx.com'+row.path,xy:places.get(address)||byBuilding.get(buildingAddress(address))||null,zoom:17}
  })
  window.companies=current
  for(const c of selectedCategories)if(!current.some(p=>p.categories.includes(c)))selectedCategories.delete(c)
@@ -535,14 +566,35 @@ function highlightPlace(place,card){
   const source=layer.source
   if(activeHouse?.xy===xy&&activeHouse.target?.source===source&&map.getFeatureState(activeHouse.target)?.picked)return
   const features=map.querySourceFeatures(source,{sourceLayer:layer.sourceLayer})
-  const f=features.find(item=>houseContains(item.geometry,xy))
+  let f=features.find(item=>houseContains(item.geometry,xy))
+  // A roof click projects to the ground behind the facade in tilted 3D.
+  if(source==='mois'&&place.buildingInfo&&place.address){
+   const sameAddress=item=>{
+    const {street_name,house_number}=item.properties
+    return street_name&&house_number&&buildingAddress(place.address).endsWith(street_name+' '+house_number)
+   }
+   if(!f||!sameAddress(f)){
+    const matches=features.filter(sameAddress)
+    f=matches.length&&matches.every(item=>item.id===matches[0].id)?matches[0]:null
+   }
+  }
   if(!f||activeHouse?.xy===xy&&!activeHouse.target&&f.id==null)return
   f.source=source
   f.sourceLayer=layer.sourceLayer
   pickHouse(f,xy)
  }
+ function loaded(e){
+  if(e.sourceId==='mois'&&e.sourceDataType==='content')sync()
+ }
+ map.on('moveend',sync)
+ map.on('sourcedata',loaded)
  map.on('idle',sync)
- card.once('close',()=>map.off('idle',sync))
+ card.once('close',()=>{
+  map.off('moveend',sync)
+  map.off('sourcedata',loaded)
+  map.off('idle',sync)
+ })
+ sync()
 }
 
 function expandCompanies(b,c,animate){
@@ -586,4 +638,10 @@ function expandCompanies(b,c,animate){
   else box.remove()
  }
  box.frame=requestAnimationFrame(step)
+}
+
+function buildingAddress(address){
+ return address.normalize('NFKC').trim().replace(/\s+/g,' ')
+  .replace(/([로길])\s*(\d+)\s*번길/g,'$1$2번길')
+  .replace(/([로길])\s*(\d+(?:-\d+)?)(?:\s*,.*|\s+(?:지하\s*|B)?\d+\s*(?:층|호|F).*)?$/i,'$1 $2')
 }

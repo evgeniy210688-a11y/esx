@@ -39,3 +39,12 @@ html.night{color-scheme:dark;background:#101b30}
 .poiGrid.compact > :nth-child(n+7){display:none!important}
 .poiGrid .poiMore{background:#deebff;color:#134db3;text-align:center;padding:9px}
 .night .poiGrid .poiMore{background:#264773;color:#dbf3ff!important}
+
+#rows .info{background:#f1f5ff;color:#172b49;border:1px solid #bacbe4;overflow-wrap:anywhere}
+#rows .info :is(.copyAddress,.sharePlace){background:#dce8ff;color:#153f9a;border:1px solid #becfee}
+#rows .info :is(.copyAddress,.sharePlace):hover{background:#cbdcff}
+.night #rows .info{background:#11223c;color:#f3f7ff;border-color:#405778}
+.night #rows .info small{color:#d3e4fa}
+.night #rows .info :is(.copyAddress,.sharePlace){background:#203b61;color:#eff6ff;border-color:#456185}
+.night #rows .info :is(.copyAddress,.sharePlace):hover{background:#305282!important}
+#rows .info .placePhone a.placeCall{color:white}
