@@ -19,6 +19,9 @@ export async function serviceRead<T>(path: string): Promise<T> {
 }
 
 function publicListing(row: PublicService): PublicService {
+  if (row.id === 'c8c58b46-2231-49b4-9355-0c202ffd1952' && row.address?.trim() === '경기도 화성시 향남읍 상신리 1169-2') {
+    return { ...row, city: 'Ансан', address: '경기도 안산시 상록구 사동 1169-2' };
+  }
   if (row.id === '98108d56-5147-4958-9e93-2d96191f829e' && row.address?.trim() === '경기도 화성시 향남읍 1길 11-5') {
     return { ...row, address: '경기도 화성시 만세구 향남읍 평1길 11-5' };
   }
