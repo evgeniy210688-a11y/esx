@@ -19,6 +19,9 @@ export async function serviceRead<T>(path: string): Promise<T> {
 }
 
 function publicListing(row: PublicService): PublicService {
+  if (row.id === '8417b8da-4d16-4b95-af27-60e5ba2797dd' && row.address?.trim() === '경기도 안산시 단원구 선부동 1167-19') {
+    return { ...row, address: '경기도 안산시 상록구 사동 1167-19' };
+  }
   if (row.id === 'c8c58b46-2231-49b4-9355-0c202ffd1952' && row.address?.trim() === '경기도 화성시 향남읍 상신리 1169-2') {
     return { ...row, city: 'Ансан', address: '경기도 안산시 상록구 사동 1169-2' };
   }
