@@ -143,7 +143,7 @@ async function init(){
  map.addControl(new maplibregl.ScaleControl(),'bottom-left')
  map.on('error',e=>{console.warn(e.error?.message);if(!map.isSourceLoaded('openmaptiles'))hint(tr('Не удалось загрузить карту. Проверьте интернет и нажмите F5.'))})
  map.on('load',()=>{openDirectoryPlace();if(!auto){map.setLayoutProperty('building-3d','visibility','none');map.setLayerZoomRange('building',13,22);map.dragRotate.disable()}if(!localMode){localBuildings();enhance().catch(console.warn)}companiesLayer('esx',window.companies);companiesLayer('shops',groups.daiso);for(const [key,c] of Object.entries(chains))if(c.button.getAttribute('aria-pressed')==='true')showChain(key,true);addTransit();addInstitutions()
-  for(const id of ['mois-volume','kr-volume','building-3d'])if(map.getLayer(id))map.moveLayer(id)
+  for(const id of ['mois-volume','kr-volume','building-3d'])if(map.getLayer(id))map.moveLayer(id,'esx-dots')
   hint(tr('Колесо — масштаб   ·   Правая кнопка мыши — наклон и поворот'));setTimeout(()=>$('tip').hidden=true,8500)})
  map.on('rotate',()=>$('north').firstElementChild.style.transform='rotate('+(-map.getBearing())+'deg)')
  map.on('pitchstart',e=>{if(e.originalEvent)manual=true})

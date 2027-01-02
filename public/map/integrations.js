@@ -310,8 +310,8 @@ function pickHouse(f,xy){
  }else{
   if(!map.getSource('picked'))map.addSource('picked',{type:'geojson',data:f.toJSON()})
   else map.getSource('picked').setData(f.toJSON())
-  map.addLayer({id:'picked-flat',type:'fill',source:'picked',paint:{'fill-color':color}})
-  map.addLayer({id:'picked-volume',type:'fill-extrusion',source:'picked',layout:{visibility:auto?'visible':'none'},paint:{'fill-extrusion-height':map.getPaintProperty(ids[1],'fill-extrusion-height'),'fill-extrusion-color':color}})
+  map.addLayer({id:'picked-flat',type:'fill',source:'picked',paint:{'fill-color':color}},map.getLayer('esx-dots')?'esx-dots':undefined)
+  map.addLayer({id:'picked-volume',type:'fill-extrusion',source:'picked',layout:{visibility:auto?'visible':'none'},paint:{'fill-extrusion-height':map.getPaintProperty(ids[1],'fill-extrusion-height'),'fill-extrusion-color':color}},map.getLayer('esx-dots')?'esx-dots':undefined)
  }
  activeHouse={target,xy,geometry:f.geometry}
 }
