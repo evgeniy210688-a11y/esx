@@ -32,7 +32,9 @@ html.night{color-scheme:dark;background:#101b30}
 .poiChoice[aria-pressed=true]:after{content:'✓';position:absolute;right:5px;top:50%;transform:translateY(-50%)}
 .night .poiChoice{background:#1a2d49;border-color:#405475!important}
 .night .poiChoice[aria-pressed=true]{background:#1a4974!important;color:#d0faff!important;border-color:#56cfff!important}
-.poiHeading{display:block;font-size:13px;padding:12px 9px 7px;border-top:1px solid #849cb94a}
+#rows .poiHeading{display:block;width:100%;height:36px;text-align:left;font-size:13px;font-weight:700;padding:12px 9px 7px;border:0;border-top:1px solid #849cb94a;background:transparent;color:inherit;white-space:nowrap;opacity:1}
+#rows .poiHeading:disabled{cursor:default}
+#rows:has(.categoryOption){overflow-anchor:none}
 
 .poiGrid.compact > :nth-child(n+7){display:none!important}
 .poiGrid .poiMore{background:#deebff;color:#134db3;text-align:center;padding:9px}

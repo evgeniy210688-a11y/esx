@@ -91,7 +91,7 @@ const mapFilters=(()=>{
   }
   grid.insertBefore(more,grid.children[5])
   display()
-  rows.append(grid,directoryPromo(),el('strong',tr('Компании')+' ESX','poiHeading'))
+  rows.append(grid,directoryPromo(),el('button',tr('Компании')+' ESX','poiHeading'))
  }
  return {draw,prepare,civic,refresh}
 })()

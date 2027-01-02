@@ -234,7 +234,8 @@ const categoryOptions=()=>[...new Set(window.companies.flatMap(p=>p.categories))
 function syncCategories(){
  groups.org=window.companies.filter(matchesCategory)
  const list=$('clearCategory')
- list.hidden=!groups.org.length||!['org','categories'].includes(tab)
+ list.hidden=tab!=='org'
+ updateCompanyHeading()
  list.textContent=tab==='org'?'‹ '+tr('Категории'):tr('Компании')+' · '+groups.org.length+' ›'
  updatePins()
 }
@@ -262,12 +263,20 @@ $('org').onclick=()=>{
  menu(false);request++;input.value=''
  drawCategories()
 }
+function updateCompanyHeading(){
+ const heading=$('rows').querySelector('.poiHeading')
+ if(!heading)return
+ heading.disabled=!groups.org.length
+ heading.textContent=tr('Компании')+' ESX'+(groups.org.length?' · '+groups.org.length+' ›':'')
+ heading.onclick=()=>$('clearCategory').click()
+}
 function drawCategories(){
  render('categories',[])
  const rows=$('rows')
  rows.replaceChildren();$('org').classList.add('active')
  const options=categoryOptions()
  mapFilters.draw(rows)
+ updateCompanyHeading()
  for(const c of options){
   const b=el('button',tr(c),'categoryOption')
   b.dataset.category=c
@@ -536,14 +545,45 @@ function highlightPlace(place,card){
  card.once('close',()=>map.off('idle',sync))
 }
 
-function expandCompanies(b,c,scroll){
+function expandCompanies(b,c,animate){
  const active=selectedCategories.has(c)
  b.setAttribute('aria-pressed',String(active))
  b.setAttribute('aria-expanded',String(active))
- if(b.nextElementSibling?.classList.contains('categoryCompanies'))b.nextElementSibling.remove()
- if(!active)return
- const list=el('div','','categoryCompanies')
- for(const p of window.companies.filter(p=>p.categories.includes(c)).sort((a,b)=>a.name.localeCompare(b.name,lang)))list.append(companyRow(p,'org'))
- b.after(list)
- if(scroll)b.scrollIntoView({block:'start'})
+ let box=b.nextElementSibling
+ const exists=box?.classList.contains('companyFold')
+ if(!exists){
+  if(!active)return
+  box=el('div','','companyFold')
+  box.style.overflow='hidden'
+  const list=el('div','','categoryCompanies')
+  for(const p of window.companies.filter(p=>p.categories.includes(c)).sort((a,b)=>a.name.localeCompare(b.name,lang)))list.append(companyRow(p,'org'))
+  box.append(list)
+  b.after(box)
+ }
+ box.inert=!active
+ cancelAnimationFrame(box.frame)
+ if(!animate||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(!active)box.remove()
+  else box.style.height=''
+  return
+ }
+ const start=exists?box.getBoundingClientRect().height:0
+ box.style.height=start+'px'
+ const full=box.scrollHeight
+ const target=active?full:0
+ const duration=Math.max(120,(active?460:360)*Math.abs(target-start)/Math.max(full,1))
+ let elapsed=0,previous
+ function step(now){
+  if(!box.isConnected)return
+  // Keep slow map frames from skipping most of the reveal.
+  if(previous!==undefined)elapsed+=Math.min(32,now-previous)
+  previous=now
+  const t=Math.min(1,elapsed/duration)
+  const progress=t*t*(3-2*t)
+  box.style.height=(start+(target-start)*progress)+'px'
+  if(t<1)box.frame=requestAnimationFrame(step)
+  else if(active)box.style.height=''
+  else box.remove()
+ }
+ box.frame=requestAnimationFrame(step)
 }

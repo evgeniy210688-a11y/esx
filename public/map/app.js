@@ -33,7 +33,7 @@ $('refresh').onclick=()=>{
 const pitch=z=>Math.min(55,Math.max(0,(z-13.4)*19))
 function el(t,txt,cls=''){let n=document.createElement(t);n.textContent=txt;n.className=cls;return n}
 function render(key,items=groups[key],empty=tr('Нажмите на здание или точку карты и выберите «В избранное».')){
- $('clearCategory').hidden=!groups.org.length||!['org','categories'].includes(key)
+ $('clearCategory').hidden=key!=='org'
  $('clearCategory').textContent=key==='org'?'‹ '+tr('Категории'):tr('Компании')+' · '+groups.org.length+' ›'
  tab=key;panel.hidden=false;$('fold').textContent='−'
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.id===key))
