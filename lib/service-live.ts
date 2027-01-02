@@ -19,6 +19,9 @@ export async function serviceRead<T>(path: string): Promise<T> {
 }
 
 function publicListing(row: PublicService): PublicService {
+  if (row.id === '90ded039-a9b8-4014-ad3f-c1f75d08fb1b' && row.address?.trim() === '서울특별시 강남구 사평대로 368, 듀오신논현 9층') {
+    return { ...row, address: '서울특별시 서초구 사평대로 368, 듀오신논현 7층, 9층' };
+  }
   if (row.id === '43d21123-7c1b-4d53-b8f2-b68660fcfe53' && row.address?.trim() === '경기도 안산시 강변남로 82') {
     return { ...row, city: 'Ансон', address: '경기도 안성시 강변남로 82', description: row.description?.replace('в городе Ансан', 'в городе Ансон') ?? row.description };
   }
