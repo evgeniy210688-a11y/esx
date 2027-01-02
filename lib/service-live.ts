@@ -19,6 +19,12 @@ export async function serviceRead<T>(path: string): Promise<T> {
 }
 
 function publicListing(row: PublicService): PublicService {
+  if (row.id === '43d21123-7c1b-4d53-b8f2-b68660fcfe53' && row.address?.trim() === '경기도 안산시 강변남로 82') {
+    return { ...row, city: 'Ансон', address: '경기도 안성시 강변남로 82', description: row.description?.replace('в городе Ансан', 'в городе Ансон') ?? row.description };
+  }
+  if (row.id === 'e2609e83-8b2f-48fa-b11b-f568e65defe6' && /^(경남|경상남도)김해시분성로335번길12-1$/.test(row.address?.replace(/\s/g, '') ?? '')) {
+    return { ...row, city: row.city === 'Инчхон' ? 'Кимхэ' : row.city, address: '경상남도 김해시 분성로335번길 12-1' };
+  }
   if (row.id === 'a392e31b-20b4-4353-84a9-b77788acd0f5' && row.address?.trim() === '경기도 안산시 상록구 석두동 973-5, 102호') {
     return { ...row, address: '경기도 안산시 단원구 지곡로4길 26, 102호' };
   }
