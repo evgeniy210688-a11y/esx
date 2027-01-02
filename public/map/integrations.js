@@ -267,7 +267,7 @@ function updateCompanyHeading(){
  const heading=$('rows').querySelector('.poiHeading')
  if(!heading)return
  heading.disabled=!groups.org.length
- heading.textContent=tr('Компании')+' ESX'+(groups.org.length?' · '+groups.org.length+' ›':'')
+ heading.textContent=tr('Компании')+' ESX'+(groups.org.length?' ›':'')
  heading.onclick=()=>$('clearCategory').click()
 }
 function drawCategories(){
