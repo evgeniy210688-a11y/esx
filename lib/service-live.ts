@@ -19,6 +19,9 @@ export async function serviceRead<T>(path: string): Promise<T> {
 }
 
 function publicListing(row: PublicService): PublicService {
+  if (row.id === 'a392e31b-20b4-4353-84a9-b77788acd0f5' && row.address?.trim() === '경기도 안산시 상록구 석두동 973-5, 102호') {
+    return { ...row, address: '경기도 안산시 단원구 지곡로4길 26, 102호' };
+  }
   if (row.id !== '7bc16af1-797d-4f70-b45b-9a6bb8e3eeb9' || !row.description) return row;
   return { ...row, description: row.description.replace('игру в русский бильярд и снукер', 'игру в русский бильярд') };
 }
