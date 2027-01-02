@@ -195,7 +195,7 @@ async function init(){
 }
 if(location.hash==='#daiso')render('daiso')
 document.onkeydown=e=>{if(e.key==='F5'){e.preventDefault();$('refresh').click()};if(e.ctrlKey&&e.key==='f'){e.preventDefault();input.focus()}if(e.key==='Escape')popup?.remove()}
-init().catch(e=>{console.error(e);hint(tr('Не удалось запустить карту. Проверьте поддержку WebGL и нажмите F5.'))})
+document.addEventListener("DOMContentLoaded",()=>init().catch(e=>{console.error(e);hint(tr('Не удалось запустить карту. Проверьте поддержку WebGL и нажмите F5.'))}))
 
 
 
