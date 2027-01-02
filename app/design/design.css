@@ -826,3 +826,12 @@
 @media(max-width:720px){
  .esx-site .home-quick-links .esx-install{grid-column:1/-1}
 }
+
+.esx-site .home-quick-links:has(.about-map){grid-template-columns:repeat(3,minmax(0,1fr))}
+.esx-site .home-quick-links:has(.about-map):has(.esx-install){grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:840px){
+ .esx-site .home-quick-links:has(.about-map):has(.esx-install),
+ .esx-site .home-quick-links:has(.about-map){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .esx-site .home-quick-links:has(.about-map) .esx-install{grid-column:auto}
+ .esx-site .home-quick-links:has(.about-map):not(:has(.esx-install)) a:last-child{grid-column:1/-1}
+}
