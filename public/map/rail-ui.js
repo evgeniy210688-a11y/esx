@@ -1,5 +1,5 @@
 const metroButton=document.createElement('button')
-let metroVisible=localStorage.metro!=='off'
+let metroVisible=false
 const metroWords=[['Метро','Вход','Станция'],['지하철','출입구','역'],['Metro','Entrance','Station'],['地铁','出入口','车站'],['Tàu điện','Lối vào','Ga']][locales.indexOf(lang)]
 const metroLayers=['metro-dot','metro-letter','metro-name','metro-door','metro-number']
 function metroState(){
@@ -10,7 +10,7 @@ metroState()
 document.getElementById('refresh').before(metroButton)
 metroButton.onclick=()=>{
  metroVisible=!metroVisible
- localStorage.metro=metroVisible?'on':'off'
+
  metroState()
  for(const id of metroLayers)if(map?.getLayer(id))map.setLayoutProperty(id,'visibility',metroVisible?'visible':'none')
 }

@@ -5,6 +5,10 @@ const cities=[
 const places=[['Паран','Хвасон · 발안초등학교',126.9095,37.1299],['Каннам','강남역 · Сеул',127.0276,37.4979],['Лотте Уорлд Тауэр','롯데월드타워 · Сеул',127.1026,37.5126],['Кёнбоккун','경복궁 · Сеул',126.977,37.5796],['Сонгдо','송도 센트럴파크 · Инчхон',126.638,37.392],['Хэундэ','해운대해수욕장 · Пусан',129.1604,35.1587]]
 function point([name,sub,x,y,z=14]){return {name,sub,xy:[x,y],zoom:z}}
 const groups={org:window.companies,daiso:window.stores,cities:cities.map(point),places:places.map(p=>point([...p,p[0]==="Паран"?17.7:16.4])),saved:JSON.parse(localStorage.getItem('esx-map-saved')||'[]')}
+for(const p of groups.saved){
+ const fix=civicFixes.find(f=>f.index>=0&&p.institution&&p.xy?.join()===f.old.join())
+ if(fix)Object.assign(p,institutionPoint(fix.index))
+}
 const input=document.querySelector('input'),panel=document.querySelector('section')
 let map,marker,popup,tab='cities',auto=true,manual=false,request=0
 const previous=JSON.parse(sessionStorage.getItem('camera')||'null')
@@ -29,20 +33,18 @@ $('refresh').onclick=()=>{
 const pitch=z=>Math.min(55,Math.max(0,(z-13.4)*19))
 function el(t,txt,cls=''){let n=document.createElement(t);n.textContent=txt;n.className=cls;return n}
 function render(key,items=groups[key],empty=tr('Нажмите на здание или точку карты и выберите «В избранное».')){
+ $('clearCategory').hidden=!groups.org.length||!['org','categories'].includes(key)
+ $('clearCategory').textContent=key==='org'?'‹ '+tr('Категории'):tr('Компании')+' · '+groups.org.length+' ›'
  tab=key;panel.hidden=false;$('fold').textContent='−'
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.id===key))
  $('rows').replaceChildren()
+ if(key==='places'&&items===groups.places)placeButtons()
  if(!items.length)$('rows').append(el('p',empty))
  for(const p of items){
-  const row=el('button','','row'),label=el('span',tr(p.name))
-  if(p.sub)label.append(el('small',subText(p.sub)+(p.xy?'':' · '+tr('без метки'))));if(p.store)row.classList.add('red')
-  addDistance(label,p)
-  row.append(el('i',key==='saved'?'★':key==='places'?'◆':p.name[0]),label)
-  row.onclick=()=>{document.querySelectorAll('.row').forEach(b=>b.classList.remove('selected'));row.classList.add('selected');if(!p.xy){document.querySelector('.info')?.remove();const box=el('div','','info');details(p,box);sharePlace(p,box);row.after(box);box.scrollIntoView({block:'nearest'});return}go(p)}
-  $('rows').append(row)
+  $('rows').append(companyRow(p,key))
  }
 }
-function select(p){collapseMap();
+function select(p,cardPosition={}){collapseMap();
  marker?.remove();popup?.remove()
  marker=new maplibregl.Marker({color:'#4652eb'}).setLngLat(p.xy).addTo(map)
  const body=el('div',''),save=el('button','','primary'),idx=()=>groups.saved.findIndex(a=>a.xy.join()===p.xy.join())
@@ -50,18 +52,23 @@ function select(p){collapseMap();
  sync()
  save.onclick=()=>{if(idx()<0)groups.saved.unshift({...p,zoom:Math.max(16,p.zoom)});else groups.saved.splice(idx(),1);localStorage.setItem('esx-map-saved',JSON.stringify(groups.saved));sync();if(tab==='saved')render(tab)}
  body.append(el('b',tr(p.name)));addDistance(body,p);if((p.transit||p.institution)&&p.sub&&!p.address)body.append(el('small',p.sub));if(p.address)details(p,body);else body.append(el('small',p.xy.slice().reverse().map(x=>x.toFixed(5)).join(', ')));if(p.buildingInfo)buildingCompanies(p,body);sharePlace(p,body);body.append(save)
- popup=new maplibregl.Popup({offset:40,maxWidth:'280px',closeOnClick:false,focusAfterOpen:false}).setLngLat(p.xy).setDOMContent(body).addTo(map)
+ popup=new maplibregl.Popup({offset:40,...cardPosition,maxWidth:'280px',closeOnClick:false,focusAfterOpen:false}).setLngLat(p.xy).setDOMContent(body).addTo(map)
+ if(p.chain||p.guide||p.institution||groups.places.includes(p))highlightPlace(p, popup)
  popup.on('close',()=>{marker?.remove();queueMicrotask(()=>{if(activeHouse&&(!popup?.isOpen()||popup.getLngLat().distanceTo(maplibregl.LngLat.convert(activeHouse.xy))>0.1))clearHouse()})})
 }
 function go(p){if(p.transit&&!metroVisible)metroButton.click();
- if(!map||!p.xy)return;if(p.store&&!$('showStores').checked)$('showStores').click()
+ if(!map||!p.xy)return;if(p.chain)showChain(p.chain,true);if(p.store&&!$('showStores').checked)$('showStores').click()
  manual=false;popup?.remove()
- map.flyTo({center:p.xy,zoom:p.zoom,pitch:auto?pitch(p.zoom):0,bearing:auto&&p.zoom>=15?-22:0,offset:compactMap.matches?[0,p.phone?Math.min(155,innerHeight*.2):80]:[135,40],duration:1500})
- select(p)
+ const closeUp=!!(p.institution||p.buildingInfo||p.store||p.chain||p.categories||p.url||p.address)
+ const wide=innerWidth>=1120
+ const zoom=closeUp?Math.min(map.getMaxZoom(),Math.max(p.zoom||0,wide?18.9:18.5)):p.zoom
+ const offset=closeUp?(wide?[40,35]:[135,Math.min(150,innerHeight*.22)]):[135,40]
+ map.flyTo({center:p.xy,zoom,pitch:auto?(closeUp?34:pitch(zoom)):0,bearing:auto&&zoom>=15?-22:0,offset:compactMap.matches?[0,Math.min(innerHeight*.17,125)]:offset,duration:1500})
+ select(p,closeUp&&!compactMap.matches?(wide?{anchor:'left',offset:[155,-45]}:{offset:105}):{})
 }
-for(const key of Object.keys(groups))$(key).onclick=()=>{request++;input.value='';if(key==='daiso'&&category)filterCategory('');render(key)}
+for(const key of Object.keys(groups))if($(key))$(key).onclick=()=>{request++;input.value='';render(key)}
 $('fold').onclick=()=>{panel.hidden=!panel.hidden;$('fold').textContent=panel.hidden?'+':'−'}
-input.oninput=()=>{request++;if(!input.value)$('org').click();else{const a=findCompanies(input.value).concat(findTransit(input.value),findInstitutions(input.value));if(a.length)render('results',a);else render('results',[],tr('Нажмите Enter для поиска адреса'))}}
+input.oninput=()=>{request++;if(!input.value)$('org').click();else{const a=findGuidePlaces(input.value).concat(findCompanies(input.value),findTransit(input.value),findInstitutions(input.value));if(a.length)render('results',a);else render('results',[],tr('Нажмите Enter для поиска адреса'))}}
 document.querySelector('form').onsubmit=async e=>{
  e.preventDefault()
  const q=input.value.trim(),id=++request
@@ -80,7 +87,7 @@ document.querySelector('form').onsubmit=async e=>{
    return
   }
  }
- const local=[...groups.cities,...groups.places].filter(p=>tr(p.name).toLowerCase()===q.toLowerCase()||p.name.toLowerCase()===q.toLowerCase()||p.sub.split(' ·')[0]===q).concat(findCompanies(q),findTransit(q),findInstitutions(q))
+ const local=[...groups.cities,...groups.places].filter(p=>tr(p.name).toLowerCase()===q.toLowerCase()||p.name.toLowerCase()===q.toLowerCase()||p.sub.split(' ·')[0]===q).concat(findGuidePlaces(q),findCompanies(q),findTransit(q),findInstitutions(q))
  if(local.length){render('results',local);if(local[0].xy)go(local[0]);return}
  render('results',[],tr('Ищем в Южной Корее…'))
  try{
@@ -121,14 +128,23 @@ async function init(){
  style.layers.find(l=>l.id==='water').paint['fill-color']='#78aecb'
  style.layers.find(l=>l.id==='building').maxzoom=15
  for(const l of style.layers)if(Array.isArray(l.layout?.['text-field'])&&JSON.stringify(l.layout['text-field']).includes('name:nonlatin'))l.layout['text-field']=['coalesce',['get','name:'+lang],['get','name_'+lang],['get','name:ko'],['get','name'],['get','name:en']]
+ // Draw opaque walls after ground labels, including offline street numbers.
+ style.layers=style.layers.filter(layer=>layer!==building)
+ style.layers.push(building)
+ building.paint['fill-extrusion-opacity']=1
+ style.layers.forEach(mapFilters.prepare)
+ style.layers.forEach(desktopNight.prepare)
  map=new maplibregl.Map({container:'map',style,...(location.hash==='#daiso'?{center:groups.daiso[0].xy,zoom:18.8,pitch:32,bearing:0}:location.hash==='#paran'?{center:[126.9095,37.1299],zoom:17.75,pitch:40,bearing:0}:{center:[126.9778,37.5663],zoom:16.25,pitch:53,bearing:-23}),...previous?.view,maxPitch:70,minZoom:5,maxZoom:19,maxBounds:[[119,28],[136,43]],localIdeographFontFamily:'Malgun Gothic',attributionControl:false})
+ desktopNight.attach()
  map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'ESX · 소상공인시장진흥공단 상가정보 2025.06 · <a href="https://openfreemap.org/" target="_blank">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a>'}))
  const credits=map.getContainer().querySelector('.maplibregl-ctrl-attrib')
  credits.open=false
  credits.classList.remove('maplibregl-compact-show')
  map.addControl(new maplibregl.ScaleControl(),'bottom-left')
  map.on('error',e=>{console.warn(e.error?.message);if(!map.isSourceLoaded('openmaptiles'))hint(tr('Не удалось загрузить карту. Проверьте интернет и нажмите F5.'))})
- map.on('load',()=>{openDirectoryPlace();if(!auto){map.setLayoutProperty('building-3d','visibility','none');map.setLayerZoomRange('building',13,22);map.dragRotate.disable()}if(!localMode){localBuildings();enhance().catch(console.warn)}companiesLayer('esx',window.companies);companiesLayer('shops',groups.daiso);addTransit();addInstitutions();hint(tr('Колесо — масштаб   ·   Правая кнопка мыши — наклон и поворот'));setTimeout(()=>$('tip').hidden=true,8500)})
+ map.on('load',()=>{openDirectoryPlace();if(!auto){map.setLayoutProperty('building-3d','visibility','none');map.setLayerZoomRange('building',13,22);map.dragRotate.disable()}if(!localMode){localBuildings();enhance().catch(console.warn)}companiesLayer('esx',window.companies);companiesLayer('shops',groups.daiso);for(const [key,c] of Object.entries(chains))if(c.button.getAttribute('aria-pressed')==='true')showChain(key,true);addTransit();addInstitutions()
+  for(const id of ['mois-volume','kr-volume','building-3d'])if(map.getLayer(id))map.moveLayer(id)
+  hint(tr('Колесо — масштаб   ·   Правая кнопка мыши — наклон и поворот'));setTimeout(()=>$('tip').hidden=true,8500)})
  map.on('rotate',()=>$('north').firstElementChild.style.transform='rotate('+(-map.getBearing())+'deg)')
  map.on('pitchstart',e=>{if(e.originalEvent)manual=true})
  map.on('zoomend',()=>{if(auto&&!manual&&Math.abs(map.getPitch()-pitch(map.getZoom()))>1)map.easeTo({pitch:pitch(map.getZoom()),duration:380})})
@@ -147,7 +163,22 @@ async function init(){
   const xy=e.lngLat.toArray()
   select({name:f?.properties['name:'+lang]||f?.properties['name_'+lang]||f?.properties.name||tr('Точка ')+xy[1].toFixed(4)+', '+xy[0].toFixed(4),xy,zoom:map.getZoom()})
  })
- $('country').onclick=()=>{manual=false;popup?.remove();map.fitBounds([[124.55,33.1],[131.9,38.65]],{padding:{left:360,top:65,right:80,bottom:50},bearing:0,pitch:0,duration:1700})}
+ $('country').onclick=()=>{
+  manual=false
+  popup?.remove()
+  document.querySelector('aside input:focus')?.blur()
+  collapseMap()
+  map.stop().resize()
+  const {clientWidth:w,clientHeight:h}=map.getContainer()
+  const portrait=w<=720 && h>w
+  // Allow room around the country for the panel and narrow phone screens.
+  map.setMinZoom(4)
+  map.setMaxBounds(portrait ? [[119,16],[136,55]] : [[102,24],[145,47]])
+  const padding=portrait
+   ? {left:16,right:52,top:Math.min(194,h*0.31),bottom:32}
+   : {left:Math.min(448,w*0.46),right:Math.min(76,w*0.14),top:Math.min(80,h*0.2),bottom:Math.min(48,h*0.1)}
+  map.fitBounds([[124.55,33.1],[131.9,38.65]],{padding,bearing:0,pitch:0,duration:1700})
+ }
  $('mode').classList.toggle('active',auto);$('mode').textContent=auto?'3D':'2D'
  $('mode').onclick=()=>{
   if(!map.getLayer('building-3d'))return
@@ -171,3 +202,12 @@ init().catch(e=>{console.error(e);hint(tr('Не удалось запустит�
 
 
 
+
+function companyRow(p,key){
+  const row=el('button','','row'),label=el('span',tr(p.name))
+  if(p.sub)label.append(el('small',subText(p.sub)+(p.xy?'':' · '+tr('без метки'))));if(p.store)row.classList.add('red')
+  addDistance(label,p)
+  row.append(el('i',key==='saved'?'★':key==='places'?'◆':p.name[0]),label)
+  row.onclick=()=>{document.querySelectorAll('.row').forEach(b=>b.classList.remove('selected'));row.classList.add('selected');if(!p.xy){document.querySelector('.info')?.remove();const box=el('div','','info');details(p,box);sharePlace(p,box);row.after(box);box.scrollIntoView({block:'nearest'});return}go(p)}
+  return row
+}

@@ -23,11 +23,10 @@ function details(p,body){
  }
  function link(label,url){const a=el('a',label);a.href=url;a.target='_blank';a.rel='noopener';body.append(a)}
  if(!localMode&&p.url)link(tr('Карточка в ESX ↗'),p.url)
- if(!localMode&&/[가-힣]/.test(p.address))link(tr('Адрес в Naver Map ↗'),'https://map.naver.com/p/search/'+encodeURIComponent(p.address.split(',')[0]))
 }
-function companiesLayer(layer,points){
- const shops=layer==="shops"
- let pts=points.filter(p=>p.xy)
+function companiesLayer(layer,points,brandColor){
+ const shops=layer==="shops"||!!brandColor
+ let pts=points.filter(p=>p.xy&&(shops||matchesCategory(p)))
  const source={type:'geojson',cluster:true,clusterRadius:36,clusterMaxZoom:17,data:{type:'FeatureCollection',features:pts.map((p,i)=>({type:'Feature',properties:{i,name:p.name},geometry:{type:'Point',coordinates:p.xy}}))}}
  map.addSource(layer,source)
  if(!shops){
@@ -37,11 +36,11 @@ function companiesLayer(layer,points){
     type:'Feature',properties:{i,name:p.name},geometry:{type:'Point',coordinates:p.xy}
    }))})
   }
-  if(category)updatePins()
+
  }
- map.addLayer({id:layer+'-dots',source:layer,type:'circle',paint:{'circle-color':['case',['has','point_count'],shops?'#bd1533':'#5836da',shops?'#ed213b':'#1557df'],'circle-radius':['case',['has','point_count'],17,9],'circle-stroke-width':2.5,'circle-stroke-color':'white'}})
+ map.addLayer({id:layer+'-dots',source:layer,type:'circle',paint:{'circle-color':['case',['has','point_count'],brandColor||(shops?'#bd1533':'#5836da'),brandColor||(shops?'#ed213b':'#1557df')],'circle-radius':['case',['has','point_count'],17,9],'circle-stroke-width':2.5,'circle-stroke-color':'white'}})
  map.addLayer({id:layer+'-count',source:layer,type:'symbol',filter:['has','point_count'],layout:{'text-field':['to-string',['get','point_count']],'text-font':['Noto Sans Regular'],'text-size':14,'text-allow-overlap':true},paint:{'text-color':'white'}})
- map.addLayer({id:layer+'-name',source:layer,type:'symbol',minzoom:14,filter:['!', ['has','point_count']],layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':13,'text-anchor':'top','text-offset':[0,1.1]},paint:{'text-color':shops?'#bd1533':'#1733a2','text-halo-color':'white','text-halo-width':2}})
+ map.addLayer({id:layer+'-name',source:layer,type:'symbol',minzoom:14,filter:['!', ['has','point_count']],layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':13,'text-anchor':'top','text-offset':[0,1.1]},paint:{'text-color':brandColor||(shops?'#bd1533':'#1733a2'),'text-halo-color':'white','text-halo-width':2}})
  for(const id of [layer+'-dots',layer+'-name']){
  map.on('mouseenter',id,()=>map.getCanvas().style.cursor='pointer')
  map.on('mouseleave',id,()=>map.getCanvas().style.cursor='')
@@ -60,7 +59,7 @@ function companiesLayer(layer,points){
  go(p)
  }
  })
- if(shops&&!showStores.checked)showStores.onchange()
+ if(layer==="shops"&&!showStores.checked)showStores.onchange()
 }
 let me
 $('locate').onclick=async()=>{
@@ -82,7 +81,7 @@ $('locate').onclick=async()=>{
 }
 function findCompanies(q){
  const words=q.trim().toLowerCase().replace(/дайсо|даисо|다이소/g,'daiso').split(/\s+/)
- return [...groups.org,...(category&&category!==shopCategory?[]:groups.daiso)].filter(p=>words.every(w=>(p.name+' '+p.address+' '+p.sub+' '+subText(p.sub)+' '+(p.phone||'')).toLowerCase().includes(w)))
+ return findChain(q).concat([...(selectedCategories.size?groups.org:window.companies),...(!selectedCategories.size||selectedCategories.has(shopCategory)?groups.daiso:[])].filter(p=>words.every(w=>(p.name+' '+p.address+' '+p.sub+' '+subText(p.sub)+' '+(p.phone||'')).toLowerCase().includes(w))))
 }
 $('showStores').onchange=()=>{
  for(const id of ['shops-dots','shops-name','shops-count'])if(map?.getLayer(id))map.setLayoutProperty(id,'visibility',$('showStores').checked?'visible':'none')
@@ -99,8 +98,8 @@ async function enhance(){
  map.addSource('overture',{type:'vector',tiles:['pmtiles://'+url+'/{z}/{x}/{y}'],minzoom:13,maxzoom:14,bounds:[124,32.9,132,38.8],attribution:'<a href="https://overturemaps.org/attribution/" target="_blank">© Overture Maps</a>'})
  const h=['case',['>', ['to-number',['get','height'],0],0],['to-number',['get','height']],['>', ['to-number',['get','num_floors'],0],0],['*',3.1,['to-number',['get','num_floors']]],6]
  const common={source:'overture','source-layer':'building',minzoom:13,filter:['!=',['get','is_underground'],true]}
- map.addLayer({...common,id:'kr-base',type:'fill',paint:{'fill-color':'#dedfe6','fill-outline-color':'#b7bfd0'}},'building')
- map.addLayer({...common,id:'kr-volume',type:'fill-extrusion',minzoom:14,paint:{'fill-extrusion-height':['interpolate',['linear'],['zoom'],14,0,15.7,h],'fill-extrusion-color':['interpolate',['linear'],h,0,'#dce4e7',12,'#c5d4e0',55,'#c5d4ee',160,'#8cb1ee'],'fill-extrusion-opacity':0.96}},'building-3d')
+ addBuildingLayer({...common,id:'kr-base',type:'fill',paint:{'fill-color':'#dedfe6','fill-outline-color':'#b7bfd0'}},'building')
+ addBuildingLayer({...common,id:'kr-volume',type:'fill-extrusion',minzoom:14,paint:{'fill-extrusion-height':['interpolate',['linear'],['zoom'],14,0,15.7,h],'fill-extrusion-color':['interpolate',['linear'],h,0,'#dce4e7',12,'#c5d4e0',55,'#c5d4ee',160,'#8cb1ee'],'fill-extrusion-opacity':0.96}},'building-3d')
  function syncBuildings(){if(official)return;
   const available=map.getZoom()>=13&&map.querySourceFeatures('overture',{sourceLayer:'building'}).length>0
   for(const [id,show] of [['kr-volume',auto],['building',!available],['building-3d',auto&&!available]]){
@@ -117,9 +116,9 @@ let official=false,fallback=()=>{}
 function localBuildings(){
  const blank={type:'FeatureCollection',features:[]}
  map.addSource('mois',{type:'geojson',promoteId:'objectid',data:blank,attribution:'© MOIS Korea · Esri Korea'})
- map.addLayer({id:'mois-flat',type:'fill',source:'mois',minzoom:16,paint:{'fill-color':'#b4c2ce','fill-outline-color':'#a4b0c4'}},'building')
+ addBuildingLayer({id:'mois-flat',type:'fill',source:'mois',minzoom:16,paint:{'fill-color':'#b4c2ce','fill-outline-color':'#a4b0c4'}},'building')
  const height=['*',3.2,['max',1,['to-number',['get','gro_flo_co'],2]]]
- map.addLayer({id:'mois-volume',type:'fill-extrusion',source:'mois',minzoom:16,paint:{'fill-extrusion-height':height,'fill-extrusion-color':['interpolate',['linear'],height,3,'#dbe3e5',15,'#c3d1e0',65,'#bed1f4',160,'#84b0f9'],'fill-extrusion-opacity':.97}},'building-3d')
+ addBuildingLayer({id:'mois-volume',type:'fill-extrusion',source:'mois',minzoom:16,paint:{'fill-extrusion-height':height,'fill-extrusion-color':['interpolate',['linear'],height,3,'#dbe3e5',15,'#c3d1e0',65,'#bed1f4',160,'#84b0f9'],'fill-extrusion-opacity':.97}},'building-3d')
  function visible(id,on){
  if(map.getLayer(id)&&map.getLayoutProperty(id,'visibility')!==(on?'visible':'none'))map.setLayoutProperty(id,'visibility',on?'visible':'none')
  }
@@ -172,7 +171,7 @@ function buildingRecord(a,xy,geometry=activeHouse?.geometry){
  const inst=institutionAt(a,geometry)
  const prefix=districts[a.sig_cd+a.emd_cd]||districts[a.sig_cd]
  const address=a.street_name&&a.house_number?[prefix,a.street_name,a.house_number].filter(Boolean).join(' '):null
- return {buildingInfo:true,name:inst?.[0]||a.building_name||(address?tr('Адрес здания'):tr('Адрес здания не указан')),address,sub:[inst?institutionTypes[inst[1]]:null,a.bsi_zon_no?tr('Индекс ')+a.bsi_zon_no:'',a.gro_flo_co>0?tr('Этажей — ')+a.gro_flo_co:''].filter(Boolean).join(' · '),xy,zoom:Math.max(17,map.getZoom())}
+ return {buildingInfo:true,name:civicName(inst?.[0])||a.building_name||(address?tr('Адрес здания'):tr('Адрес здания не указан')),address,sub:[inst?institutionTypes[inst[1]]:null,a.bsi_zon_no?tr('Индекс ')+a.bsi_zon_no:'',a.gro_flo_co>0?tr('Этажей — ')+a.gro_flo_co:''].filter(Boolean).join(' · '),xy,zoom:Math.max(17,map.getZoom())}
 }
 function showAddress(a,xy){
  const record=buildingRecord(a,xy)
@@ -190,7 +189,24 @@ async function lookupAddress(xy){
  }catch{if(current===popup&&current.isOpen())select({buildingInfo:true,name:tr('Не удалось загрузить адрес'),xy,zoom:map.getZoom()})}
 }
 
+function appendMapLinks(p,body){
+ const address=p.address?.split(',')[0].trim()
+ if(!address&&!p.xy)return
+ const coords=p.xy&&p.xy[1]+','+p.xy[0]
+ const query=encodeURIComponent(address||p.mapName||coords)
+ const row=el('div','','externalMaps')
+ const kakao=!address&&coords?'https://map.kakao.com/link/map/'+encodeURIComponent((p.name||address||'ESX').replaceAll(',',' '))+','+coords:'https://map.kakao.com/link/search/'+query
+ for(const [label,url] of [['Kakao Map',kakao],['Naver Map','https://map.naver.com/p/search/'+query]]){
+  const a=el('a',label+' ↗')
+  a.href=url
+  a.target='_blank'
+  a.rel='noopener noreferrer'
+  row.append(a)
+ }
+ body.append(row)
+}
 function sharePlace(p,body){
+ appendMapLinks(p,body)
  const link=p.url||(p.xy?'https://www.google.com/maps/search/?api=1&query='+p.xy[1]+','+p.xy[0]:null)
  if(!link)return
  const button=el('button',tr('Поделиться'),'sharePlace')
@@ -211,24 +227,37 @@ function sharePlace(p,body){
  body.append(button)
 }
 const shopCategory='Магазины и продукты'
-let category='',updatePins=()=>{},savedStores=false
-const matchesCategory=p=>!category||p.categories.includes(category)
-function filterCategory(value){
- if(!category)savedStores=$('showStores').checked
- category=value
- request++;input.value='';popup?.remove()
+const selectedCategories=new Set()
+let updatePins=()=>{}
+const matchesCategory=p=>p.categories.some(c=>selectedCategories.has(c))
+const categoryOptions=()=>[...new Set(window.companies.flatMap(p=>p.categories))].sort((a,b)=>tr(a).localeCompare(tr(b),lang))
+function syncCategories(){
  groups.org=window.companies.filter(matchesCategory)
- $('clearCategory').hidden=!value
- $('clearCategory').textContent=tr(value)+'   ×'
- $('clearCategory').title=tr('Сбросить фильтр')
- document.querySelector('.storebar').hidden=!!value&&value!==shopCategory
- $('showStores').checked=value?value===shopCategory:savedStores
- $('showStores').onchange()
+ const list=$('clearCategory')
+ list.hidden=!groups.org.length||!['org','categories'].includes(tab)
+ list.textContent=tab==='org'?'‹ '+tr('Категории'):tr('Компании')+' · '+groups.org.length+' ›'
  updatePins()
- render('org')
- $('rows').scrollTop=0
 }
-$('clearCategory').onclick=()=>{filterCategory('');$('org').click()}
+function filterCategory(value){
+ if(selectedCategories.has(value))selectedCategories.delete(value)
+ else selectedCategories.add(value)
+ request++;input.value='';popup?.remove()
+ if(value===shopCategory){
+  $('showStores').checked=selectedCategories.has(shopCategory)
+  $('showStores').onchange()
+ }
+ syncCategories()
+ for(const b of $('rows').querySelectorAll('.categoryOption')){
+  const c=b.dataset.category
+  if(c===value)expandCompanies(b,c,true)
+ }
+}
+$('clearCategory').onclick=()=>{
+ if(tab==='org')$('org').click()
+ else {request++;input.value='';render('org');$('rows').scrollTop=0}
+}
+groups.org=[]
+$('showStores').checked=location.hash==='#daiso'
 $('org').onclick=()=>{
  menu(false);request++;input.value=''
  drawCategories()
@@ -237,12 +266,15 @@ function drawCategories(){
  render('categories',[])
  const rows=$('rows')
  rows.replaceChildren();$('org').classList.add('active')
- const options=[...new Set(window.companies.flatMap(p=>p.categories))].sort((a,b)=>tr(a).localeCompare(tr(b),lang))
- for(const c of ['',...options]){
-  const b=el('button',tr(c)||tr('Все категории'),'categoryOption')
-  b.setAttribute('aria-pressed',String(c===category))
+ const options=categoryOptions()
+ mapFilters.draw(rows)
+ for(const c of options){
+  const b=el('button',tr(c),'categoryOption')
+  b.dataset.category=c
+  b.setAttribute('aria-pressed',String(selectedCategories.has(c)))
   b.onclick=()=>filterCategory(c)
   rows.append(b)
+  expandCompanies(b,c,false)
  }
  rows.scrollTop=0
 }
@@ -289,7 +321,7 @@ function houseContains(geometry,[x,y]){
 function buildingCompanies(p,body){
  const parts=s=>s?.normalize('NFC').match(/([^\s,]+(?:로|길))\s*(\d+(?:-\d+)?)(?![\d-])/)
  const addr=parts(p.address)
- const tenants=groups.org.filter(c=>{
+ const tenants=window.companies.filter(c=>{
   const other=parts(c.address)
   if(addr&&other){
    if(addr[1]!==other[1]||addr[2]!==other[2])return false
@@ -366,8 +398,8 @@ function applyDirectory(rows){
    phone:row.phone,url:'https://www.88esx.com'+row.path,xy:places.get(address)||null,zoom:17}
  })
  window.companies=current
- groups.org=current.filter(matchesCategory)
- updatePins()
+ for(const c of selectedCategories)if(!current.some(p=>p.categories.includes(c)))selectedCategories.delete(c)
+ syncCategories()
  const top=$('rows').scrollTop, folded=panel.hidden
  if(tab==='categories')drawCategories()
  else if(tab==='org')render('org')
@@ -465,7 +497,7 @@ async function refreshDistance(){
  setDistanceOrigin(await getPositionOnce())
 }
 function addDistance(parent,p){
- if(!p.xy||!(p.categories||p.store||p.url))return
+ if(!p.xy||!(p.categories||p.store||p.chain||p.url||p.guide))return
  const node=el('small','','esx-distance')
  node.destination=p.xy
  parent.append(node)
@@ -477,3 +509,41 @@ function addDistance(parent,p){
 }
 let distanceQueued=false
 document.addEventListener('visibilitychange',refreshDistance)
+
+function addBuildingLayer(layer,before){
+ if(layer.type==='fill-extrusion')layer.paint['fill-extrusion-opacity']=1
+ desktopNight.prepare(layer)
+ map.addLayer(layer,before)
+}
+
+function highlightPlace(place,card){
+ const xy=place.xy
+ function sync(){
+  if(card!==popup||!card.isOpen()||map.isMoving()||map.getZoom()<14)return
+  const id=official?'mois-flat':map.getLayer('kr-base')&&map.getLayoutProperty('kr-base','visibility')!=='none'?'kr-base':'building'
+  const layer=map.getLayer(id)
+  if(!layer)return
+  const source=layer.source
+  if(activeHouse?.xy===xy&&activeHouse.target?.source===source&&map.getFeatureState(activeHouse.target)?.picked)return
+  const features=map.querySourceFeatures(source,{sourceLayer:layer.sourceLayer})
+  const f=features.find(item=>houseContains(item.geometry,xy))
+  if(!f||activeHouse?.xy===xy&&!activeHouse.target&&f.id==null)return
+  f.source=source
+  f.sourceLayer=layer.sourceLayer
+  pickHouse(f,xy)
+ }
+ map.on('idle',sync)
+ card.once('close',()=>map.off('idle',sync))
+}
+
+function expandCompanies(b,c,scroll){
+ const active=selectedCategories.has(c)
+ b.setAttribute('aria-pressed',String(active))
+ b.setAttribute('aria-expanded',String(active))
+ if(b.nextElementSibling?.classList.contains('categoryCompanies'))b.nextElementSibling.remove()
+ if(!active)return
+ const list=el('div','','categoryCompanies')
+ for(const p of window.companies.filter(p=>p.categories.includes(c)).sort((a,b)=>a.name.localeCompare(b.name,lang)))list.append(companyRow(p,'org'))
+ b.after(list)
+ if(scroll)b.scrollIntoView({block:'start'})
+}

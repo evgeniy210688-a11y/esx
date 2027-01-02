@@ -61,7 +61,43 @@ html[lang=ko] #actionsList,html[lang=vi] #actionsList{font-family:"Segoe UI","Ma
 #actionsList .langChoices button[aria-pressed=true]{background:#e5edff;color:#164ade}
 
 
+.row small.esx-distance,.maplibregl-popup-content small.esx-distance{font-size:12px;font-weight:600;color:#224bb9;margin-top:5px}
+.esx-distance[hidden]{display:none!important}
+
 .placePhone{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:9px 0}
 .placePhone strong{user-select:text}
 .placePhone a.placeCall{display:inline-flex;align-items:center;justify-content:center;min-height:40px;box-sizing:border-box;margin:0;padding:0 12px;border-radius:12px;background:#08754e;color:white;text-decoration:none;font:600 13px "Segoe UI",sans-serif}
 .placePhone a.placeCall:hover{background:#065d40}
+
+.storebar{gap:4px;white-space:nowrap}
+.storebar label{gap:4px}
+
+.storebar .langBox{position:relative;z-index:5}
+.langBox svg{width:19px;height:auto;border-radius:2px;stroke:none;stroke-width:1}
+.storebar .langBox button{display:flex;align-items:center;justify-content:center;gap:5px;color:#193876;font-size:12px;border-radius:9px}
+.storebar #langCurrent{background:#edf3ff;padding:0 6px;border:1px solid #dbe6fc}
+.storebar .langChoices:not([hidden]){position:absolute;right:0;top:calc(100% + 4px);width:166px;padding:6px;border-radius:13px;background:#fff;border:1px solid #dde6fa;box-shadow:0 8px 22px #06163738}
+.storebar .langChoices button:is(:hover,[aria-pressed=true]){background:#e0ebff}
+.night .storebar .langChoices{background:#13233e;border-color:#405570}
+.night .storebar .langChoices button:is(:hover,[aria-pressed=true]){background:#294973}
+.placeGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 2px 10px}
+.placeGrid button{font-size:13px;padding:4px;border:1px solid #c7d7f3;background:#edf4ff;color:#18417a}
+.placeGrid button:hover{background:#d7e7ff}
+.night .placeGrid button{background:#1a2f4e;border-color:#496489}
+.night .placeGrid button:hover{background:#294970}
+
+.externalMaps{display:flex;gap:6px;margin:10px 0}
+.externalMaps a{flex:1;white-space:nowrap;text-align:center;text-decoration:none;font:600 12px "Segoe UI",sans-serif;padding:8px 5px;border-radius:10px}
+:is(.info,.maplibregl-popup-content) .externalMaps a{margin:0;background:#fff0a6;color:#523b09!important}
+:is(.info,.maplibregl-popup-content) .externalMaps a+a{background:#ccf6df;color:#075531!important}
+.night :is(.info,.maplibregl-popup-content) .externalMaps a{background:#493f24;color:#ffe57c!important}
+.night :is(.info,.maplibregl-popup-content) .externalMaps a+a{background:#123f37;color:#78efb2!important}
+.externalMaps a:hover{filter:brightness(1.15);text-decoration:underline}
+
+.chainBar{display:flex;gap:4px;margin:5px 0}
+.chainBar button{flex:1;font-size:11px;height:28px;padding:0 3px;border:1px solid #ced9ef;border-radius:9px;background:#f1f5ff;white-space:nowrap}
+.chainBar button:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--chain);margin-right:5px}
+.night .chainBar button{background:#192e4b}
+.chainBar button[aria-pressed=true]{background:var(--chain)!important;color:white}
+.chainBar button[aria-pressed=true]:before{background:white}
+.chainBar button:hover{filter:brightness(1.12)}

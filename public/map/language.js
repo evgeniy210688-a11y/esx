@@ -175,7 +175,7 @@ picker.onchange=()=>{
  const box=document.createElement('div')
  box.className='langBox'
  row.replaceWith(box)
- box.append(...row.childNodes)
+ box.append(picker)
  picker.hidden=true
  const choices=document.createElement('div')
  choices.className='langChoices'
@@ -200,6 +200,9 @@ picker.onchange=()=>{
   choices.append(b)
  }
  box.append(current,choices)
- new MutationObserver(()=>{if(box.parentElement.hidden)expand(false)}).observe(box.parentElement,{attributes:true,attributeFilter:['hidden']})
+ document.addEventListener('click',e=>{if(!box.contains(e.target))expand(false)})
+ box.addEventListener('focusout',e=>{if(!box.contains(e.relatedTarget))expand(false)})
+ box.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!choices.hidden){e.stopPropagation();expand(false);current.focus()}
+ })
 })()
-

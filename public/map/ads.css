@@ -1,0 +1,66 @@
+.adLauncher,.adBack{width:100%;height:35px;margin:7px 0;border:1px solid #7b9cef;background:#edf2ff;color:#154991;font-size:14px}
+.adLauncher:before{content:'✦';margin-right:8px;color:#6364e9}
+.night :is(.adLauncher,.adBack){background:linear-gradient(115deg,#154666,#333463);border-color:#6694dc!important}
+.night .adLauncher:before{color:#77efff}
+aside section #rows{max-height:calc(100vh - 344px)}
+aside section #clearCategory:not([hidden])~#rows{max-height:calc(100vh - 390px)}
+#rows .adCity{display:flex;justify-content:space-between;align-items:center;height:43px}
+#rows .adCity small{margin:0}
+#rows .adSite{height:auto;min-height:65px}
+#rows .adSite[aria-pressed=true]{background:#dfedff!important}
+.night #rows .adSite[aria-pressed=true]{background:#234774!important}
+.night #rows p{color:#b6cae5}
+.roofSign{position:fixed;left:0;top:0;transform-origin:50% 100%;display:flex;align-items:center;justify-content:center;gap:7px;padding:5px 11px;width:181px;height:61px;border-radius:6px;background:linear-gradient(120deg,#081834,#241443)!important;border:2px solid var(--neon)!important;color:white!important;box-shadow:0 0 12px color-mix(in srgb,var(--neon) 65%,transparent),inset 0 0 12px #4058b38a;font:700 15px/1.18 'Segoe UI',sans-serif;text-shadow:0 0 7px #769cff}
+.roofSign[hidden]{display:none}
+.roofSign i{font:700 15px 'Segoe UI';color:var(--neon);border-right:1px solid #ffffff4a;padding-right:8px}
+.roofSign.compact{width:34px;height:34px;border-radius:50% 50% 50% 5px}
+.roofSign.compact span{display:none}
+.roofSign.compact i{border:0;padding:0}
+.roofSign.current,.roofSign:hover{box-shadow:0 0 0 2px white,0 0 22px var(--neon)}
+aside,.tools,.stack{z-index:2}
+
+.roofSign:not(.compact){width:214px;margin-top:-10px}
+.roofSign:not(.compact):after{content:'';position:absolute;top:100%;left:19%;width:62%;height:11px;border-left:4px solid #35445e;border-right:4px solid #35445e;box-shadow:0 3px 3px -2px #101828}
+.roofSign .coinStage{display:none}
+.roofSign.coin:not(.compact){
+ width:168px;height:208px;margin:0;padding:0;border:0!important;background:transparent!important;
+ box-shadow:none;transform-style:preserve-3d;transform-origin:0 0;overflow:visible
+}
+.roofSign.coin>i,.roofSign.coin>span:not(.coinStage){display:none}
+.roofSign.coin:not(.compact):after{
+ top:148px;bottom:auto;left:24px;width:120px;height:120px;box-sizing:border-box;transform:rotateX(90deg);border:2px solid #8bfbff;border-radius:50%;
+ background:radial-gradient(ellipse,#e5ffff 0%,#17c7fb 14%,#073971 38%,#20154c 62%,#7652ff);
+ box-shadow:0 0 12px #00cfff,0 0 29px #7b52ff,inset 0 0 8px cyan
+}
+.roofSign.coin:before{content:"";position:absolute;left:78px;top:162px;height:46px;width:12px;background:linear-gradient(90deg,#084064,#adffff,#195281);box-shadow:0 0 12px cyan}
+.coinStage:before{content:"";position:absolute;left:74px;top:158px;height:46px;width:12px;background:#7ffaff;transform:rotateY(90deg);box-shadow:0 0 12px cyan}
+.coin .coinStage{display:block;position:absolute;top:4px;left:4px;width:160px;height:160px;transform-style:preserve-3d;}
+.coinRotor,.coinFace,.coinLogo{display:block;position:absolute;inset:0}
+.coinRotor{transform-style:preserve-3d;animation:esxSpin 6s linear infinite}
+@keyframes esxSpin{0%{transform:rotateY(0deg)}25%{transform:rotateY(90deg)}50%{transform:rotateY(180deg)}75%{transform:rotateY(270deg)}100%{transform:rotateY(360deg)}}
+.coinFace{
+ backface-visibility:hidden;transform:translateZ(9px);border-radius:50%;border:3px solid #b8ffff;
+ background:linear-gradient(135deg,#185d8c,#06142f 42%,#0e1437 63%,#663697);
+ box-shadow:0 0 5px cyan,0 0 16px #0bdcffaa,inset 0 0 10px cyan,inset 0 0 26px #7224ff
+}
+.coinFace.back{transform:rotateY(180deg) translateZ(9px)}
+.coinFace:before,.coinFace:after{content:'';position:absolute;inset:7px;border:1.5px solid #728cff;border-radius:50%;box-shadow:0 0 7px #795aff}
+.coinFace:after{inset:12px;border:1px dashed #67d5ff99;box-shadow:none}
+.coinLogo{inset:30% 10%;background:url(logo.png) center/contain no-repeat;filter:drop-shadow(0 0 5px #16cfff)}
+.coinLogo:after{content:'';position:absolute;inset:0;background:#eaffff;mask:url(logo.png) center/contain no-repeat;clip-path:polygon(0 0,40% 0,65% 50%,40% 100%,0 100%)}
+.coinEdge{display:block;position:absolute;left:74.35px;top:71px;width:11.3px;height:18px;background:linear-gradient(#96ffff,#167bbd 22%,#2d2257 45%,#a44fff 80%,#c9ffff);border-left:1px solid #94efff77}
+
+
+
+.roofSign.compact{width:44px;height:39px}
+.roofSign i,#rows .adSite i{font-variant-numeric:tabular-nums;font-size:13px}
+#rows .adSite i{min-width:36px}
+.roofSign.coin>i{display:block;position:absolute;left:54px;top:172px;width:60px;background:#081935;border:1px solid #43dfff;border-radius:7px;color:#bcffff;font-size:18px;line-height:25px;padding:0;transform:translateZ(10px)}
+.lgSign .coinFace{background:radial-gradient(circle,#fff 45%,#ffedee 61%,#ff4771 74%);border-color:#ffe2eb;box-shadow:0 0 6px #ff2454,0 0 22px #ff1249,inset 0 0 9px #ff1555}
+.lgSign .coinFace:before,.lgSign .coinFace:after{border-color:#ec1954;box-shadow:0 0 6px #ff245b}
+.lgSign .coinLogo{background-image:url(lg-logo.svg);filter:none}
+.lgSign .coinLogo:after{display:none}
+.lgSign .coinEdge{background:linear-gradient(#fff,#fc4577,#83032c,#ff5074,#fff);border-color:#ff92b2}
+.lgSign.coin:not(.compact):after,.lgSign.coin>i,.lgSign.coin:before,.lgSign .coinStage:before{filter:hue-rotate(156deg)}
+
+.roofSign.coin:not(.lgSign)::before,.roofSign.coin:not(.lgSign)::after,.roofSign.coin:not(.lgSign) .coinStage::before{content:none;display:none}

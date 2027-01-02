@@ -1,0 +1,209 @@
+@scope (.promoBox){
+a.banner {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  min-height: 100px;
+  aspect-ratio: 3.75;
+  container-type: inline-size;
+  margin: 4px auto 14px;
+  border-radius: 16px;
+}
+.edge { display: none; }
+@media (min-width: 721px) {
+  a.banner {
+    max-width: 750px;
+    aspect-ratio: 3 / 1;
+    margin: 12px auto 28px;
+  }
+  /* An 8:3 image in the 3:1 frame leaves 1/9 of the width on the left.
+     Extend only its outermost pixels behind the original, including a rounding overlap. */
+  .edge {
+    display: block;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(100% / 9 + 1px);
+    overflow: hidden;
+  }
+  a.banner .layer .edge img {
+    object-fit: cover;
+    object-position: left center;
+    transform-origin: left center;
+    transform: translateX(100%) scaleX(-64);
+  }
+  a.banner .layer img { object-fit: contain; object-position: right center; }
+}
+.layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.layer[data-previous=true] {
+  opacity: 1;
+}
+.layer[data-active=true] {
+  z-index: 1;
+  opacity: 1;
+  transition: opacity var(--fade-duration) ease-in-out;
+}
+.banner img { object-fit: cover; }
+.layer[data-portrait=true] img { object-position: center top; }
+@container (width < 300px) {
+  .banner img { object-fit: contain; }
+}
+.banner:focus-visible { outline: 3px solid #21bdfb; outline-offset: 3px; }
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) {
+  .layer, .layer[data-active=true] { transition: none; }
+}
+
+/* The source artwork is 3:1. Cover the printed copy, keeping the brand and photo visible. */
+.copy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1cqw;
+  padding-inline: 4% 38%;
+  font: 600 3.45cqw/1.18 Arial, sans-serif;
+  color: white;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  background: linear-gradient(110deg, #020612, #17152a);
+  mask-image: linear-gradient(to right, black 61%, transparent 70%);
+}
+.copy > span:first-child {
+  font-size: 5.5cqw;
+  font-weight: 800;
+  color: #ffdb86;
+}
+.copy > span:nth-child(3) { font-size: 3.15cqw; font-weight: 500; }
+.copy[data-campaign=visa] {
+  padding-inline: 29% 3%;
+  background: radial-gradient(ellipse at bottom right, #027abb, #032958 80%);
+  mask-image: linear-gradient(to right, transparent 24%, black 27%);
+}
+.copy[data-campaign=visa] > span:first-child { color: white; }
+.copy[data-campaign=visa] > span:nth-child(2) { color: #83faff; }
+.copy[data-campaign=pool] {
+  padding-inline: 24% 24%;
+  text-align: center;
+  background: linear-gradient(#031307, #03442b);
+  mask-image: linear-gradient(to right, transparent 22%, black 23%, black 76%, transparent 81%);
+}
+.copy[data-campaign=pool] > span:first-child { color: #fff22c; font-style: italic; }
+.copy[data-campaign=flowers] {
+  padding-inline: 30% 32%;
+  color: #143315;
+  text-align: center;
+  background: linear-gradient(115deg, #adb998, #d3d9be 55%, #9ca887);
+  mask-image: linear-gradient(to right, transparent 29%, black 30.5%, black 68.5%, transparent 72%);
+}
+.copy[data-campaign=flowers] > span:first-child {
+  font: bold 4.6cqw/1.12 Georgia, serif;
+  color: inherit;
+  border-bottom: 1px solid #b69754;
+  padding-bottom: 1.2cqw;
+}
+
+.copy:is(:lang(zh), :lang(ko)) { font-size: max(12px, 3.9cqw); }
+.copy:is(:lang(zh), :lang(ko)) > span:first-child { font-size: max(16px, 5.8cqw); }
+.copy:is(:lang(zh), :lang(ko)) > span:nth-child(3) { font-size: max(11px, 3.6cqw); }
+
+.banner .copy[data-campaign=park] {
+  padding-inline: 3% 33%;
+  align-items: flex-start;
+  gap: .8cqw;
+  background: linear-gradient(155deg, #e2f7fc, #fff 52%, #94e9ec);
+  mask-image: linear-gradient(to right, black 66%, transparent 72%);
+  color: #0a2450;
+  font-size: 3.8cqw;
+  line-height: 1.12;
+}
+.banner .copy[data-campaign=park] > span:first-child { color: inherit; font-size: 5.4cqw; }
+.banner .copy[data-campaign=park] > span:nth-child(2) { color: #006f71; }
+.banner .copy[data-campaign=park] > span:nth-child(3) { font-size: 3.65cqw; font-weight: 600; }
+.banner .copy[data-campaign=park] > span:last-child {
+  background: #007d79;
+  color: white;
+  font-size: 3.5cqw;
+  padding: .75cqw 2cqw;
+  border-radius: 1.5cqw;
+}
+
+/* Keep the original logo above the translated lines, between the bike and portrait. */
+.banner .copy[data-campaign=moto] {
+  top: 12cqw;
+  padding: 0 28% 0 29%;
+  gap: .35cqw;
+  text-align: center;
+  background: linear-gradient(110deg, #09111f, #030911 55%, #0b1829);
+  mask-image: linear-gradient(to right, transparent 27%, black 30%, black 71%, transparent 74%);
+  font-style: italic;
+}
+.banner .copy[data-campaign=moto] > span:first-child {
+  align-self: center;
+  color: white;
+  font-size: 4.9cqw;
+  line-height: 1;
+  padding: 0 1.5cqw .35cqw;
+  border-bottom: .5cqw solid #ff1526;
+}
+.banner .copy[data-campaign=moto] > span:not(:first-child) {
+  font-size: 3.35cqw;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.banner .copy[data-campaign=elina] {
+  padding-inline: 4% 42%;
+  background: linear-gradient(125deg, #011650, #0048b1 60%, #71d9ff);
+  mask-image: linear-gradient(to right, black 56.5%, transparent 62%);
+  font-size: 4cqw;
+}
+.banner .copy[data-campaign=elina] > span:first-child {
+  font-size: 7cqw;
+  color: white;
+}
+
+.clubLogo {
+  position:absolute;
+  width:22%;
+  aspect-ratio:1;
+  top:50%;
+  right:3%;
+  transform:translateY(-50%);
+  clip-path:circle(48.5%);
+}
+.banner .copy[data-campaign=klondike] {
+  background:linear-gradient(90deg,#001429c9,transparent 58%);
+  mask-image:none;
+  padding-inline:4% 50%;
+  gap:1.25cqw;
+  color:#fff;
+  font-size:3.1cqw;
+  text-shadow:0 1px 4px #00150d;
+}
+.banner .copy[data-campaign=klondike] > span:first-child {
+  font:700 6.3cqw/1 Georgia,serif;
+  color:#81e5ff;
+  letter-spacing:.015em;
+}
+.banner .copy[data-campaign=klondike] > span:nth-child(3) {
+  color:#bbecff;
+  font-size:2.95cqw;
+  font-weight:600;
+}
+
+}
+.promoBox{--fade-duration:.55s;padding-bottom:9px}
+.promoBox a.banner{width:100%;max-width:none;aspect-ratio:3;min-height:0;margin:4px 0;border-radius:12px;box-shadow:0 0 0 1px #8faace44}
+.promoBox img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.promoTools{display:flex;align-items:center;gap:5px;font-size:13px;padding:0 1px 3px}
+.promoTools strong{margin-right:auto}
+.promoTools small{opacity:.8;margin-right:5px;font-variant-numeric:tabular-nums}
+.promoTools button{width:28px;height:26px;padding:0;border-radius:9px;font:21px/1 Arial;background:#829aca26;color:inherit}
+@media(prefers-reduced-motion:reduce){.promoBox .layer{transition:none!important}}

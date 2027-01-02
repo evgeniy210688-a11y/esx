@@ -113,3 +113,5 @@ aside header a:has(> img[alt="ESX"])::after{
  .iosSteps li:first-child svg{animation:iosShare 1.4s ease-in-out 3}
  @keyframes iosShare{50%{transform:translateY(-4px);color:white}}
 }
+
+.categoryCompanies{margin:4px 0 8px 9px;padding-left:5px;border-left:2px solid #5096dd}.categoryCompanies .row{padding:9px 5px}.categoryCompanies .row span{overflow-wrap:anywhere;min-width:0}@media(max-width:720px){html aside #rows{max-height:calc(100dvh - 310px);overflow:auto}html.night .tools{top:140px}}
